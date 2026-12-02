@@ -400,6 +400,39 @@ body.vert #panelTal,body.vert #panelInv,body.vert #panelChar,body.vert #panelSho
 #confirm{border-color:var(--woodB)!important}
 .pc{background:repeating-linear-gradient(92deg,rgba(255,220,170,.025) 0 2px,transparent 2px 7px),linear-gradient(180deg,#33231a,#1f150c)!important;border:2px solid #6e4a28!important;border-radius:5px!important}.pc:hover,.pc.sel{border-color:var(--amber)!important}
 
+/* ---- vizualo atnaujinimas: inventorius, talentai, nustatymai, parduotuvė, įgūdžiai ---- */
+.cell{background:radial-gradient(circle at 35% 28%,#241a10,#0a0705 78%)!important;border:1px solid #3a2a18!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.85),inset 0 0 0 1px rgba(0,0,0,.6),0 1px 0 rgba(255,200,130,.05)!important;border-radius:6px!important;transition:box-shadow .12s,border-color .12s,transform .08s}
+.cell:hover{border-color:var(--amber)!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.85),0 0 9px rgba(245,166,50,.45)!important;transform:translateY(-1px)}
+.cell:active{transform:translateY(0)}
+.cell.sel{outline:2px solid #ffcf6a;box-shadow:0 0 12px rgba(255,207,106,.65),inset 0 2px 5px rgba(0,0,0,.85)!important}
+.eq{background:radial-gradient(circle at 35% 28%,#2a1e12,#0c0906 78%)!important;border:2px solid #6e4a28!important;border-radius:8px!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.85),inset 0 0 0 1px rgba(0,0,0,.5),0 1px 0 rgba(255,200,130,.05)!important;transition:box-shadow .12s,border-color .12s}
+.eq:hover{border-color:var(--amber)!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.85),0 0 10px rgba(245,166,50,.5)!important}
+#panelInv .mbag{border-radius:8px!important;box-shadow:0 10px 30px rgba(0,0,0,.7),inset 0 0 0 1px rgba(0,0,0,.4)!important}
+#panelInv .mbh{display:flex;align-items:center;gap:6px}#panelInv .mbh:before{content:'🗝️';font-size:13px}
+
+#panelSnd .row{background:linear-gradient(180deg,rgba(255,220,170,.05),rgba(0,0,0,.12));border:1px solid rgba(110,74,40,.4);border-radius:7px;padding:7px 10px;margin:7px 0!important}
+#panelSnd .row span{font-weight:600;color:#e9d8b4}
+#panelSnd h3{display:flex;align-items:center;gap:8px;text-align:left}
+#panelSnd h3:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+
+.tal{border-radius:50%!important;background:radial-gradient(circle at 35% 30%,#241a10,#070504 78%)!important;border:2px solid #4a3a28!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.85),0 1px 0 rgba(255,200,130,.05)!important;transition:box-shadow .15s,transform .1s}
+.tal.open{border-color:#8a6a3a!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.7),0 0 0 2px rgba(138,106,58,.3)!important}
+.tal.avail{border-color:#5fe070!important;box-shadow:0 0 10px rgba(95,224,112,.5),inset 0 1px 3px rgba(0,0,0,.6)!important}
+.tal.avail:hover{transform:scale(1.08)}
+.tal.max{border-color:#ffd86a!important;box-shadow:0 0 14px rgba(255,216,106,.65),inset 0 1px 3px rgba(0,0,0,.5)!important}
+.tal .rk{border-radius:50%!important;background:#140d07!important;border:1px solid #6a5a3a!important}
+.tree{border-radius:12px!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.4)!important;position:relative}
+.tree h3{display:flex;align-items:center;justify-content:center;gap:6px}
+.ttabs .sbtn{border-radius:7px!important}
+
+.shoprow{border-radius:8px!important;background:linear-gradient(180deg,rgba(255,220,170,.04),transparent);padding:7px 6px!important;margin:3px 0;transition:background .12s}
+.shoprow:hover{background:rgba(245,166,50,.08)}
+.sico{border-radius:8px!important;background:radial-gradient(circle at 35% 28%,#241a10,#0a0705 78%)!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.8)!important}
+
+.qbox{border:1px solid rgba(110,74,40,.35);border-radius:9px;padding:9px 11px;background:linear-gradient(180deg,rgba(255,220,170,.04),rgba(0,0,0,.1))}
+.qbox .title{display:flex;align-items:center;gap:6px;font-family:Almendra,serif;color:var(--gold2);font-size:15px;margin-bottom:2px}
+.qbox+.qbox{margin-top:8px!important}
+
 /* telefonas: langai telpa į matomą ekrano dalį, X visada matomas */
 body.touch .panel{max-height:calc((var(--vvh,100vh) - 14px) / var(--uiz,1))!important}
 body.touch #panelSnd{top:calc((var(--vvt,0px) + var(--vvh,100vh) / 2) / var(--uiz,1))!important;max-height:calc((var(--vvh,100vh) - 14px) / var(--uiz,1))!important}
@@ -5885,7 +5918,7 @@ function renderSnd(){const el=$i('panelSnd');const sl=(k,lbl)=>`<div class="row"
   <h3>🖥️ ${tr('Vaizdas','Display')}</h3>
   <div class="row"><span>☀️ ${tr('Ryškumas','Brightness')}</span><div class="opts">${br}</div></div>
   <div class="row"><span>❤️ ${tr('Juostos virš veikėjo','Bars above hero')}</span><div class="opts">${on(!HPBAR,tr('Išjungta','Off'),'data-hpb="0"')}${on(HPBAR,tr('Įjungta','On'),'data-hpb="1"')}</div></div>
-  <div class="row"><span>🎨 ${tr('Grafika','Graphics')}</span><div class="opts">${on(GFX_HI&&!GFX_MID,tr('Graži','Pretty'),'data-gfx="1"')}${on(GFX_MID,tr('Graži, lengva','Pretty, light'),'data-gfx="2"')}${on(!GFX_HI,tr('Greita','Fast'),'data-gfx="0"')}</div></div>
+  <div class="row"><span>🎨 ${tr('Grafika','Graphics')}</span><div class="opts">${on(!GFX_HI,tr('Žema','Low'),'data-gfx="0"')}${on(GFX_MID,tr('Vidutinė','Medium'),'data-gfx="2"')}${on(GFX_HI&&!GFX_MID,tr('Aukšta','High'),'data-gfx="1"')}</div></div>
   ${TOUCH?`<div class="row" style="flex-wrap:wrap"><span>🎮 ${tr('Įgūdžių mygtukai','Skill buttons')}</span>${tLayHTML()}</div>`:''}
   <div class="row"><span>⛶ ${tr('Visas ekranas','Fullscreen')}</span><div class="opts">${on(fs,fs?tr('Išjungti','Exit'):tr('Įjungti','Enter'),'data-fs="1"')}</div></div>
   <div class="row"><span>🌐 ${tr('Kalba','Language')}</span><div class="opts">${on(LANG==='lt','Lietuvių','data-lg="lt"')}${on(LANG==='en','English','data-lg="en"')}</div></div>
