@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8W1ELYBFZM"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8W1ELYBFZM');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terms of Service — Devil's Stone / Velnio Akmuo</title>
+<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@400;700&family=Alegreya:wght@400;500;700&display=swap" rel="stylesheet">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5478013676406185" crossorigin="anonymous"></script>
+<script src="i18n.js"></script>
+<style>
+  :root{--gold:#c9a45c;--gold2:#ffd86a;--bg:#0b0a12;--line:rgba(201,164,92,.3);--ink:#e9dfc8}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Alegreya',Georgia,serif;line-height:1.65}
+  body{background:radial-gradient(ellipse at 50% -10%,#1c1626 0%,#0b0a12 60%);min-height:100vh}
+  .wrap{max-width:760px;margin:0 auto;padding:48px 24px 80px}
+  h1{font-family:Almendra,serif;font-size:38px;letter-spacing:1px;color:var(--gold2);margin:0 0 4px}
+  .sub{color:#8a7f68;font-size:14px;margin-bottom:34px}
+  h2{font-family:Almendra,serif;color:var(--gold2);font-size:20px;letter-spacing:.5px;border-bottom:1px solid var(--line);padding-bottom:6px;margin:30px 0 10px}
+  p,li{font-size:16.5px;color:#ded3ba}
+  a{color:var(--gold2)}
+  .back{display:inline-block;margin-bottom:26px;color:var(--gold);text-decoration:none;font-size:14px;border:1px solid var(--line);padding:6px 14px;border-radius:20px}
+  .back:hover{background:rgba(201,164,92,.12)}
+  footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:#8a7f68;text-align:center}
+  footer a{color:#a8977a}
+  .langsw{position:fixed;top:14px;right:14px;z-index:5;display:flex;gap:6px}
+  .langsw button{border:1px solid var(--gold);background:#1b140d;color:var(--gold2);border-radius:6px;padding:5px 10px;font-family:Almendra,serif;font-weight:800;cursor:pointer;opacity:.55}
+  .langsw button.on{opacity:1;box-shadow:0 0 10px rgba(240,212,138,.4)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="langsw"><button data-lang="lt">LT</button><button data-lang="en">EN</button></div>
+<div class="wrap">
+  <a class="back" href="index.html">← Žaisti / Play</a>
+  <h1>Naudojimo sąlygos / Terms of Service</h1>
+  <div class="sub">Paskutinį kartą atnaujinta / Last updated: 2026-12</div>
+
+  <div class="i18n-lt">
+    <p>Žaisdami Devil's Stone (Velnio Akmuo) sutinkate su šiomis sąlygomis. Žaidimas teikiamas "koks yra" (as-is), be jokių garantijų dėl nenutrūkstamo veikimo. Žaidimas yra nuolat vystomas, todėl funkcijos, balansas ir turinys gali keistis be išankstinio įspėjimo.</p>
+    <p><b>Pirkimai:</b> žaidime esantis mokamas turinys (kosmetiniai skin'ai, mount'ai, veikėjai) yra skaitmeninis turinys, skirtas naudoti tik šiame žaidime. Pirkimai yra galutiniai, išskyrus atvejus, kai to reikalauja galiojantys įstatymai arba Stripe grąžinimo politika.</p>
+    <p><b>Elgesys:</b> daugelio žaidėjų (co-op) funkcijose draudžiama naudoti šmeižiančią, neapykantą kurstančią kalbą ar kitaip pažeisti kitų žaidėjų teises. Pastebėjus piktnaudžiavimą, prieiga gali būti apribota.</p>
+    <p>Žaidimo turinį (kodą, grafiką, pavadinimą) saugo autorių teisės; be leidimo nekopijuokite ir neperparduokite.</p>
+  </div>
+
+  <div class="i18n-en" hidden>
+    <p>By playing Devil's Stone (Velnio Akmuo) you agree to these terms. The game is provided "as-is" without warranty of uninterrupted operation. The game is under continuous development, so features, balance and content may change without prior notice.</p>
+    <p><b>Purchases:</b> paid in-game content (cosmetic skins, mounts, characters) is digital content intended for use within this game only. Purchases are final, except where required by applicable law or Stripe's refund policy.</p>
+    <p><b>Conduct:</b> in multiplayer/co-op features, abusive, hateful or harassing behavior toward other players is not allowed. Access may be restricted in cases of abuse.</p>
+    <p>The game's content (code, artwork, name) is protected by copyright; do not copy or resell without permission.</p>
+  </div>
+
+  <footer>
+    © Dziumbras · Devil's Stone / Velnio Akmuo · <a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a>
+  </footer>
+</div>
+<script>
+function applyLang(l){
+  document.documentElement.lang=l;
+  document.querySelectorAll('.i18n-lt').forEach(function(el){el.hidden=(l==='en');});
+  document.querySelectorAll('.i18n-en').forEach(function(el){el.hidden=(l!=='en');});
+  document.querySelectorAll('.langsw button').forEach(function(b){b.classList.toggle('on',b.dataset.lang===l);});
+}
+window.SiteI18n&&window.SiteI18n.init(applyLang);
+document.querySelectorAll('.langsw button').forEach(function(b){
+  b.addEventListener('click',function(){window.SiteI18n.setLang(b.dataset.lang,applyLang);});
+});
+</script>
+</body>
+</html>

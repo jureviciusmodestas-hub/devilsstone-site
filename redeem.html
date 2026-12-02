@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jūsų kodas / Your code — Devil's Stone</title>
+<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@400;700&family=Alegreya:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--gold:#c9a45c;--gold2:#ffd86a;--bg:#0b0a12;--line:rgba(201,164,92,.3);--ink:#e9dfc8}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Alegreya',Georgia,serif}
+  body{background:radial-gradient(ellipse at 50% 20%,#1c1626 0%,#0b0a12 60%);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+  .card{max-width:480px;border:1px solid var(--line);border-radius:14px;padding:32px 28px;background:rgba(20,16,10,.6)}
+  h1{font-family:Almendra,serif;color:var(--gold2);font-size:28px;margin:0 0 18px}
+  .code{font-family:Almendra,serif;font-size:34px;letter-spacing:3px;color:#9cff9c;background:#0a0806;border:1px solid var(--line);border-radius:10px;padding:14px 10px;margin:18px 0;word-break:break-all}
+  p{font-size:16px;color:#ded3ba;line-height:1.6}
+  .err{color:#ff8a7a}
+  a.btn{display:inline-block;margin-top:18px;color:#1a1209;background:linear-gradient(#e0b96a,#a9803a);padding:10px 22px;border-radius:20px;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <h1>⏳ Tikrinama…</h1>
+  <p>Palaukite akimirką…</p>
+</div>
+<script>
+const FN='https://europe-west1-devil-s-stone.cloudfunctions.net/getCode';
+const params=new URLSearchParams(location.search);
+const sid=params.get('session_id');
+const card=document.getElementById('card');
+async function go(){
+  if(!sid){card.innerHTML='<h1 class="err">❌ Trūksta session_id</h1><p>Jei čia atsidūrėte po apmokėjimo Stripe puslapyje, nuoroda turėjo turėti ?session_id=... Parašykite mums, jei taip nutiko.</p>';return;}
+  try{
+    const r=await fetch(FN+'?session_id='+encodeURIComponent(sid));
+    const j=await r.json();
+    if(j.ok){
+      card.innerHTML=`<h1>✅ Ačiū už pirkinį!</h1><p>Jūsų kodas:</p><div class="code">${j.code}</div><p>Grįžkite į žaidimą, atsidarykite 💎 Parduotuvę ir įveskite šį kodą lauke „Turite kodą?“.</p><a class="btn" href="index.html">← Grįžti į žaidimą</a>`;
+    }else{
+      card.innerHTML='<h1 class="err">⏳ Dar ruošiama…</h1><p>Apmokėjimas gautas, bet kodas dar generuojamas – tai paprastai trunka kelias sekundes. Perkraukite puslapį.</p>';
+    }
+  }catch(e){
+    card.innerHTML='<h1 class="err">❌ Nepavyko gauti kodo</h1><p>Pabandykite perkrauti puslapį po kelių sekundžių, arba susisiekite per Discord/itch.io komentarus, nurodydami apmokėjimo laiką.</p>';
+  }
+}
+go();
+</script>
+</body>
+</html>
