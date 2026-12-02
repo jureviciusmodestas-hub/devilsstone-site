@@ -29,7 +29,7 @@ const params=new URLSearchParams(location.search);
 const sid=params.get('session_id');
 const card=document.getElementById('card');
 async function go(){
-  if(!sid){card.innerHTML='<h1 class="err">❌ Trūksta session_id</h1><p>Jei čia atsidūrėte po apmokėjimo Stripe puslapyje, nuoroda turėjo turėti ?session_id=... Parašykite mums, jei taip nutiko.</p>';return;}
+  if(!sid){card.innerHTML='<h1 class="err">❌ Trūksta session_id</h1><p>Jei čia atsidūrėte po apmokėjimo, nuoroda turėjo turėti ?session_id=... Parašykite mums, jei taip nutiko.</p>';return;}
   try{
     const r=await fetch(FN+'?session_id='+encodeURIComponent(sid));
     const j=await r.json();

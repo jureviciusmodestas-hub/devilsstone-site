@@ -598,7 +598,7 @@ body.touch .zcgrid{grid-template-columns:repeat(4,1fr)}body.touch .zcc{padding:6
 <script>window.IS_PWA=1;window.SUPPORT_URL='https://mode122.itch.io/devils-stone-velnio-akmuo/purchase';</script>
 <script>window.ONLINE_DB='https://devil-s-stone-default-rtdb.europe-west1.firebasedatabase.app';</script>
 <script>
-window.PREM_LINKS={mount_perkuno:'https://buy.stripe.com/REPLACE_mount',skin_auksinis:'https://buy.stripe.com/REPLACE_skin1',skin_sesio:'https://buy.stripe.com/REPLACE_skin2'};
+window.PREM_LINKS={mount_perkuno:'https://www.paypal.com/REPLACE_mount',skin_auksinis:'https://www.paypal.com/REPLACE_skin1',skin_sesio:'https://www.paypal.com/REPLACE_skin2'};
 window.REDEEM_FN='https://europe-west1-devil-s-stone.cloudfunctions.net/redeemCode';
 </script>
 <script>
@@ -4966,7 +4966,7 @@ const STATUE={name:['Legendų statula','Statue of Legends'],role:['Pažvelk į d
 const pnorm=()=>P?String(P.name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim():'';const GIFT_HORSE={gotpilk:1,orochimaru:1};const isGiftHorse=()=>!!GIFT_HORSE[pnorm()];
 const dragonName=nm=>String(nm||'').split(' \u00b7 ')[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()==='alexito';
 const isHorseOwner=()=>!!P&&(pnorm()==='anzelika'||pnorm()==='alexito'||isGiftHorse()||hasPrem('mount_perkuno'));
-/* ===== Premium shop (mokamas turinys, perkamas per Stripe, atrakinama kodu) ===== */
+/* ===== Premium shop (mokamas turinys, perkamas per PayPal, atrakinama kodu) ===== */
 const PREMIUM={
   mount_perkuno:{name:tr('Perk\u016bno \u017eirgas','Thunder Horse'),desc:tr('\u017daibais \u0161vytintis juodas \u017eirgas.','A black horse crackling with lightning.'),price:'\u20ac2.99',type:'mount',ico:'\u26a1\ud83d\udc0e'},
   skin_auksinis:{name:tr('Auksinis Riteris','Golden Knight'),desc:tr('Auksinis riterio \u0161arvo skin\'as.','A golden armor skin for the Knight.'),price:'\u20ac1.99',type:'skin',cls:'knight',ico:'\u2728\u2694\ufe0f'},
@@ -4982,7 +4982,7 @@ async function redeemPremCode(code){code=(code||'').trim().toUpperCase();if(!cod
 function openPremiumShop(){shopOpen={shop:'premium',name:[tr('\ud83d\udc8e Parduotuv\u0117','\ud83d\udc8e Premium Shop'),'']};
   const row=(id)=>{const it=PREMIUM[id],own=hasPrem(id);return `<div class="shoprow"><span class="sico" style="font-size:22px">${it.ico}</span><span class="n">${tx(it.name)}<br><span class="sub2">${tx(it.desc)}</span></span>${own?`<b style="color:#9cff9c">${tr('Turima','Owned')}</b>`:`<button class="sbtn" data-prembuy="${id}">${it.price}</button>`}</div>`;};
   let h=`<h2>\ud83d\udc8e ${tr('Parduotuv\u0117','Premium Shop')} <button class="x" data-close="panelShop">\u00d7</button></h2>
-  <div class="sub2" style="margin-bottom:8px">${tr('Kosmetinis turinys \u2013 nepaveikia \u017eaidimo balanso. Paspaudus \u201ePirkti\u201c atsidarys Stripe apmok\u0117jimo puslapis; po apmok\u0117jimo gausite kod\u0105, kur\u012f \u012fveskite \u017eemiau.','Cosmetic content only \u2013 does not affect game balance. Clicking \u201cBuy\u201d opens a Stripe payment page; after payment you will get a code to enter below.')}</div>
+  <div class="sub2" style="margin-bottom:8px">${tr('Kosmetinis turinys \u2013 nepaveikia \u017eaidimo balanso. Paspaudus \u201ePirkti\u201c atsidarys PayPal apmok\u0117jimo puslapis; po apmok\u0117jimo gausite kod\u0105, kur\u012f \u012fveskite \u017eemiau.','Cosmetic content only \u2013 does not affect game balance. Clicking \u201cBuy\u201d opens a PayPal payment page; after payment you will get a code to enter below.')}</div>
   ${Object.keys(PREMIUM).map(row).join('')}
   <h3>\ud83d\udd11 ${tr('Turite kod\u0105?','Have a code?')}</h3>
   <div class="row"><input id="premCodeInp" type="text" placeholder="${tr('\u012eveskite kod\u0105','Enter code')}" style="flex:1;padding:6px;border-radius:6px;border:1px solid var(--line);background:#0a0806;color:#e9dfc8;text-transform:uppercase"><button class="sbtn" id="premRedeemBtn">${tr('Atrakinti','Redeem')}</button></div>
