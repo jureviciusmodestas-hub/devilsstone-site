@@ -608,7 +608,7 @@ window.PREM_LINKS={mount_perkuno:'https://www.paypal.com/ncp/payment/S329N3QFF8C
 window.REDEEM_FN='https://europe-west1-devil-s-stone.cloudfunctions.net/redeemCode';
 </script>
 <script>
-/*IIFE*/(()=>{
+/*IIFE*/(()=>{try{
 
 let TOUCH=(()=>{const mm=q=>!!(window.matchMedia&&matchMedia(q).matches);if(mm('(any-pointer:fine)'))return false;return mm('(pointer:coarse)')||(navigator.maxTouchPoints>0&&mm('(hover:none)'));})();if(TOUCH)document.documentElement.classList.add('touchroot');
 'use strict';
@@ -6779,7 +6779,7 @@ pInv.addEventListener('click',e=>{if(Date.now()-dndSuppress<350){e.stopPropagati
 
 if(BAD_SLOTS.length)setTimeout(()=>{const m=$i('badNote');m.classList.remove('hidden');m.textContent='⚠️ '+tr('Veikėjas „'+BAD_SLOTS.join('“, „')+'“ buvo pakeistas ne žaidimo metu ir negali būti įkeltas.','Character "'+BAD_SLOTS.join('", "')+'" was modified outside the game and cannot be loaded.');},400);
 window.adReady=adReady;window.adPause=adPause;window.adResume=adResume;
-})();/*IIFE_END*/
+}catch(e){document.title='IIFEERR: '+e.message+' | '+(e.stack||'').split('\n').slice(0,4).join(' >> ');}})();/*IIFE_END*/
 </script>
 </body>
 </html>
