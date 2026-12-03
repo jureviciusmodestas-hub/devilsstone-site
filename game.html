@@ -1709,7 +1709,6 @@ function update(dt){
     if(m.dead){m.deadT+=dt;if(m.deadT>m.respawnT&&!(P&&!P.dead&&dist(P.x,P.y,m.sx,m.sy)<11)){Object.assign(m,{dead:false,x:m.sx,y:m.sy,state:'idle',aggroed:false,deadT:0,burnT:0,burnD:0,_bA:0,slowT:0});rollElite(m);}continue;}
     m.cd-=dt*(m.slowT>0?.6:1);if(m.slowT>0)m.slowT-=dt;if(m.burnT>0&&!m.dead){m.burnT-=dt;m._bA=(m._bA||0)+m.burnD*dt;if(m._bA>=1){const d=Math.floor(m._bA);m._bA-=d;m.hp-=d;floatText(m.x,m.y,String(d),'#ff8a3a',12);if(rnd()<.5)sparks.push({wx:m.x,wy:m.y,ox:(rnd()-.5)*16,oy:-14*mSize(m),vx:(rnd()-.5)*20,vy:-30,life:.5,max:.5,col:'#ff8a3a',g:-20,soft:true});if(m.hp<=0)killMonster(m);}}if(m.evadeT>0)m.evadeT-=dt;m.flash=Math.max(0,m.flash-dt);m.atk=Math.max(0,m.atk-dt);m.anim+=dt;m.moving=false;
     const dP=dist(m.x,m.y,P.x,P.y);if(m.arena){if(!duelActive())continue;if(dP>1.3)stepToward(m,P.x,P.y,m.t.spd*dt);else if(m.cd<=0){m.cd=1.4;m.atk=.3;playerHit(m);}continue;}
-    if(dP>60&&m.state!=='chase'&&m.state!=='return'){continue;}
     const ag=m.elite?Math.max(4,m.t.aggro*1.3):((P.lvl>=15||m.t.dungeon||m.t.realm)?m.t.aggro:0);if(m.state!=='return'&&pAv&&(m.aggroed||(ag&&dP<ag)))m.state='chase';
     if(m.state==='chase'&&m.t.flee){if(!pAv||dist(m.x,m.y,m.sx,m.sy)>11||dP>9){m.state='return';m.aggroed=false;}else stepToward(m,m.x+(m.x-P.x)*3,m.y+(m.y-P.y)*3,m.t.spd*.62*dt);}
     else if(m.state==='chase'){
