@@ -598,7 +598,7 @@ body.touch .zcgrid{grid-template-columns:repeat(4,1fr)}body.touch .zcc{padding:6
 <script>window.IS_PWA=1;window.SUPPORT_URL='https://www.paypal.com/ncp/payment/LTQDPXRN95TRL';</script>
 <script>window.ONLINE_DB='https://devil-s-stone-default-rtdb.europe-west1.firebasedatabase.app';</script>
 <script>
-window.PREM_LINKS={mount_perkuno:'https://www.paypal.com/ncp/payment/S329N3QFF8C7N',skin_auksinis:'https://www.paypal.com/ncp/payment/QLBXFZ47LBED4',skin_sesio:'https://www.paypal.com/REPLACE_skin2'};
+window.PREM_LINKS={mount_perkuno:'https://www.paypal.com/ncp/payment/S329N3QFF8C7N',skin_auksinis:'https://www.paypal.com/ncp/payment/QLBXFZ47LBED4',skin_sesio:'https://www.paypal.com/REPLACE_skin2',pet_turtle:'https://www.paypal.com/ncp/payment/MAJ58Q7F4NDUW'};
 window.REDEEM_FN='https://europe-west1-devil-s-stone.cloudfunctions.net/redeemCode';
 </script>
 <script>
@@ -1689,6 +1689,7 @@ function update(dt){
   P.walking=false;if(P.path.length&&!P.dead){const _wd=wetAt(P.x,P.y);let step=3.8*(1+S.T.move)*(P.mounted?(isGiftHorse()?1.2:1.6):P.onBoar?1.25:1)*(P.slowT>0?.55:1)*(_wd===2?.4:_wd===1?.5:1)*dt;while(step>0&&P.path.length){const p=P.path[0],dx=p.x-P.x,dy=p.y-P.y,d=Math.hypot(dx,dy);
       if(Math.abs(dx-dy)>.01)P.face=(dx-dy)>=0?1:-1;if(d<=step){P.x=p.x;P.y=p.y;P.path.shift();step-=d;}else{P.x+=dx/d*step;P.y+=dy/d*step;step=0;}}P.walking=true;P.walk+=dt;treeTouch();if(_wd&&rnd()<dt*14){for(let k=0;k<2;k++)sparks.push({wx:P.x,wy:P.y,ox:(rnd()-.5)*16,oy:_wd===2?-6:-3,vx:(rnd()-.5)*26,vy:-14-rnd()*16,life:.45,max:.45,col:'rgba(200,232,255,.75)',g:40,soft:true});}
       else if(rnd()<dt*6){const tl=tiles[I(Math.floor(P.x),Math.floor(P.y))];sparks.push({wx:P.x,wy:P.y,ox:(rnd()-.5)*10,oy:-2,vx:(rnd()-.5)*14,vy:-8-rnd()*8,life:.5,max:.5,col:tl===T_DIRT||tl===T_SAND?'rgba(190,160,110,.6)':'rgba(140,160,110,.35)',g:6,soft:true});}}
+  try{turtleTick(dt);}catch(e){}
   try{magnetTick(dt);}catch(e){}updateAmbient(dt);updateCritters(dt);bossSfxTick(dt);bucketTick(dt);updateDuel(dt);updateDungeons(dt);updateChests(dt);updateGates();if(!P.stats)P.stats={kills:{},elites:0,bosses:0,deaths:0};P.stats.time=(P.stats.time||0)+dt;checkAch(dt);checkSetCollect(dt);
   const wpn=P.eq.weapon;if(wpn&&!P.dead){const gl=weaponGlow(wpn.plus);if(gl&&gl.part&&rnd()<gl.part){const r=rnd();let ox,oy;
     if(P.cls==='knight'){ox=8-r*8;oy=-30-r*33;}else if(P.cls==='wizard'||P.cls==='shaman'){ox=9+(rnd()-.5)*8;oy=-62+(rnd()-.5)*8;}else{const a=(rnd()-.5)*2.4;ox=10+Math.cos(a)*15;oy=-30+Math.sin(a)*15;}
@@ -4096,6 +4097,7 @@ function render(){FRAME++,MON3_B=0;
   if(P&&NET.on){const ar=netArea();for(const id in NET.others){const o=NET.others[id];if(o.a===ar)DPUSH(o.rx+o.ry).q=o;}}
   if(P)DPUSH(P.x+P.y).p=true;
   for(const a of ALLIES)DPUSH(a.x+a.y).al=a;
+  if(TURTLE)DPUSH(TURTLE.x+TURTLE.y).turt=TURTLE;
   const draws=DRAWPOOL.slice(0,DN);
   if(P&&inLRP()){GQ=draws;drawGates();GQ=null;}draws.sort((a,b)=>a.d-b.d);
   const[psx,psy]=P?toScreen(P.x,P.y):[0,0];
@@ -4107,6 +4109,7 @@ function render(){FRAME++,MON3_B=0;
     else if(e.b){let al=1;if(P&&P.x+P.y<e.d){const q=bldScreen(e.b);if(psx>q.D[0]&&psx<q.B[0]&&psy<q.C[1]+10&&psy>q.A[1]-e.b.h-60)al=.4;}drawBuilding(e.b,al);}
     else if(e.m){const[cx,cy]=toScreen(e.m.x,e.m.y);if(cx<-80||cx>W+80||cy<-40||cy>H+120)continue;drawMonster(e.m,cx,cy);}
     else if(e.al){const[cx,cy]=toScreen(e.al.x,e.al.y);drawAlly(e.al,cx,cy);}
+    else if(e.turt){const[cx,cy]=toScreen(e.turt.x,e.turt.y);drawTurtle(cx,cy);}
     else if(e.n){const[cx,cy]=toScreen(e.n.x,e.n.y);drawNPC(e.n,cx,cy);sayQ.push([e.n,cx,cy]);}
     else if(e.c){const[cx,cy]=toScreen(e.c.x,e.c.y);if(cx>-40&&cx<W+40&&cy>-40&&cy<H+40){drawChest(e.c,cx,cy);if(!e.c.open)addLight(cx,cy-10,26,.25);}}
     else if(e.q)drawRemote(e.q);
@@ -4971,10 +4974,25 @@ const isHorseOwner=()=>!!P&&(pnorm()==='anzelika'||pnorm()==='alexito'||isGiftHo
 const PREMIUM={
   mount_perkuno:{name:tr('Perk\u016bno \u017eirgas','Thunder Horse'),desc:tr('\u017daibais \u0161vytintis juodas \u017eirgas.','A black horse crackling with lightning.'),price:'\u20ac4.99',type:'mount',ico:'\u26a1\ud83d\udc0e'},
   skin_auksinis:{name:tr('Auksinis Riteris','Golden Knight'),desc:tr('Auksinis riterio \u0161arvo skin\'as.','A golden armor skin for the Knight.'),price:'\u20ac1.99',type:'skin',cls:'knight',ico:'\u2728\u2694\ufe0f'},
-  skin_sesio:{name:tr('\u0160e\u0161\u0117lio \u017dynys','Shadow Mage'),desc:tr('Tamsus, purpurinis mago apdaro skin\'as.','A dark purple robe skin for the Wizard.'),price:'\u20ac1.99',type:'skin',cls:'wizard',ico:'\ud83d\udd2e\ud83d\udda4'}
+  skin_sesio:{name:tr('\u0160e\u0161\u0117lio \u017dynys','Shadow Mage'),desc:tr('Tamsus, purpurinis mago apdaro skin\'as.','A dark purple robe skin for the Wizard.'),price:'\u20ac1.99',type:'skin',cls:'wizard',ico:'\ud83d\udd2e\ud83d\udda4'},
+  pet_turtle:{name:tr('V\u0117\u017eliukas','Turtle'),desc:tr('Ma\u017eas v\u0117\u017eliukas, kuris sekioja paskui tave ir retkar\u010diais tave pagydo. Veikia visoms klas\u0117ms.','A small turtle that follows you around and occasionally heals you. Works for every class.'),price:'\u20ac4.99',type:'pet',ico:'\ud83d\udc22'}
 };
 function hasPrem(id){return !!(P&&P.premiumItems&&P.premiumItems.indexOf(id)>=0);}
 function grantPrem(id){if(!P||!PREMIUM[id])return;if(!P.premiumItems)P.premiumItems=[];if(P.premiumItems.indexOf(id)<0)P.premiumItems.push(id);save();}
+let TURTLE=null;
+function turtleTick(dt){if(!P||P.dead||!hasPrem('pet_turtle')){TURTLE=null;return;}
+  if(!TURTLE)TURTLE={x:P.x-(P.face||1)*.9,y:P.y+.55,healT:180};
+  const tx_=P.x-(P.face||1)*.9,ty_=P.y+.55,d=dist(TURTLE.x,TURTLE.y,tx_,ty_);
+  if(d>.03){const spd=2.1,st=Math.min(d,spd*dt);TURTLE.x+=(tx_-TURTLE.x)/d*st;TURTLE.y+=(ty_-TURTLE.y)/d*st;}
+  TURTLE.healT-=dt;if(TURTLE.healT<=0){TURTLE.healT=180;if(P.hp<S.maxHp){const heal=Math.max(1,Math.round(S.maxHp*.10));P.hp=Math.min(S.maxHp,P.hp+heal);try{floatText(P.x,P.y,'+'+heal,'#9cff9c',14);}catch(e){}try{sfx('heal');}catch(e){}}}}
+function drawTurtle(cx,cy){ctx.save();ctx.translate(cx,cy);shadow(10,4);const bob=Math.sin(time*3)*.8;ctx.translate(0,-4+bob);
+  ctx.fillStyle='#3a6a2a';for(const[lx,ly]of[[-6,3],[6,3],[-6,-1],[6,-1]]){ctx.beginPath();ctx.ellipse(lx,ly,2.1,1.5,0,0,6.283);ctx.fill();}
+  ctx.fillStyle='#4a8a3a';ctx.beginPath();ctx.ellipse(8,-2,3,2.3,0,0,6.283);ctx.fill();ctx.fillStyle='#14100a';ctx.beginPath();ctx.arc(9.4,-2.6,.6,0,6.283);ctx.fill();
+  ctx.fillStyle='#2e5a22';ctx.beginPath();ctx.ellipse(0,-3,9,6,0,0,6.283);ctx.fill();
+  ctx.strokeStyle='#1e3e16';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,-3,9,6,0,0,6.283);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(0,3);ctx.moveTo(-9,-3);ctx.lineTo(9,-3);ctx.stroke();
+  ctx.fillStyle='#4a8a3a';ctx.beginPath();ctx.ellipse(-9,-1,1.5,.9,0,0,6.283);ctx.fill();
+  ctx.restore();}
 async function redeemPremCode(code){code=(code||'').trim().toUpperCase();if(!code)return;const el=$i('premMsg');if(el)el.textContent=tr('Tikrinama\u2026','Checking\u2026');
   try{const r=await fetch(window.REDEEM_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});const j=await r.json();
     if(j&&j.ok&&j.itemId){grantPrem(j.itemId);sfx('levelup');if(el)el.textContent='\u2705 '+tr('Atrakinta: ','Unlocked: ')+(PREMIUM[j.itemId]?tx(PREMIUM[j.itemId].name):j.itemId);openPremiumShop();}
