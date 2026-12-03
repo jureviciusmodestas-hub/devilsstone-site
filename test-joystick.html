@@ -1685,10 +1685,15 @@ function update(dt){
   else{P.regenT+=dt;if(P.regenT>=1){P.regenT-=1;const tn=inTown(P.x,P.y),rg=(1+S.T.regen)*(P.sit?3:1);P.hp=Math.min(S.maxHp,P.hp+Math.max(1,S.maxHp*(tn?.05:.007)*rg));P.mp=Math.min(S.maxMp,P.mp+Math.max(1,S.maxMp*(tn?.06:.011)*(1+S.T.regen*.5)));}}
   P.hp=Math.min(P.hp,S.maxHp);P.mp=Math.min(P.mp,S.maxMp);
   updateSkills(dt);P.atkCd-=dt;P.potCd-=dt;if(P.hpPotCd>0)P.hpPotCd-=dt;P.atkAnim=Math.max(0,P.atkAnim-dt);P.flash=Math.max(0,P.flash-dt);
-  let joyDead=false;
-  if(JOY){if(joyLen(JOY)<JOY_DEAD){joyDead=true;if(P.path&&P.path.length)P.path=[];}else{const[udx,udy]=joyWorldDir(JOY.dx,JOY.dy);mouse.wx=P.x+udx*10;mouse.wy=P.y+udy*10;}}
-  else [mouse.wx,mouse.wy]=toWorld(mouse.sx,mouse.sy);
-  if(mouse.down&&mouse.hold&&!P.dead&&!joyDead){P.repathT-=dt;if(P.repathT<=0){P.repathT=.25;moveTo(mouse.wx,mouse.wy);}}
+  if(JOY){
+    if(joyLen(JOY)<JOY_DEAD){if(P.path&&P.path.length)P.path=[];}
+    else{const[udx,udy]=joyWorldDir(JOY.dx,JOY.dy),LA=.6;let tx=P.x+udx*LA,ty=P.y+udy*LA;
+      const wetNow=wetAt(P.x,P.y),canWalk=wetNow?walkW:walkable;
+      if(!canWalk(tx,ty)){if(canWalk(tx,P.y))ty=P.y;else if(canWalk(P.x,ty))tx=P.x;else{tx=P.x;ty=P.y;}}
+      P.path=[{x:tx,y:ty}];}
+  }
+  else{[mouse.wx,mouse.wy]=toWorld(mouse.sx,mouse.sy);
+    if(mouse.down&&mouse.hold&&!P.dead){P.repathT-=dt;if(P.repathT<=0){P.repathT=.25;moveTo(mouse.wx,mouse.wy);}}}
   if(!P.dead&&P.target){const tg=P.target;
     if(tg.kind==='mon'){const m=tg.m;if(m.dead)P.target=null;else{const d=dist(P.x,P.y,m.x,m.y);
       if(P.pendingSkill&&d<=P.pendingSkill.range&&losClear(P.x,P.y,m.x,m.y)){const ps=P.pendingSkill;P.pendingSkill=null;P.path=[];castSkill(ps.i,m.x,m.y,m);}
