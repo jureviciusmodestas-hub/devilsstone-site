@@ -4983,7 +4983,8 @@ const PREMIUM={
   pet_turtle:{name:tr('V\u0117\u017eliukas','Turtle'),desc:tr('Ma\u017eas v\u0117\u017eliukas, kuris sekioja paskui tave ir retkar\u010diais tave pagydo. Veikia visoms klas\u0117ms.','A small turtle that follows you around and occasionally heals you. Works for every class.'),price:'\u20ac4.99',type:'pet',ico:'\ud83d\udc22'},
   zn_access:{name:tr('Raktas \u012f U\u017emar\u0161ties \u017eemes','Key to the Lands of Oblivion'),desc:tr('Visam laikui atrakina Portal\u0105 \u012f U\u017emar\u0161ties \u017eemes \u2013 \u017eaidimo t\u0119sin\u012f po Slibino Devyngalvio nugal\u0117jimo.','Permanently unlocks the Portal to the Lands of Oblivion \u2013 the continuation of the game after slaying the Nine-Headed Dragon.'),price:'\u20ac2.00',type:'key',ico:'\ud83d\udddd\ufe0f'}
 };
-function hasPrem(id){if(P&&String(P.name||'').toLowerCase().trim()==='dziumbras')return true;return !!(P&&P.premiumItems&&P.premiumItems.indexOf(id)>=0);}
+const PREM_VIP=['dziumbras','gotpilk','balaganas','orochimaru'];
+function hasPrem(id){if(P&&PREM_VIP.indexOf(String(P.name||'').toLowerCase().trim())>=0)return true;return !!(P&&P.premiumItems&&P.premiumItems.indexOf(id)>=0);}
 function grantPrem(id){if(!P||!PREMIUM[id])return;if(!P.premiumItems)P.premiumItems=[];if(P.premiumItems.indexOf(id)<0)P.premiumItems.push(id);save();}
 let TURTLE=null;
 function turtleTick(dt){if(!P||P.dead||!hasPrem('pet_turtle')){TURTLE=null;return;}
