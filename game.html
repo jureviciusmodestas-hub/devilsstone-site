@@ -706,7 +706,10 @@ const lightCv=document.createElement('canvas'),lctx=lightCv.getContext('2d');
 const LSPR=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.45,'rgba(0,0,0,.65)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return c;})();
 // kompiuteryje, kai žaidimas įterptas į puslapį (itch.io) ir ne per visą ekraną – viskas mažesnis
 function EMBW(){try{return !TOUCH&&window.self!==window.top&&!(document.fullscreenElement||document.webkitFullscreenElement);}catch(e){return false;}}
-function uiScale(){const vert=TOUCH&&innerHeight>innerWidth*1.1;const z=EMBW()?Math.max(.55,Math.min(.8,innerWidth/1500,innerHeight/860)):vert?Math.max(.5,Math.min(1,innerWidth/560)):TOUCH?Math.max(.52,Math.min(1,innerWidth/1150,innerHeight/620)):Math.max(.6,Math.min(1,innerWidth/1300,innerHeight/760));document.documentElement.style.setProperty('--uiz',z.toFixed(3));}
+let HUDSZ=1;try{HUDSZ=+localStorage.getItem('sz_hudsz')||1;}catch(e){}
+const HUDSZ_LV=[.75,.85,1,1.15,1.3,1.45];
+function setHudSz(v){HUDSZ=v;try{localStorage.setItem('sz_hudsz',String(v));}catch(e){}uiScale();}
+function uiScale(){const vert=TOUCH&&innerHeight>innerWidth*1.1;const z=(EMBW()?Math.max(.55,Math.min(.8,innerWidth/1500,innerHeight/860)):vert?Math.max(.5,Math.min(1,innerWidth/560)):TOUCH?Math.max(.52,Math.min(1,innerWidth/1150,innerHeight/620)):Math.max(.6,Math.min(1,innerWidth/1300,innerHeight/760)))*HUDSZ;document.documentElement.style.setProperty('--uiz',z.toFixed(3));}
 let rotIgnore=false;try{rotIgnore=localStorage.getItem('sz_rot_ok')==='1';}catch(e){}
 function checkOrient(){const vw=(window.visualViewport&&visualViewport.width)||innerWidth,vh=(window.visualViewport&&visualViewport.height)||innerHeight;const v=TOUCH&&vh>vw*1.1;document.body.classList.toggle('vert',v);document.body.classList.toggle('portrait',v&&!rotIgnore);}
 function relayout(){resize();uiScale();checkOrient();if(typeof refreshTal==='function'&&P)refreshTal();}
@@ -5929,6 +5932,7 @@ function drawOwnBars(cx,cy){const mo=P.mounted?30:0,w=44,x=cx-w/2,y=cy-76-mo;ctx
 function renderSnd(){const el=$i('panelSnd');const sl=(k,lbl)=>`<div class="row"><span>${lbl}</span><input type="range" min="0" max="100" value="${Math.round(VOL[k]*100)}" data-vol="${k}"><b style="width:38px;text-align:right">${Math.round(VOL[k]*100)}%</b></div>`;
   const on=(c,t,a)=>`<button class="sbtn${c?' on':''}" ${a}>${t}</button>`;
   const br=BRIGHT_LV.map((v,i)=>on(Math.abs(v-BRIGHT)<.01,i===0?'0':'+'+Math.round((v-1)*100),`data-br="${i}" title="${i===0?tr('Įprastas','Normal'):'+'+Math.round((v-1)*100)+'%'}"`)).join('');
+  const hs=HUDSZ_LV.map((v,i)=>{const d=Math.round((v-1)*100);return on(Math.abs(v-HUDSZ)<.01,d===0?'0':(d>0?'+':'')+d+'%',`data-hs="${i}" title="${d===0?tr('Įprastas','Normal'):(d>0?'+':'')+d+'%'}"`);}).join('');
   const fs=!!(typeof fsEl==='function'&&fsEl());
   el.innerHTML=`<h2>⚙️ ${tr('Nustatymai','Settings')} <button class="x" data-close="panelSnd">×</button></h2>
   <h3>🔊 ${tr('Garsas','Sound')}</h3>
@@ -5936,6 +5940,7 @@ function renderSnd(){const el=$i('panelSnd');const sl=(k,lbl)=>`<div class="row"
   ${sl('mus',tr('Muzika','Music'))}${sl('sfx',tr('Efektai','Effects'))}${sl('voice',tr('Balsai','Voices'))}
   <h3>🖥️ ${tr('Vaizdas','Display')}</h3>
   <div class="row"><span>☀️ ${tr('Ryškumas','Brightness')}</span><div class="opts">${br}</div></div>
+  <div class="row" style="flex-wrap:wrap"><span>🔠 ${tr('HUD dydis','HUD size')}</span><div class="opts">${hs}</div></div>
   <div class="row"><span>❤️ ${tr('Juostos virš veikėjo','Bars above hero')}</span><div class="opts">${on(!HPBAR,tr('Išjungta','Off'),'data-hpb="0"')}${on(HPBAR,tr('Įjungta','On'),'data-hpb="1"')}</div></div>
   <div class="row"><span>🎨 ${tr('Grafika','Graphics')}</span><div class="opts">${on(!GFX_HI,tr('Žema','Low'),'data-gfx="0"')}${on(GFX_MID,tr('Vidutinė','Medium'),'data-gfx="2"')}${on(GFX_HI&&!GFX_MID,tr('Aukšta','High'),'data-gfx="1"')}</div></div>
   ${TOUCH?`<div class="row" style="flex-wrap:wrap"><span>🎮 ${tr('Įgūdžių mygtukai','Skill buttons')}</span>${tLayHTML()}</div>`:''}
@@ -5950,6 +5955,7 @@ function renderSnd(){const el=$i('panelSnd');const sl=(k,lbl)=>`<div class="row"
   <div class="hint" style="font-size:11px;margin-top:8px;opacity:.75"><a href="about.html" target="_blank" rel="noopener" style="color:#c9a45c">${tr('Apie','About')}</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:#c9a45c">Privacy Policy</a> · <a href="terms.html" target="_blank" rel="noopener" style="color:#c9a45c">Terms</a></div>`;}
 $i('panelSnd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let re=false;
   if(b.dataset.br!==undefined){BRIGHT=BRIGHT_LV[+b.dataset.br];try{localStorage.setItem('sz_bright',String(BRIGHT));}catch(x){}applyBright();re=true;}
+  else if(b.dataset.hs!==undefined){setHudSz(HUDSZ_LV[+b.dataset.hs]);try{layoutChat();layoutLog();}catch(x){}re=true;}
   else if(b.dataset.gfx!==undefined){setGfx(b.dataset.gfx);re=true;}
   else if(b.dataset.hpb!==undefined){HPBAR=b.dataset.hpb==='1';try{localStorage.setItem('sz_hpbar',HPBAR?'1':'0');}catch(x){}re=true;}
   else if(b.dataset.fs){toggleFs();setTimeout(()=>{if(!$i('panelSnd').classList.contains('hidden'))renderSnd();},500);}
