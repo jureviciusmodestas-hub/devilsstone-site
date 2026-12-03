@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="lt">
-<head><script>window.onerror=function(m,s,l,c2,e){document.title='JSERR: '+m+' @line'+l+' '+(e&&e.stack?e.stack.split('\n')[0]:'');};</script>
+<head>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-8W1ELYBFZM"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -608,7 +608,7 @@ window.PREM_LINKS={mount_perkuno:'https://www.paypal.com/ncp/payment/S329N3QFF8C
 window.REDEEM_FN='https://europe-west1-devil-s-stone.cloudfunctions.net/redeemCode';
 </script>
 <script>
-/*IIFE*/(()=>{try{
+/*IIFE*/(()=>{
 
 let TOUCH=(()=>{const mm=q=>!!(window.matchMedia&&matchMedia(q).matches);if(mm('(any-pointer:fine)'))return false;return mm('(pointer:coarse)')||(navigator.maxTouchPoints>0&&mm('(hover:none)'));})();if(TOUCH)document.documentElement.classList.add('touchroot');
 'use strict';
@@ -890,6 +890,7 @@ const TIERS=[
   {set:['Palikuonių','Progeny'],col:'#c8a8f0',hi:'#f0e0ff',dk:'#4a2a7a',trim:'#e8d0ff',pat:'stars',glow:'#d0a8ff',spikes:true},
   {set:['Budinčiojo','Watchful One'],col:'#f0e0a0',hi:'#fffbe0',dk:'#8a6a1a',trim:'#ffe9a0',pat:'sun',glow:'#ffe060',spikes:true}];
 const ZT0=12,ZTMAX=15;
+const GDT0=16;
 const WNAMES={
   knight:[['Bronzinis kardas','Bronze Sword'],['Sidabrinis kardas','Silver Sword'],['Plieninis kardas','Steel Sword'],['Smaragdo ašmenys','Emerald Blade'],['Drakono kardas','Dragon Sword'],['Saulės ašmenys','Sun Blade'],['Tamsos kardas','Shadow Sword'],['Legendinis kardas','Legendary Sword'],['Dausų ašmenys','Celestial Blade'],['Perkūno kardas','Sword of Perkūnas'],['Anapilio kardas','Sword of Anapilis'],['Dievų kardas','Divine Sword']],
   wizard:[['Bronzinė lazda','Bronze Staff'],['Sidabrinė lazda','Silver Staff'],['Plieninė lazda','Steel Staff'],['Smaragdo lazda','Emerald Staff'],['Drakono lazda','Dragon Staff'],['Saulės lazda','Sun Staff'],['Tamsos lazda','Shadow Staff'],['Legendinė lazda','Legendary Staff'],['Dausų lazda','Celestial Staff'],['Perkūno lazda','Staff of Perkūnas'],['Anapilio lazda','Staff of Anapilis'],['Dievų lazda','Divine Staff']],
@@ -4681,7 +4682,6 @@ function exchangeLetters(){if(!P.letters.every(Boolean))return;const s=P.inv.ind
 const GDMATS={gm1:[['Kalno titnagas','Mountain Flint'],'🪨'],gm2:[['Trolio oda','Troll Hide'],'🟫'],gm3:[['Stiklo lašas','Glass Droplet'],'💧'],gm4:[['Gelmės žuvis','Deep Lake Scale'],'🐟'],gm5:[['Vėjo plunksna','Wind Feather'],'🪶'],
   gm6:[['Amžinasis ledas','Eternal Icicle'],'🧊'],gm7:[['Šerkšno kristalas','Frost Crystal'],'❄️'],gm8:[['Ledo demono ragas','Ice Demon Horn'],'👹'],gm9:[['Sušalusi siela','Frozen Soul'],'👻'],gm10:[['Speigo pūkas','Rime Down'],'🌨️'],
   gm11:[['Ugnikalnio anglis','Volcano Coal'],'⚫'],gm12:[['Magmos lašas','Magma Drop'],'🌋'],gm13:[['Ugnies dvasios širdis','Fire Spirit Heart'],'❤️‍🔥'],gm14:[['Sieros kristalas','Sulfur Crystal'],'🟡'],gm15:[['Pelenų dulkės','Ash Dust'],'🌫️']};
-const GDT0=16;
 function gdRecipe(tier,kind,green){const g=tier-GDT0,base=g*5+1,slots=['helm','armor','pants','gloves','boots'],mats=[];
   if(kind==='weapon'){for(let k=0;k<5;k++)mats.push(['gm'+(base+k),24+g*14]);}else if(kind==='ring'){mats.push(['gm'+(base+0),20+g*12],['gm'+(base+2),20+g*12]);}else if(kind==='amulet'){mats.push(['gm'+(base+1),20+g*12],['gm'+(base+3),20+g*12],['gm'+(base+4),20+g*12]);}else{const s=slots.indexOf(kind);for(let k=0;k<3;k++)mats.push(['gm'+(base+(s+k)%5),16+g*10]);}
   let gold=(kind==='weapon'?600000:kind==='ring'||kind==='amulet'?450000:380000)*(g+1);if(green){for(const m of mats)m[1]*=2;gold*=3;}return{mats,gold};}
@@ -6137,11 +6137,11 @@ if(window.SUPPORT_URL){$i('bSupport').classList.remove('hidden');$i('qSupport').
 $i('bSupport').onclick=()=>{openSupport();$i('bSupport').blur();};$i('qSupport').onclick=openSupport;
 
 function showScreen(id){for(const s of['scrHome','scrQuick','scrServer','scrChars','scrCreate'])$i(s).classList.toggle('hidden',s!==id);$i('menu').classList.toggle('mhome',id==='scrHome');$i('menu').classList.toggle('mquick',id==='scrQuick');if(id==='scrQuick')renderQuick();if(id==='scrHome')renderHome();}
-function renderHome(){try{const i=lastSlot(),d=i>=0?SLOTS_DATA[i]:null,b=$i('hCont'),n=SLOTS_DATA.filter(Boolean).length;
+function renderHome(){const i=lastSlot(),d=i>=0?SLOTS_DATA[i]:null,b=$i('hCont'),n=SLOTS_DATA.filter(Boolean).length;
   if(d){b.classList.remove('hidden');b.innerHTML=`${tr('Tęsti su','Continue as')} ${d.name}<small>${tx(CLASSES[d.cls].name)} · ${tr('lygis','level')} ${d.lvl}</small>`;}else b.classList.add('hidden');
   $i('hSwitch').classList.toggle('hidden',n<2);$i('hSwitch').textContent=tr('Pasirinkti kitą veikėją','Choose another character');
   $i('hNew').textContent=d?tr('Kurti naują veikėją','Create a new character'):tr('Pradėti nuotykį','Start the adventure');$i('hNew').classList.toggle('hmain',!d);
-  $i('hSet').textContent=tr('Nustatymai','Settings');$i('hInfo').textContent=tr('Informacija','Information');$i('qBack').textContent='← '+tr('Atgal','Back');}catch(e){document.title='RHERR: '+e.message+' | '+(e.stack||'').split('\n').slice(0,2).join(' > ');}}
+  $i('hSet').textContent=tr('Nustatymai','Settings');$i('hInfo').textContent=tr('Informacija','Information');$i('qBack').textContent='← '+tr('Atgal','Back');}
 let sz_warned=false;
 function sz_warnNoSave(){if(sz_warned)return;sz_warned=true;try{
   const h=`<div style="text-align:left;line-height:1.5">${tr(
@@ -6779,7 +6779,7 @@ pInv.addEventListener('click',e=>{if(Date.now()-dndSuppress<350){e.stopPropagati
 
 if(BAD_SLOTS.length)setTimeout(()=>{const m=$i('badNote');m.classList.remove('hidden');m.textContent='⚠️ '+tr('Veikėjas „'+BAD_SLOTS.join('“, „')+'“ buvo pakeistas ne žaidimo metu ir negali būti įkeltas.','Character "'+BAD_SLOTS.join('", "')+'" was modified outside the game and cannot be loaded.');},400);
 window.adReady=adReady;window.adPause=adPause;window.adResume=adResume;
-}catch(e){try{const d=document.createElement('div');d.id='iifeErrBox';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999999;background:#000;color:#0f0;font:12px monospace;padding:8px;white-space:pre-wrap;max-height:90vh;overflow:auto';d.textContent='IIFEERR: '+e.message+'\nSTACK: '+(e.stack||'');document.body.appendChild(d);}catch(e2){}}})();/*IIFE_END*/
+})();/*IIFE_END*/
 </script>
 </body>
 </html>
