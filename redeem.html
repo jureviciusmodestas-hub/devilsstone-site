@@ -1,48 +1,81 @@
 <!DOCTYPE html>
 <html lang="lt">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jūsų kodas / Your code — Devil's Stone</title>
-<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@400;700&family=Alegreya:wght@400;500;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velnio Akmuo — Jūsų kodas</title>
 <style>
-  :root{--gold:#c9a45c;--gold2:#ffd86a;--bg:#0b0a12;--line:rgba(201,164,92,.3);--ink:#e9dfc8}
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Alegreya',Georgia,serif}
-  body{background:radial-gradient(ellipse at 50% 20%,#1c1626 0%,#0b0a12 60%);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
-  .card{max-width:480px;border:1px solid var(--line);border-radius:14px;padding:32px 28px;background:rgba(20,16,10,.6)}
-  h1{font-family:Almendra,serif;color:var(--gold2);font-size:28px;margin:0 0 18px}
-  .code{font-family:Almendra,serif;font-size:34px;letter-spacing:3px;color:#9cff9c;background:#0a0806;border:1px solid var(--line);border-radius:10px;padding:14px 10px;margin:18px 0;word-break:break-all}
-  p{font-size:16px;color:#ded3ba;line-height:1.6}
-  .err{color:#ff8a7a}
-  a.btn{display:inline-block;margin-top:18px;color:#1a1209;background:linear-gradient(#e0b96a,#a9803a);padding:10px 22px;border-radius:20px;text-decoration:none;font-weight:700}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at center,#1a142e 0%,#0e0a1a 60%,#050308 100%);
+    font-family:'Segoe UI',Arial,sans-serif;color:#eee;padding:20px;box-sizing:border-box;}
+  .card{max-width:480px;width:100%;background:rgba(20,16,32,.85);border:1px solid #3a2a5a;
+    border-radius:14px;padding:32px 28px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5);}
+  h1{font-size:1.3rem;margin:0 0 6px;color:#d9c9ff;}
+  p{color:#b8acd0;font-size:.95rem;line-height:1.5;}
+  .code{font-size:1.9rem;letter-spacing:.1em;font-weight:bold;color:#ffd140;
+    background:#000;border:1px dashed #6a4ea0;border-radius:10px;padding:16px 10px;margin:20px 0;
+    word-break:break-all;}
+  .copy{display:inline-block;margin-top:4px;background:#6a4ea0;color:#fff;border:none;
+    border-radius:8px;padding:10px 20px;font-size:.95rem;cursor:pointer;}
+  .copy:active{transform:scale(.97);}
+  .muted{font-size:.8rem;color:#786a96;margin-top:18px;}
+  .spinner{width:34px;height:34px;border:4px solid #3a2a5a;border-top-color:#ffd140;
+    border-radius:50%;margin:20px auto;animation:spin 1s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .err{color:#ff8a8a;}
 </style>
 </head>
 <body>
-<div class="card" id="card">
-  <h1>⏳ Tikrinama…</h1>
-  <p>Palaukite akimirką…</p>
+<div class="card">
+  <h1>Velnio Akmuo</h1>
+  <div id="state">
+    <p>Tikriname jūsų apmokėjimą, palaukite kelias sekundes…</p>
+    <div class="spinner"></div>
+  </div>
 </div>
 <script>
-const FN='https://europe-west1-devil-s-stone.cloudfunctions.net/getCode';
-const params=new URLSearchParams(location.search);
-const sid=params.get('session_id');
-const card=document.getElementById('card');
-async function go(){
-  if(!sid){card.innerHTML='<h1 class="err">❌ Trūksta session_id</h1><p>Jei čia atsidūrėte po apmokėjimo, nuoroda turėjo turėti ?session_id=... Parašykite mums, jei taip nutiko.</p>';return;}
-  try{
-    const r=await fetch(FN+'?session_id='+encodeURIComponent(sid));
-    const j=await r.json();
-    if(j.ok){
-      card.innerHTML=`<h1>✅ Ačiū už pirkinį!</h1><p>Jūsų kodas:</p><div class="code">${j.code}</div><p>Grįžkite į žaidimą, atsidarykite 💎 Parduotuvę ir įveskite šį kodą lauke „Turite kodą?“.</p><a class="btn" href="index.html">← Grįžti į žaidimą</a>`;
-    }else{
-      card.innerHTML='<h1 class="err">⏳ Dar ruošiama…</h1><p>Apmokėjimas gautas, bet kodas dar generuojamas – tai paprastai trunka kelias sekundes. Perkraukite puslapį.</p>';
-    }
-  }catch(e){
-    card.innerHTML='<h1 class="err">❌ Nepavyko gauti kodo</h1><p>Pabandykite perkrauti puslapį po kelių sekundžių, arba susisiekite per Discord/itch.io komentarus, nurodydami apmokėjimo laiką.</p>';
-  }
+// EDIT THIS: your deployed getCode function URL (you'll get this after `firebase deploy`)
+const GETCODE_URL = "https://europe-west1-devil-s-stone.cloudfunctions.net/getCode";
+
+function qs(name){
+  const url = new URL(location.href);
+  return url.searchParams.get(name);
 }
-go();
+
+async function tryFetch(orderId){
+  const r = await fetch(GETCODE_URL + "?session_id=" + encodeURIComponent(orderId));
+  if(!r.ok) return null;
+  const j = await r.json();
+  return j.ok ? j : null;
+}
+
+async function main(){
+  const orderId = qs('token') || qs('order_id') || qs('session_id');
+  const state = document.getElementById('state');
+  if(!orderId){
+    state.innerHTML = '<p class="err">Nepavyko rasti užsakymo numerio. Jei ką tik atlikote apmokėjimą, pabandykite paspausti nuorodą dar kartą iš PayPal el. laiško.</p>';
+    return;
+  }
+  // The webhook can land a second or two after the redirect — retry a few times.
+  for(let i=0;i<10;i++){
+    const res = await tryFetch(orderId);
+    if(res){
+      state.innerHTML =
+        '<p>Jūsų prekė: <b>'+res.itemId+'</b></p>'+
+        '<div class="code" id="codeBox">'+res.code+'</div>'+
+        '<button class="copy" id="copyBtn">Kopijuoti kodą</button>'+
+        '<p class="muted">Nukopijuokite šį kodą ir įveskite jį žaidime, parduotuvėje (💎 Premium Shop), kad atsiimtumėte savo prekę.</p>';
+      document.getElementById('copyBtn').onclick = function(){
+        navigator.clipboard.writeText(res.code);
+        this.textContent = 'Nukopijuota!';
+      };
+      return;
+    }
+    await new Promise(r=>setTimeout(r,2000));
+  }
+  state.innerHTML = '<p class="err">Apmokėjimas dar apdorojamas arba kodo nepavyko rasti. Jei problema tęsiasi, parašykite mums ir nurodykite šį numerį: '+orderId+'</p>';
+}
+main();
 </script>
 </body>
 </html>
