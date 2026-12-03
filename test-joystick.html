@@ -1538,6 +1538,7 @@ function toScreen(x,y){return[(x-y)*TW/2-camX+W/2,(x+y)*TH/2-camY+H/2];}
 function toWorld(sx,sy){const ax=(sx-W/2+camX)/(TW/2),ay=(sy-H/2+camY)/(TH/2);return[(ax+ay)/2,(ay-ax)/2];}
 // mobili vairalazdė (joystick) kairėje ekrano pusėje: tik kryptis, greitis visada vienodas
 let JOY=null,touchLeftHalf=false,touchDownRawX=0,touchDownRawY=0;
+let CTRL_MODE=(()=>{try{return localStorage.getItem('sz_ctrl')||'tap';}catch(e){return'tap';}})();
 function joyWorldDir(dx,dy){const[ax,ay]=toWorld(0,0),[bx,by]=toWorld(dx,dy);const vx=bx-ax,vy=by-ay,len=Math.hypot(vx,vy);return len>1e-6?[vx/len,vy/len]:[0,0];}
 function joyLen(j){return Math.hypot(j.dx,j.dy);}
 function showJoy(x,y){const b=$i('joyBase');if(!b)return;b.style.left=x+'px';b.style.top=y+'px';b.style.display='block';const k=$i('joyKnob');if(k)k.style.transform='translate(0,0)';}
@@ -5878,7 +5879,7 @@ function canvasDown(sx,sy){mouse.down=true;mouse.sx=sx;mouse.sy=sy;[mouse.wx,mou
   else if(hover&&hover.rp){partyMenu(hover.rp);}
   else if(hover&&hover.chest){P.target={kind:'chest',c:hover.chest};P.path=findPath(P.x,P.y,hover.chest.x,hover.chest.y);}
   else if(hover&&hover.npc){P.target={kind:'npc',n:hover.npc};P.path=findPath(P.x,P.y,hover.npc.x,hover.npc.y+.9);}
-  else if(TOUCH&&touchOn&&touchLeftHalf){P.target=null;mouse.hold=true;P.repathT=0;JOY={rawBX:touchDownRawX,rawBY:touchDownRawY,dx:0,dy:0};showJoy(touchDownRawX,touchDownRawY);}
+  else if(TOUCH&&touchOn&&touchLeftHalf&&CTRL_MODE==='joy'){P.target=null;mouse.hold=true;P.repathT=0;JOY={rawBX:touchDownRawX,rawBY:touchDownRawY,dx:0,dy:0};showJoy(touchDownRawX,touchDownRawY);}
   else{P.target=null;mouse.hold=true;P.repathT=.25;moveTo(mouse.wx,mouse.wy);effects.push({type:'click',x:mouse.wx,y:mouse.wy,t:0,dur:.4});}}
 addEventListener('mouseup',()=>{if(Date.now()-lastTouch<700)return;mouse.down=false;mouse.hold=false;});
 cv.addEventListener('contextmenu',e=>{e.preventDefault();if(!P)return;[mouse.wx,mouse.wy]=toWorld(e.clientX/VZ,e.clientY/VZ);castSkill(P.rmb||0,mouse.wx,mouse.wy);});
@@ -5932,6 +5933,7 @@ function renderSnd(){const el=$i('panelSnd');const sl=(k,lbl)=>`<div class="row"
   <div class="row"><span>❤️ ${tr('Juostos virš veikėjo','Bars above hero')}</span><div class="opts">${on(!HPBAR,tr('Išjungta','Off'),'data-hpb="0"')}${on(HPBAR,tr('Įjungta','On'),'data-hpb="1"')}</div></div>
   <div class="row"><span>🎨 ${tr('Grafika','Graphics')}</span><div class="opts">${on(!GFX_HI,tr('Žema','Low'),'data-gfx="0"')}${on(GFX_MID,tr('Vidutinė','Medium'),'data-gfx="2"')}${on(GFX_HI&&!GFX_MID,tr('Aukšta','High'),'data-gfx="1"')}</div></div>
   ${TOUCH?`<div class="row" style="flex-wrap:wrap"><span>🎮 ${tr('Įgūdžių mygtukai','Skill buttons')}</span>${tLayHTML()}</div>`:''}
+  ${TOUCH?`<div class="row"><span>🕹️ ${tr('Judėjimas','Movement')}</span><div class="opts">${on(CTRL_MODE!=='joy',tr('Prisilietimas','Tap to move'),'data-ctrl="tap"')}${on(CTRL_MODE==='joy',tr('Vairalazdė','Joystick'),'data-ctrl="joy"')}</div></div>`:''}
   <div class="row"><span>⛶ ${tr('Visas ekranas','Fullscreen')}</span><div class="opts">${on(fs,fs?tr('Išjungti','Exit'):tr('Įjungti','Enter'),'data-fs="1"')}</div></div>
   <div class="row"><span>🌐 ${tr('Kalba','Language')}</span><div class="opts">${on(LANG==='lt','Lietuvių','data-lg="lt"')}${on(LANG==='en','English','data-lg="en"')}</div></div>
   <h3>📲 ${tr('Perkelti veikėją','Transfer character')}</h3>
@@ -5947,6 +5949,7 @@ $i('panelSnd').addEventListener('click',e=>{const b=e.target.closest('button');i
   else if(b.dataset.hpb!==undefined){HPBAR=b.dataset.hpb==='1';try{localStorage.setItem('sz_hpbar',HPBAR?'1':'0');}catch(x){}re=true;}
   else if(b.dataset.fs){toggleFs();setTimeout(()=>{if(!$i('panelSnd').classList.contains('hidden'))renderSnd();},500);}
   else if(b.dataset.lg){if(LANG!==b.dataset.lg)setLang(b.dataset.lg);re=true;}
+  else if(b.dataset.ctrl!==undefined){CTRL_MODE=b.dataset.ctrl;try{localStorage.setItem('sz_ctrl',CTRL_MODE);}catch(x){}re=true;}
   else if(b.dataset.xfer){$i('panelSnd').classList.add('hidden');try{save();}catch(x){}xferOpen(true);return;}
   else if(b.dataset.hb){$i('panelSnd').classList.add('hidden');$i(b.dataset.hb).click();return;}
   if(re)setTimeout(renderSnd,0);b.blur();});
