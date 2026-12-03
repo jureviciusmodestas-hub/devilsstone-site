@@ -4990,7 +4990,8 @@ let TURTLE=null;
 function turtleTick(dt){if(!P||P.dead||!hasPrem('pet_turtle')){TURTLE=null;return;}
   if(!TURTLE)TURTLE={x:P.x-(P.face||1)*.9,y:P.y+.55,healT:180};
   const tx_=P.x-(P.face||1)*.9,ty_=P.y+.55,d=dist(TURTLE.x,TURTLE.y,tx_,ty_);
-  if(d>.03){const spd=2.1,st=Math.min(d,spd*dt);TURTLE.x+=(tx_-TURTLE.x)/d*st;TURTLE.y+=(ty_-TURTLE.y)/d*st;}
+  if(d>15){TURTLE.x=tx_;TURTLE.y=ty_;}
+  else if(d>.03){const spd=2.1,st=Math.min(d,spd*dt);TURTLE.x+=(tx_-TURTLE.x)/d*st;TURTLE.y+=(ty_-TURTLE.y)/d*st;}
   TURTLE.healT-=dt;if(TURTLE.healT<=0){TURTLE.healT=180;if(P.hp<S.maxHp){const heal=Math.max(1,Math.round(S.maxHp*.10));P.hp=Math.min(S.maxHp,P.hp+heal);try{floatText(P.x,P.y,'+'+heal,'#9cff9c',14);}catch(e){}try{sfx('heal');}catch(e){}}}}
 function drawTurtle(cx,cy){ctx.save();ctx.translate(cx,cy);shadow(10,4);const bob=Math.sin(time*3)*.8;ctx.translate(0,-4+bob);
   ctx.fillStyle='#3a6a2a';for(const[lx,ly]of[[-6,3],[6,3],[-6,-1],[6,-1]]){ctx.beginPath();ctx.ellipse(lx,ly,2.1,1.5,0,0,6.283);ctx.fill();}
