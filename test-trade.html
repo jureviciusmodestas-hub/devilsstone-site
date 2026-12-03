@@ -6137,11 +6137,11 @@ if(window.SUPPORT_URL){$i('bSupport').classList.remove('hidden');$i('qSupport').
 $i('bSupport').onclick=()=>{openSupport();$i('bSupport').blur();};$i('qSupport').onclick=openSupport;
 
 function showScreen(id){for(const s of['scrHome','scrQuick','scrServer','scrChars','scrCreate'])$i(s).classList.toggle('hidden',s!==id);$i('menu').classList.toggle('mhome',id==='scrHome');$i('menu').classList.toggle('mquick',id==='scrQuick');if(id==='scrQuick')renderQuick();if(id==='scrHome')renderHome();}
-function renderHome(){const i=lastSlot(),d=i>=0?SLOTS_DATA[i]:null,b=$i('hCont'),n=SLOTS_DATA.filter(Boolean).length;
+function renderHome(){try{const i=lastSlot(),d=i>=0?SLOTS_DATA[i]:null,b=$i('hCont'),n=SLOTS_DATA.filter(Boolean).length;
   if(d){b.classList.remove('hidden');b.innerHTML=`${tr('Tęsti su','Continue as')} ${d.name}<small>${tx(CLASSES[d.cls].name)} · ${tr('lygis','level')} ${d.lvl}</small>`;}else b.classList.add('hidden');
   $i('hSwitch').classList.toggle('hidden',n<2);$i('hSwitch').textContent=tr('Pasirinkti kitą veikėją','Choose another character');
   $i('hNew').textContent=d?tr('Kurti naują veikėją','Create a new character'):tr('Pradėti nuotykį','Start the adventure');$i('hNew').classList.toggle('hmain',!d);
-  $i('hSet').textContent=tr('Nustatymai','Settings');$i('hInfo').textContent=tr('Informacija','Information');$i('qBack').textContent='← '+tr('Atgal','Back');}
+  $i('hSet').textContent=tr('Nustatymai','Settings');$i('hInfo').textContent=tr('Informacija','Information');$i('qBack').textContent='← '+tr('Atgal','Back');}catch(e){document.title='RHERR: '+e.message+' | '+(e.stack||'').split('\n').slice(0,2).join(' > ');}}
 let sz_warned=false;
 function sz_warnNoSave(){if(sz_warned)return;sz_warned=true;try{
   const h=`<div style="text-align:left;line-height:1.5">${tr(
