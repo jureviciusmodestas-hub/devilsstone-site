@@ -2626,19 +2626,20 @@ function drawPlayerBody0(cx,cy){const c=P.cls,E=P.eq,walking=P.walking&&!P.dead;
     ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.moveTo(-4,-38);ctx.quadraticCurveTo(-9,-26,-11+wv,-7);ctx.lineTo(-7,-7);ctx.quadraticCurveTo(-6,-24,-3,-36);ctx.closePath();ctx.fill();}
   else if(arm&&arm.tier>=2){const t=TIERS[arm.tier];ctx.fillStyle=arm.tier===7?'rgba(95,230,255,.55)':arm.tier===5?'#b3261e':t.dk;ctx.beginPath();ctx.moveTo(-6,-40);ctx.lineTo(-14,-8+Math.sin(time*3)*1.5);ctx.lineTo(-3,-11);ctx.closePath();ctx.fill();}
   {let _grip=null;if(c==='knight'&&E.weapon&&!(P.atkAnim>0)){const _sw=armIdleSw(),_ox=_sw*.22,_oy=_sw*.5,_hx=8+_ox,_hy=-29+_oy,_rot=.95+_sw*.035;_grip=[_hx-6*Math.sin(_rot),_hy+6*Math.cos(_rot)];}
-  drawBackArm3(E.gloves,arm,walking,ph,c,_grip);}
+  if(_skTint)ctx.filter='none';drawBackArm3(E.gloves,arm,walking,ph,c,_grip);if(_skTint)ctx.filter=_skTint;}
   drawLeg3(-1,E.pants,E.boots,walking,ph,c);drawLeg3(1,E.pants,E.boots,walking,ph,c);
   const _gw=()=>{if(RIDE){ctx.save();ctx.beginPath();ctx.rect(-40,-90,80,77);ctx.clip();drawGarment3(c,arm,walking,ph);ctx.restore();}else drawGarment3(c,arm,walking,ph);};
   if(c==='wizard')_gw();
   drawTorso3(arm,c,walking?0:Math.sin(time*2.2)*.012);
   if(c!=='wizard')_gw();
+  if(_skTint)ctx.filter='none';
   drawHead3(c,_bl);
-  if(E.helm)drawHelm(E.helm);else drawHair(c);
+  if(E.helm){if(_skTint)ctx.filter=_skTint;drawHelm(E.helm);if(_skTint)ctx.filter='none';}else drawHair(c);
   if(E.amulet&&E.amulet.unique){glowOn('#ff2a2a',10);circ(1,-36,2.2,'#ff3b2a');glowOff();}
   else if(E.amulet){const t=TIERS[E.amulet.tier];ctx.strokeStyle=t.trim==='#ffffff'?'#e8e8e8':t.trim;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-3,-42);ctx.lineTo(1,-37);ctx.lineTo(5,-42);ctx.stroke();glowOn(t.glow||'#ff3b5c',6);circ(1,-36,1.6,t.glow||'#e0283c');glowOff();}
   drawFrontArm3(E.gloves,arm,c);
   if(E.weapon)drawWeaponInHand(E.weapon,c);
-  if(P.cls==='knight'&&hasPrem('skin_auksinis')&&!P.dead){const _sh=((time*.6)%2)-.5;ctx.save();ctx.beginPath();ctx.rect(-20,-46,40,56);ctx.clip();ctx.globalCompositeOperation='lighter';const _sg=ctx.createLinearGradient(-20+_sh*40,-46,-4+_sh*40,10);_sg.addColorStop(0,'rgba(255,255,255,0)');_sg.addColorStop(.5,'rgba(255,246,205,.4)');_sg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=_sg;ctx.fillRect(-20,-46,40,56);ctx.restore();}
+  if(P.cls==='knight'&&hasPrem('skin_auksinis')&&!P.dead){const _sh=((time*.6)%2)-.5;ctx.save();ctx.beginPath();ctx.rect(-20,-38,40,48);ctx.clip();ctx.globalCompositeOperation='lighter';const _sg=ctx.createLinearGradient(-20+_sh*40,-38,-4+_sh*40,10);_sg.addColorStop(0,'rgba(255,255,255,0)');_sg.addColorStop(.5,'rgba(255,246,205,.4)');_sg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=_sg;ctx.fillRect(-20,-38,40,48);ctx.restore();}
   if(_skTint)ctx.filter='none';ctx.restore();charEnd(_co);if(_hk&&_co.cache){HERO_C.set(_hk.key,_co.cache);if(HERO_C.size>(TOUCH?120:200))HERO_C.delete(HERO_C.keys().next().value);}
   P.walk=_sv[0];P.atkAnim=_sv[1];time=_sv[2];}
   if(P.flash>0){ctx.save();ctx.translate(cx,cy);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,P.flash/.12)*.45;ell(1,-28-(P.mounted?30:0),13,26,'rgba(255,200,200,1)');ctx.restore();}const mo=P.mounted&&!P.dead?28:0;label(P.name+(P.tattoo?' 🐱':''),cx,cy-82-mo,'#dff7ff');if(P.goat)label('🐐 GOAT 🐐',cx,cy-111-mo,`hsl(${(time*90)%360},90%,82%)`,'bold 15px Almendra,serif');if(P.god){const gg=.8+.2*Math.sin(time*2.5);label('☀ '+tr('Dievas','God')+' ☀',cx,cy-96-mo,`rgba(255,${Math.round(220+30*gg)},${Math.round(120*gg)},1)`,'bold 14px Almendra,serif');}else if(P.superLegend){label('✦ '+tr('Super legenda','Super Legend')+(P.ng?' · NG+':'')+' ✦',cx,cy-96-mo,`hsl(${(time*80)%360},90%,75%)`,'bold 13px Almendra,serif');}else if(P.legend){const gl=.75+.25*Math.sin(time*3);label('★ '+tr('Legenda','Legend')+' ★',cx,cy-96-mo,`rgba(255,216,106,${gl})`,'bold 12px Almendra,serif');}if(P.say)drawSay(Object.assign(P.say.__n||(P.say.__n={shop:'player'}),{say:P.say}),cx,cy+18);if(P.say&&P.say.t>3.5)P.say=null;}
