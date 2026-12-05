@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Devil's Stone cover</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600&display=swap');
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html,body {
+    width:100%; height:100%;
+    overflow:hidden;
+    background:#0a0806;
+  }
+
+  .frame {
+    position:fixed;
+    inset:0;
+  }
+
+  .bg {
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    filter:saturate(1.05) brightness(0.98);
+  }
+
+  .vignette-bottom {
+    position:absolute; left:0; right:0; bottom:0; height:46%;
+    background:linear-gradient(to bottom, rgba(8,6,4,0) 0%, rgba(8,6,4,.55) 45%, rgba(6,5,3,.94) 100%);
+  }
+
+  .vignette-top {
+    position:absolute; left:0; right:0; top:0; height:16%;
+    background:linear-gradient(to top, rgba(6,5,3,0) 0%, rgba(6,5,3,.5) 100%);
+  }
+
+  .edge-vignette {
+    position:absolute; inset:0;
+    box-shadow: inset 0 0 180px 40px rgba(0,0,0,.55);
+  }
+
+  .content {
+    position:absolute; left:0; right:0; bottom:46px;
+    text-align:center;
+    padding:0 60px;
+  }
+
+  .motif-row {
+    display:flex; align-items:center; justify-content:center;
+    gap:22px;
+    margin-bottom:10px;
+  }
+
+  .diamond {
+    color:#caa35c;
+    font-size:22px;
+    text-shadow:0 0 14px rgba(224,180,100,.55);
+    opacity:.85;
+  }
+
+  .eyebrow {
+    font-family:'Inter', sans-serif;
+    font-size:15px;
+    letter-spacing:.32em;
+    color:#d8c49a;
+    opacity:.8;
+  }
+
+  h1 {
+    font-family:'Cinzel', serif;
+    font-weight:900;
+    font-size:92px;
+    line-height:1.0;
+    color:#f6e2ae;
+    text-shadow:
+      0 2px 0 rgba(0,0,0,.4),
+      0 0 36px rgba(255,196,96,.35),
+      0 10px 30px rgba(0,0,0,.6);
+    letter-spacing:.015em;
+    margin:8px 0 14px;
+  }
+
+  .tagline {
+    font-family:'Inter', sans-serif;
+    font-weight:500;
+    font-size:27px;
+    color:#ecdfc6;
+    text-shadow:0 2px 10px rgba(0,0,0,.6);
+    margin-bottom:26px;
+  }
+
+  .footer-row {
+    display:flex; align-items:center; justify-content:center; gap:16px;
+    font-family:'Inter', sans-serif;
+  }
+
+  .pill {
+    display:flex; align-items:center; gap:8px;
+    background:rgba(20,16,10,.55);
+    border:1px solid rgba(202,163,92,.4);
+    border-radius:999px;
+    padding:9px 20px;
+    color:#f1e3c2;
+    font-size:16px;
+    font-weight:500;
+    backdrop-filter:blur(2px);
+  }
+
+  .pill b { color:#f6d98a; font-weight:600; }
+
+  .url {
+    position:absolute; right:34px; bottom:26px;
+    font-family:'Inter', sans-serif;
+    font-size:17px;
+    font-weight:600;
+    color:#f6d98a;
+    letter-spacing:.02em;
+    text-shadow:0 2px 8px rgba(0,0,0,.7);
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <img class="bg" src="bg.png">
+    <div class="vignette-top"></div>
+    <div class="vignette-bottom"></div>
+    <div class="edge-vignette"></div>
+
+    <div class="content">
+      <div class="motif-row">
+        <span class="diamond">◆</span>
+        <span class="eyebrow">FREE&nbsp; · &nbsp;BROWSER&nbsp; · &nbsp;SHARED WORLD</span>
+        <span class="diamond">◆</span>
+      </div>
+      <h1>Devil's Stone</h1>
+      <div class="tagline">An old-school isometric RPG, live in your browser</div>
+      <div class="footer-row">
+        <div class="pill">⚔️ <b>Dungeons &amp; bosses</b></div>
+        <div class="pill">🌐 <b>Real players, shared world</b></div>
+        <div class="pill">🎮 <b>No download, no signup</b></div>
+      </div>
+    </div>
+    <div class="url">devilsstone.com</div>
+  </div>
+</body>
+</html>
