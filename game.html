@@ -1737,6 +1737,7 @@ function updateRecall(dt){const r=P.recall;if(!r)return;if(P.dead){P.recall=null
 $i('bHome').onclick=()=>{startRecall();$i('bHome').blur();};
 function playerHit(m){if(PARTY.proxy){partyEv(m);return;}if(P.dead)return;P.hurtT=Date.now();if(P.recall)cancelRecall(tr('Puolimas nutraukė grįžimą!','Attacked – recall interrupted!'));if(rnd()<.08+S.T.dodge){floatText(P.x,P.y,tr('Išvengta','Dodge'),'#bbb',13);return;}
   const d=Math.max(1,Math.round(rint(m.t.dmg[0],m.t.dmg[1])*(m.elite?1.6:1)*(m.dmgMul||1)*(1-defMit(S.def,m.t.lvl))));let d2=d;if(P.buffs.mshield){const ab=Math.min(P.mp,Math.floor(d*P.buffs.mshield.v));P.mp-=ab;d2=d-ab;}P.hp-=d2;P.flash=.12;sfx('hurt');floatText(P.x,P.y,String(d),'#ff4b4b',15);
+  if(TURTLE&&hasPrem('pet_turtle')&&TURTLE.cd<=0&&TURTLE.healT>=999&&P.hp<S.maxHp)TURTLE.healT=4;
   if(m.t.onHitSlow){P.slowT=Math.max(P.slowT||0,m.t.onHitSlow);}
   if(m.t.onHitBurn){P.dotT=Math.max(P.dotT||0,m.t.onHitBurn);}
   if(S.T.thorns&&!m.dead){const td=Math.max(1,Math.round(d*S.T.thorns));if(PARTY.sync&&!PARTY.leader&&m.netT){try{fetch(NET.db+'/q/'+PARTY.lid+'/h.json',{method:'POST',body:JSON.stringify({i:monsters.indexOf(m),d:td,t:pNow()})}).catch(()=>{});}catch(e){}floatText(m.x,m.y,String(td),'#c8ff8a',13);}else{m.hp-=td;floatText(m.x,m.y,String(td),'#c8ff8a',13);if(m.hp<=0)killMonster(m);}}
@@ -5114,11 +5115,12 @@ function hasPrem(id){return !!(P&&P.premiumItems&&P.premiumItems.indexOf(id)>=0)
 function grantPrem(id){if(!P||!PREMIUM[id])return;if(!P.premiumItems)P.premiumItems=[];if(P.premiumItems.indexOf(id)<0)P.premiumItems.push(id);save();}
 let TURTLE=null;
 function turtleTick(dt){if(!P||P.dead||!hasPrem('pet_turtle')){TURTLE=null;return;}
-  if(!TURTLE)TURTLE={x:P.x-(P.face||1)*.9,y:P.y+.55,healT:180};
+  if(!TURTLE)TURTLE={x:P.x-(P.face||1)*.9,y:P.y+.55,healT:999,cd:0};
   const tx_=P.x-(P.face||1)*.9,ty_=P.y+.55,d=dist(TURTLE.x,TURTLE.y,tx_,ty_);
   if(d>15){TURTLE.x=tx_;TURTLE.y=ty_;}
   else if(d>.03){const spd=2.1,st=Math.min(d,spd*dt);TURTLE.x+=(tx_-TURTLE.x)/d*st;TURTLE.y+=(ty_-TURTLE.y)/d*st;}
-  TURTLE.healT-=dt;if(TURTLE.healT<=0){TURTLE.healT=180;if(P.hp<S.maxHp){const heal=Math.max(1,Math.round(S.maxHp*.10));P.hp=Math.min(S.maxHp,P.hp+heal);try{floatText(P.x,P.y,'+'+heal,'#9cff9c',14);}catch(e){}try{sfx('heal');}catch(e){}}}}
+  if(TURTLE.cd>0)TURTLE.cd-=dt;
+  if(TURTLE.healT<999){TURTLE.healT-=dt;if(TURTLE.healT<=0){TURTLE.healT=999;if(P.hp<S.maxHp&&TURTLE.cd<=0){const heal=Math.max(1,Math.round(S.maxHp*.10));P.hp=Math.min(S.maxHp,P.hp+heal);TURTLE.cd=20;try{floatText(P.x,P.y,'+'+heal,'#9cff9c',14);}catch(e){}try{sfx('heal');}catch(e){}}}}}
 function drawTurtle(cx,cy){ctx.save();ctx.translate(cx,cy);shadow(10,4);const bob=Math.sin(time*3)*.8;ctx.translate(0,-4+bob);
   ctx.fillStyle='#3a6a2a';for(const[lx,ly]of[[-6,3],[6,3],[-6,-1],[6,-1]]){ctx.beginPath();ctx.ellipse(lx,ly,2.1,1.5,0,0,6.283);ctx.fill();}
   ctx.fillStyle='#4a8a3a';ctx.beginPath();ctx.ellipse(8,-2,3,2.3,0,0,6.283);ctx.fill();ctx.fillStyle='#14100a';ctx.beginPath();ctx.arc(9.4,-2.6,.6,0,6.283);ctx.fill();
