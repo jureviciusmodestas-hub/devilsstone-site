@@ -719,6 +719,12 @@ const cv=$i('game');let ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,vignette=null,TLOW=0;
 let GFX_HI=(()=>{try{return localStorage.getItem('sz_gfx')!=='0';}catch(e){return true;}})();let GFX_MID=(()=>{try{const v=localStorage.getItem('sz_gfx');if(v)return v==='2';return TOUCH;/*telefonams be išsaugoto pasirinkimo – iškart lengva grafika (30fps), kad neatsiliktų aukšto dažnio ekranuose*/}catch(e){return TOUCH;}})();
 var LSC=2;
+// "Greita" grafika (GFX_MID) visiškai išjungia canvas shadowBlur švytėjimo efektus – Safari/WebKit
+// juos apdoroja programiškai ir daug lėčiau nei Chrome, todėl net sumažinus raišką jie vis tiek laguoja.
+// Čia tiesiog paverčiame shadowBlur nulio reikšme, kai įjungtas greitas režimas – jokių kitų pakeitimų nereikia.
+(function(){try{const proto=CanvasRenderingContext2D.prototype,desc=Object.getOwnPropertyDescriptor(proto,'shadowBlur');
+  if(desc&&desc.configurable&&desc.get&&desc.set){Object.defineProperty(proto,'shadowBlur',{configurable:true,
+    get(){return desc.get.call(this);},set(v){desc.set.call(this,GFX_MID?0:v);}});}}catch(e){}})();
 let VZ=1;
 function resize(){if(!innerWidth||!innerHeight)return;DPR=Math.min(window.devicePixelRatio||1,TOUCH?1.25:GFX_MID?1:GFX_HI?1.5:1);LSC=GFX_MID?3:2;VZ=TOUCH?.78:EMBW()?.82:1;W=innerWidth/VZ;H=innerHeight/VZ;if(typeof lightCv!=='undefined'){lightCv.width=Math.ceil(W/LSC);lightCv.height=Math.ceil(H/LSC);}cv.width=Math.round(innerWidth*DPR);cv.height=Math.round(innerHeight*DPR);cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';
   const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');vignette=g;}
