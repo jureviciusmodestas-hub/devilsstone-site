@@ -1562,10 +1562,17 @@ function loadSlots(){GIFT_Q.length=0;let arr=new Array(MAX_SLOTS).fill(null);try
   const LVSET={arnisxxx:{l:25,ts:1}};for(const d of arr){if(!d||typeof d!=='object')continue;const ls=LVSET[GN(d.name)];if(!ls||(d.lvset||0)>=ls.ts)continue;d.lvset=ls.ts;
     if((d.lvl|0)>ls.l){const c=CLASSES[d.cls]||CLASSES.knight;d.lvl=ls.l;d.xp=0;d.str=c.str;d.agi=c.agi;d.vit=c.vit;d.ene=c.ene;d.pts=(ls.l-1)*5;d.tp=ls.l-1;d.tal={};d.rmb=0;d.lvsetMsg=1;}
     d.legend=0;d.superLegend=0;d.lgPost2=1;d.slPost2=1;delete d._s;}
-  // Izidė: požemio boso bug'as per vieną nužudymą davė 173 nelegalius lygius – nuimami TIK tie nelegalūs lygiai
-  // ir juos lydėję statų/talentų taškai, viskas kita (jau paskirstyti statai, talentai, legend statusas) lieka kaip buvo.
-  for(const d of arr){if(!d||typeof d!=='object'||GN(d.name)!=='izidė'||(d.exGdFix||0)>=1)continue;d.exGdFix=1;
-    if((d.lvl|0)>86){const dl=(d.lvl|0)-86;d.lvl=86;d.xp=0;d.pts=Math.max(0,(d.pts|0)-dl*5);d.tp=Math.max(0,(d.tp|0)-dl);d.lvsetMsg=1;}}
+  // Izidė: požemio boso bug'as per vieną nužudymą davė 173 nelegalius lygius. Grąžinamas lygis į 86 ir
+  // statai/talentai perskaičiuojami TAIP, KAD VEIKĖJAS LIKTŲ GALIOJANTIS (priešingu atveju slotOk() jį atmeta
+  // po perkrovimo, jei dalis bonus taškų jau buvo išleista) – legend/superLegend statusas NEnuimamas.
+  for(const d of arr){if(!d||typeof d!=='object'||GN(d.name)!=='izidė'||(d.exGdFix2||0)>=1)continue;d.exGdFix2=1;
+    if((d.lvl|0)>86||d.lvl===86){const c=CLASSES[d.cls]||CLASSES.knight,L=86;d.lvl=L;d.xp=0;
+      const maxStat=c.str+c.agi+c.vit+c.ene+5*(L-1)+4*Math.min(100,d.ngB|0);
+      const cur=(d.str|0)+(d.agi|0)+(d.vit|0)+(d.ene|0)+(d.pts|0);
+      if(cur>maxStat){d.str=c.str;d.agi=c.agi;d.vit=c.vit;d.ene=c.ene;d.pts=5*(L-1);}else{d.pts=maxStat-((d.str|0)+(d.agi|0)+(d.vit|0)+(d.ene|0));}
+      const sp=d.tal?Object.values(d.tal).reduce((a,b)=>a+(+b||0),0):0;
+      if(sp>L-1){d.tal={};d.tp=L-1;}else{d.tp=L-1-sp;}
+      d.rmb=Math.min(d.rmb|0,0);d.lvsetMsg=1;delete d._s;}}
   // atsiprašymo kompensacija dėl neišsisaugojusios pažangos (naršyklės saugyklos klaida)
   const BGCOMP={barygans:1};for(const d of arr){if(!d||typeof d!=='object')continue;if(!BGCOMP[GN(d.name)]||d.bgComp)continue;d.bgComp=1;
     const c=CLASSES[d.cls]||CLASSES.knight;
