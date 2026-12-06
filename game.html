@@ -1559,9 +1559,9 @@ function loadSlots(){GIFT_Q.length=0;let arr=new Array(MAX_SLOTS).fill(null);try
   try{for(const k of Object.keys(localStorage)){if(!k.startsWith('sz_bad_'))continue;let d=null;try{d=JSON.parse(localStorage.getItem(k));}catch(e){}if(!d||!isGift(d.name)||d.gift1||arr.some(x=>x&&GN(x.name)===GN(d.name)))continue;const e=arr.indexOf(null);if(e<0)break;arr[e]={__gift:1};GIFT_Q.push([e,d.name,d.cls]);localStorage.removeItem(k);}}catch(e){}
   const RENAME={niga:'Augustas'};for(const d of arr){if(!d||typeof d!=='object')continue;const nn=RENAME[GN(d.name)];if(nn&&!d.renamed1){let nm=nn,k=2;while(arr.some(x=>x&&x!==d&&GN(x.name)===GN(nm)))nm=nn+(k++);d.name=nm;d.renamed1=1;delete d._s;d.lgPost2=0;d.slPost2=0;}}
   // administratoriaus lygio grąžinimas (sukčiavimas): vieną kartą nustatomas lygis, taškai perskaičiuojami, legendos nuimamos
-  const LVSET={arnisxxx:{l:25,ts:1},'izidė':{l:86,ts:1}};for(const d of arr){if(!d||typeof d!=='object')continue;const ls=LVSET[GN(d.name)];if(!ls||(d.lvset||0)>=ls.ts)continue;d.lvset=ls.ts;
+  const LVSET={arnisxxx:{l:25,ts:1},'izidė':{l:86,ts:2,keepLegend:1}};for(const d of arr){if(!d||typeof d!=='object')continue;const ls=LVSET[GN(d.name)];if(!ls||(d.lvset||0)>=ls.ts)continue;d.lvset=ls.ts;
     if((d.lvl|0)>ls.l){const c=CLASSES[d.cls]||CLASSES.knight;d.lvl=ls.l;d.xp=0;d.str=c.str;d.agi=c.agi;d.vit=c.vit;d.ene=c.ene;d.pts=(ls.l-1)*5;d.tp=ls.l-1;d.tal={};d.rmb=0;d.lvsetMsg=1;}
-    d.legend=0;d.superLegend=0;d.lgPost2=1;d.slPost2=1;delete d._s;}
+    if(!ls.keepLegend){d.legend=0;d.superLegend=0;d.lgPost2=1;d.slPost2=1;}delete d._s;}
   // atsiprašymo kompensacija dėl neišsisaugojusios pažangos (naršyklės saugyklos klaida)
   const BGCOMP={barygans:1};for(const d of arr){if(!d||typeof d!=='object')continue;if(!BGCOMP[GN(d.name)]||d.bgComp)continue;d.bgComp=1;
     const c=CLASSES[d.cls]||CLASSES.knight;
