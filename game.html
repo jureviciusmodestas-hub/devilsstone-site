@@ -1777,9 +1777,9 @@ function update(dt){
     if(mouse.down&&mouse.hold&&!P.dead){P.repathT-=dt;if(P.repathT<=0){P.repathT=.25;moveTo(mouse.wx,mouse.wy);}}}
   if(!P.dead&&P.target){const tg=P.target;
     if(tg.kind==='mon'){const m=tg.m;if(m.dead)P.target=null;else{const d=dist(P.x,P.y,m.x,m.y);
-      if(P.pendingSkill&&d<=P.pendingSkill.range&&losClear(P.x,P.y,m.x,m.y)){const ps=P.pendingSkill;P.pendingSkill=null;P.path=[];castSkill(ps.i,m.x,m.y,m);}
-      else if(d<=S.range&&losClear(P.x,P.y,m.x,m.y)){P.path=[];P.face=((m.x-m.y)-(P.x-P.y))>=0?1:-1;if(P.atkCd<=0&&(!inTown(P.x,P.y)||m.dummy||(inArena(P.x,P.y)&&duelActive()))){basicAttack(m);P.atkCd=S.atkCd;}}
-      else{P.repathT-=dt;if(P.repathT<=0||!P.path.length){P.repathT=.35;P.path=findPath(P.x,P.y,m.x,m.y);}}}}
+      if(P.pendingSkill&&d<=P.pendingSkill.range&&losClear(P.x,P.y,m.x,m.y)){const ps=P.pendingSkill;P.pendingSkill=null;if(!JOY)P.path=[];castSkill(ps.i,m.x,m.y,m);}
+      else if(d<=S.range&&losClear(P.x,P.y,m.x,m.y)){if(!JOY)P.path=[];P.face=((m.x-m.y)-(P.x-P.y))>=0?1:-1;if(P.atkCd<=0&&(!inTown(P.x,P.y)||m.dummy||(inArena(P.x,P.y)&&duelActive()))){basicAttack(m);P.atkCd=S.atkCd;}}
+      else if(!JOY){P.repathT-=dt;if(P.repathT<=0||!P.path.length){P.repathT=.35;P.path=findPath(P.x,P.y,m.x,m.y);}}}}
     else if(tg.kind==='item'){const g=tg.g;if(!ground.includes(g))P.target=null;else if(dist(P.x,P.y,g.x,g.y)<1.6){pickup(g);P.target=null;P.path=[];}
       else if(!P.path.length){P.path=findPath(P.x,P.y,g.x,g.y);if(!P.path.length)P.target=null;}}
     else if(tg.kind==='chest'){const c=tg.c;if(c.open)P.target=null;else if(dist(P.x,P.y,c.x,c.y)<1.5){P.path=[];P.target=null;openChest(c);}else if(!P.path.length){P.path=findPath(P.x,P.y,c.x,c.y);if(!P.path.length)P.target=null;}}
