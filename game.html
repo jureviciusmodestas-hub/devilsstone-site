@@ -373,6 +373,8 @@ body.touch.vert #migBadge{transform:scale(.8);transform-origin:top right;right:1
 .rt{width:100%;border-collapse:collapse;font-size:14px}.rt th{text-align:left;color:#a8977a;font-weight:400;font-size:12px;border-bottom:1px solid #3a2a14;padding:4px}.rt td{padding:5px 4px;border-bottom:1px solid rgba(201,164,92,.12)}
 #panelTal{left:50%;top:50%;transform:translate(-50%,-50%);width:min(800px,96vw);max-height:94vh;overflow:auto}
 #panelGTal{left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,96vw);max-height:94vh;overflow:auto}
+#panelMap{left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,96vw);max-height:94vh;overflow:auto;text-align:center}
+#panelMap canvas{width:100%;height:auto;max-width:780px;background:#07060a;border:2px solid #3a2a14;border-radius:6px;image-rendering:pixelated}
 .ttabs{display:flex;gap:6px;margin-bottom:8px}.ttabs .sbtn{flex:1;padding:6px 4px;font-size:13px;line-height:1.2;opacity:.6}.ttabs .sbtn.on{opacity:1;border-color:var(--gold2);background:linear-gradient(180deg,var(--tc),#1b140d)}.ttabs small{opacity:.8}
 body.vert #panelTal,body.vert #panelInv,body.vert #panelChar,body.vert #panelShop,body.vert #panelRank,body.vert #panelAch,body.vert #panelLore,body.vert #panelGTal,body.vert #panelQL,body.vert #help,body.vert #panelSnd{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:calc(96vw / var(--uiz,1))!important;max-width:calc(96vw / var(--uiz,1))!important;max-height:calc(92vh / var(--uiz,1))!important;box-sizing:border-box}
 .trees{display:flex;gap:10px}
@@ -539,6 +541,7 @@ body.touch .zcgrid{grid-template-columns:repeat(4,1fr)}body.touch .zcc{padding:6
 <div id="panelGTal" class="panel hidden"></div>
 <div id="panelRank" class="panel hidden"></div>
 <div id="panelAch" class="panel hidden"></div><div id="panelLore" class="panel hidden"></div><div id="panelQL" class="panel hidden"></div>
+<div id="panelMap" class="panel hidden"><h2>🗺️ <span id="mapTitle"></span> <button class="x" data-close="panelMap">×</button></h2><canvas id="fullmap" width="780" height="430"></canvas></div>
 <div id="panelSnd" class="panel hidden"></div>
 <div id="confirm" class="panel hidden"><h2 style="justify-content:center" id="cfT"></h2><p id="cfP"></p><button class="sbtn" id="cfYes" data-t="cfYes"></button> <button class="sbtn" id="cfNo" data-t="cfNo"></button></div>
 <div id="help" class="panel hidden"></div>
@@ -660,7 +663,7 @@ function helpHTML(){return (TOUCH?`<div style="border:1px solid var(--line);bord
 <div><b>Enter</b> – rašyti pokalbiuose (/p – prekyba, /w Vardas – šnabždesys).</div>
 <div><b>Q / W</b> – gyvybės / manos eliksyras. <b>Tarpas</b> – paimti artimiausią daiktą.</div>
 <div><b>B</b> arba 🏠 – grįžti į kaimą (5 s, nejudėkite; judėjimas ar priešo smūgis nutraukia).</div>
-<div><b>C</b> – personažas, <b>I</b> – inventorius, <b>T</b> – talentų medis, <b>R</b> – reitingai, <b>P</b> – pasiekimai, <b>L</b> – užduočių žurnalas, <b>M</b> – garsas, <b>H</b> – pagalba, <b>Esc</b> – uždaryti langus.</div>
+<div><b>C</b> – personažas, <b>I</b> – inventorius, <b>T</b> – talentų medis, <b>R</b> – reitingai, <b>P</b> – pasiekimai, <b>L</b> – užduočių žurnalas, <b>M</b> – pilnas žemėlapis, <b>U</b> – garsas, <b>H</b> – pagalba, <b>Esc</b> – uždaryti langus.</div>
 <hr style="border-color:#3a2a14">
 <div><b>Kaimelis:</b> kalvis parduoda ginklus, šarvų meistrė – šarvus, žolininkė – eliksyrus, burtininkas – pliusinimo ritinius.</div>
 <div><b>Pliusinimas:</b> spauskite ritinį inventoriuje, tada daiktą. Iki +3 – saugu, toliau sėkmė mažėja, o nepavykus daiktas <span class="danger">sudūžta</span>. Palaimintas ritinys nepavykus tik numeta iki +0. Ginklai – iki <b>+16</b>, šarvai – iki <b>+10</b>.</div>
@@ -682,7 +685,7 @@ function helpHTML(){return (TOUCH?`<div style="border:1px solid var(--line);bord
 <div><b>Enter</b> – chat (/t – trade, /w Name – whisper).</div>
 <div><b>Q / W</b> – health / mana potion. <b>Space</b> – pick up the nearest item.</div>
 <div><b>B</b> or 🏠 – return to the village (5 s, stand still; moving or being hit cancels it).</div>
-<div><b>C</b> – character, <b>I</b> – inventory, <b>T</b> – talent tree, <b>R</b> – rankings, <b>P</b> – achievements, <b>L</b> – quest log, <b>M</b> – sound, <b>H</b> – help, <b>Esc</b> – close windows.</div>
+<div><b>C</b> – character, <b>I</b> – inventory, <b>T</b> – talent tree, <b>R</b> – rankings, <b>P</b> – achievements, <b>L</b> – quest log, <b>M</b> – full map, <b>U</b> – sound, <b>H</b> – help, <b>Esc</b> – close windows.</div>
 <hr style="border-color:#3a2a14">
 <div><b>The village:</b> the blacksmith sells weapons, the armorer sells armor, the herbalist sells potions and the wizard sells enchant scrolls.</div>
 <div><b>Enchanting:</b> click a scroll in your inventory, then an item. Up to +3 is safe; after that the chance drops and a failure <span class="danger">destroys</span> the item. A blessed scroll only resets it to +0 on failure. Weapons go up to <b>+16</b>, armor up to <b>+10</b>.</div>
@@ -4389,7 +4392,7 @@ function render(){FRAME++,MON3_B=0;
 
 /* ================= MINIŽEMĖLAPIS ================= */
 const MMS=99/WORLD,MMV=108/(2*WORLD);const mmx=(x,y)=>(x-y)*MMS+100,mmy=(x,y)=>(x+y)*MMV+1;
-const mini=$i('mini'),mctx=mini.getContext('2d'),mbase=document.createElement('canvas');mbase.width=200;mbase.height=110;
+const mini=$i('mini');let mctx=mini.getContext('2d');const mbase=document.createElement('canvas');mbase.width=200;mbase.height=110;
 (function(){const c=mbase.getContext('2d');for(let y=0;y<WORLD;y++)for(let x=0;x<WORLD;x++){const i=I(x,y);let col=TCOL[i]||'#2e5f8a';const o=objs[i];
   if(o===O_TREE)col='#16301a';else if(o===O_ROCK)col='#5a5652';else if(o===O_BLD)col='#a06a3a';else if(o===O_FENCE)col='#6b4a2a';
   c.fillStyle=col;c.fillRect(mmx(x,y),mmy(x,y),MMS*2+.4,MMV*2+.4);}})();
@@ -4433,6 +4436,16 @@ function drawMini(){mini.style.display=(inDun()||inPZP()||inLRP()||inGDP())?'non
   mctx.font='bold 10px sans-serif';mctx.textAlign='right';mctx.fillStyle='rgba(255,230,170,.8)';mctx.fillText(MINIZ?'⊖':'⊕',197,108);}
   $i('zoneName').textContent=`${tx(zoneAt(P.x,P.y).name)} (${Math.floor(P.x)}, ${Math.floor(P.y)})`;
   const pb=inPZP()&&!pzSafe(P.x,P.y)?`<span style="color:#ff6a4a">⚔️ ${P.lvl>=PVP_LVL?tr('PvP zona','PvP zone'):tr('PvP zona – jūs apsaugotas','PvP zone – you are protected')}</span>`:inArena(P.x,P.y)?`<span style="color:#ffb86a">⚔️ ${tr('Arena – draugiškos kovos','Arena – friendly fights')}</span>`:isSafeZone(P.x,P.y)?`<span style="color:#9cff9c">🛡️ ${tr('Saugi zona','Safe zone')}</span>`:`<span style="color:#ff9a6a">⚔️ ${tr('Pavojinga zona','Danger zone')}</span>`;const ph=dayPhase(),clk=inANP()?`🌑 ${tr('Anapilis','Anapilis')}`:inDun()?`🕯️ ${tr('Požemis','Dungeon')}`:inRealmP()?`🌌 Dausos`:ph<.5?`☀️ ${tr('Diena','Day')}`:ph<.6?`🌅 ${tr('Sutemos','Dusk')}`:ph<.9?`🌙 ${tr('Naktis','Night')}`:`🌄 ${tr('Aušra','Dawn')}`;const pb2=pb+` <span style="color:#cdbb95">· ${clk}</span>`;if($i('pvpBadge').innerHTML!==pb2)$i('pvpBadge').innerHTML=pb2;}
+
+function toggleFullMap(){if(!P)return;const p=$i('panelMap');if(!p.classList.contains('hidden')){p.classList.add('hidden');return;}if(inDun()||inPZP()||inLRP()||inGDP()){log(tr('Šioje vietoje pilno žemėlapio nėra.','There is no full map available here.'),'#cdbb95');return;}p.classList.remove('hidden');drawFullMap();}
+function drawFullMap(){const c=$i('fullmap'),fx=c.getContext('2d'),K=c.width/200;
+  fx.setTransform(1,0,0,1,0,0);fx.imageSmoothingEnabled=false;fx.fillStyle='#07060a';fx.fillRect(0,0,c.width,c.height);
+  fx.save();fx.scale(K,K);
+  const prevCtx=mctx,prevZ=MINIZ;mctx=fx;MINIZ=false;
+  try{drawMini();}finally{mctx=prevCtx;MINIZ=prevZ;}
+  fx.restore();
+  const zn=inZNP()?tr('Užmaršties žemės','Lands of Oblivion'):inANP()?tr('Anapilis','Anapilis'):inRealmP()?tr('Dausos','Dausos'):tr('Pasaulis','The World');
+  $i('mapTitle').textContent=zn;}
 
 /* ================= HUD ================= */
 function orbTxt(id,v,mx){const el=$i(id),k=v+'/'+mx;if(el._k===k)return;el._k=k;if(!el._b){el.innerHTML='<b></b><small></small>';el._b=el.firstChild;el._s=el.lastChild;}el._b.textContent=v;el._s.textContent='/ '+mx;}
@@ -6300,10 +6313,11 @@ addEventListener('keydown',e=>{if(P&&e.key==='Enter'&&e.target.id!=='chatIn'&&e.
   else if(k==='r'){$i('panelRank').classList.toggle('hidden');refreshRank();}
   else if(k==='c')toggle(pChar);else if(k==='i'||k==='v')toggle(pInv);else if(k==='t'||k==='n')toggle(pTal);else if(k==='h')$i('help').classList.toggle('hidden');
   else if(k.length===1&&'1234'.includes(k)){castSkill(+k-1,mouse.wx,mouse.wy);}
-  else if(k==='m'){audioResume();setSound(!AUD.on);}
+  else if(k==='u'){audioResume();setSound(!AUD.on);}
+  else if(k==='m'){toggleFullMap();}
   else if(k==='g')toggleBoar();else if(k==='b')startRecall();else if(k==='q')usePotion('hp');else if(k==='w')usePotion('mp');
   else if(k===' '){e.preventDefault();let best=null,bd=4;for(const g of ground){const d=dist(g.x,g.y,P.x,P.y);if(d<bd){bd=d;best=g;}}if(best){P.target={kind:'item',g:best};P.path=findPath(P.x,P.y,best.x,best.y);}}
-  else if(k==='escape'){const anyOpen=!!shopOpen||[...document.querySelectorAll('.panel')].some(p=>!p.classList.contains('hidden'));if(!anyOpen&&!document.fullscreenElement){askExit();return;}for(const id of['panelChar','panelInv','panelTal','panelRank','panelAch','panelLore','panelGTal','panelQL','panelSnd','help','confirm'])$i(id).classList.add('hidden');pending=null;closeShop();selScroll=null;}});
+  else if(k==='escape'){const anyOpen=!!shopOpen||[...document.querySelectorAll('.panel')].some(p=>!p.classList.contains('hidden'));if(!anyOpen&&!document.fullscreenElement){askExit();return;}for(const id of['panelChar','panelInv','panelTal','panelRank','panelAch','panelLore','panelGTal','panelQL','panelSnd','panelMap','help','confirm'])$i(id).classList.add('hidden');pending=null;closeShop();selScroll=null;}});
 $i('skillbar').addEventListener('click',e=>{const c=e.target.closest('[data-sk]');if(!c)return;if(Date.now()-lastTouch<900){castAuto(+c.dataset.sk);return;}P.rmb=+c.dataset.sk;renderSkillBar();log(tr('Dešiniam pelės mygtukui priskirta: ','Right mouse button: ')+tx(SKILLS[P.cls][P.rmb].name),'#cdbb95');save();});
 $i('skillbar').addEventListener('mousemove',e=>{const c=e.target.closest('[data-sk]');if(!c){hideTip();return;}showTip(skillTip(SKILLS[P.cls][+c.dataset.sk])+`<div class="sub2" style="margin-top:4px">${tr('Spauskite – priskirti dešiniam pelės mygtukui','Click – bind to right mouse button')}</div>`,e);});
 $i('skillbar').addEventListener('mouseleave',hideTip);
