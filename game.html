@@ -1579,7 +1579,7 @@ function loadSlots(){GIFT_Q.length=0;let arr=new Array(MAX_SLOTS).fill(null);try
     if(cur>maxStat){d.str=c.str;d.agi=c.agi;d.vit=c.vit;d.ene=c.ene;d.pts=5*(L-1);}else{d.pts=maxStat-((d.str|0)+(d.agi|0)+(d.vit|0)+(d.ene|0));}
     const sp=d.tal?Object.values(d.tal).reduce((a,b)=>a+(+b||0),0):0;
     if(sp>L-1){d.tal={};d.tp=L-1;}else{d.tp=L-1-sp;}
-    d.rmb=Math.min(d.rmb|0,0);d.lvsetMsg=1;d.exGdFix2=1;delete d._s;};
+    d.rmb=Math.min(d.rmb|0,0);d.lvsetMsg=1;d.lvset=2;delete d._s;};
   // jei ankstesnė (klaidinga) versija jau "nuėmė" jos slotą kaip netinkamą, duomenys liko atsarginėje
   // kopijoje sz_bad_* rakte – susirandame naujausią, pataisome ir atstatome į laisvą slotą.
   if(!arr.some(x=>x&&GN(x.name)==='izidė')){try{
@@ -1592,7 +1592,7 @@ function loadSlots(){GIFT_Q.length=0;let arr=new Array(MAX_SLOTS).fill(null);try
       try{localStorage.removeItem(k);}catch(e2){}
       break;}
   }catch(e){}}
-  for(const d of arr){if(!d||typeof d!=='object'||GN(d.name)!=='izidė'||(d.exGdFix2||0)>=1)continue;fixIzide(d);}
+  for(const d of arr){if(!d||typeof d!=='object'||GN(d.name)!=='izidė'||(d.lvset||0)>=2)continue;fixIzide(d);}
   // atsiprašymo kompensacija dėl neišsisaugojusios pažangos (naršyklės saugyklos klaida)
   const BGCOMP={barygans:1};for(const d of arr){if(!d||typeof d!=='object')continue;if(!BGCOMP[GN(d.name)]||d.bgComp)continue;d.bgComp=1;
     const c=CLASSES[d.cls]||CLASSES.knight;
