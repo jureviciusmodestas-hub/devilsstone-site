@@ -2786,10 +2786,10 @@ function drawPlayer(cx,cy){if(P.onBoar&&!P.dead&&!P.mounted){const mv=P.walking!
   ctx.restore();}
 function drawPlayerBody(cx,cy){const _rideH=P.mounted&&!P.dead;if(_rideH)RIDE=1;try{drawPlayerBody0(cx,cy);}finally{if(_rideH)RIDE=0;}}
 function drawXmasHatOnHead(){ctx.save();
-  poly([-9,-44,9,-44,7,-59,-3,-61],'#c41e28');
-  ctx.strokeStyle='#8a1118';ctx.lineWidth=.6;line(-5,-47,-3,-53);line(1,-50,3,-56);
-  poly([-10,-44,10,-44,10,-38,-10,-38],'#ffffff');
-  circ(8,-60,2.8,'#ffffff');
+  poly([-8,-50,10,-50,8,-65,-2,-67],'#c41e28');
+  ctx.strokeStyle='#8a1118';ctx.lineWidth=.6;line(-4,-53,-2,-59);line(2,-56,4,-62);
+  poly([-9,-50,11,-50,11,-44,-9,-44],'#ffffff');
+  circ(9,-66,2.8,'#ffffff');
   ctx.restore();}
 function drawPlayerBody0(cx,cy){const c=P.cls,E=P.eq,walking=P.walking&&!P.dead;let ph=walking?P.walk*WSPD:0,sw=Math.sin(ph);
   let bob=walking?Math.abs(Math.cos(ph))*1.3:Math.sin(time*2)*.5;
