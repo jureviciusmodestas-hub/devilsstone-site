@@ -1573,7 +1573,7 @@ function loadSlots(){GIFT_Q.length=0;let arr=new Array(MAX_SLOTS).fill(null);try
   // Izidė: požemio boso bug'as per vieną nužudymą davė 173 nelegalius lygius. Grąžinamas lygis į 86 ir
   // statai/talentai perskaičiuojami TAIP, KAD VEIKĖJAS LIKTŲ GALIOJANTIS (priešingu atveju slotOk() jį atmeta
   // po perkrovimo, jei dalis bonus taškų jau buvo išleista) – legend/superLegend statusas NEnuimamas.
-  const fixIzide=d=>{const c=CLASSES[d.cls]||CLASSES.knight,L=86;d.lvl=L;d.xp=0;
+  const fixIzide=d=>{const c=CLASSES[d.cls]||CLASSES.knight,L=98;d.lvl=L;d.xp=0;
     const maxStat=c.str+c.agi+c.vit+c.ene+5*(L-1)+4*Math.min(100,d.ngB|0);
     const cur=(d.str|0)+(d.agi|0)+(d.vit|0)+(d.ene|0)+(d.pts|0);
     if(cur>maxStat){d.str=c.str;d.agi=c.agi;d.vit=c.vit;d.ene=c.ene;d.pts=5*(L-1);}else{d.pts=maxStat-((d.str|0)+(d.agi|0)+(d.vit|0)+(d.ene|0));}
