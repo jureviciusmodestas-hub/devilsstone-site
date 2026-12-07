@@ -2258,14 +2258,16 @@ function drawTorch2(h,cx,cy){const fl=Math.sin(time*9+h*7)*.5+Math.sin(time*23+h
   let tc=TORCH_CACHE.get(h);if(!tc){tc={cv:document.createElement('canvas')};TORCH_CACHE.set(h,tc);}
   const _niv=GFX_MID?24:16,_blit=tc.ready&&((FRAME+(tc.k||(tc.k=1+Math.floor(Math.random()*(_niv-1)))))%_niv)!==0&&tc.dp===Math.min(DPR,1.5);
   if(!_blit){const dp=tc.dp=Math.min(DPR,1.5),w=Math.ceil(116*dp),h2=Math.ceil(116*dp);if(tc.cv.width!==w||tc.cv.height!==h2){tc.cv.width=w;tc.cv.height=h2;}
-    const k=tc.cv.getContext('2d'),oc=ctx;k.setTransform(1,0,0,1,0,0);k.clearRect(0,0,w,h2);k.setTransform(dp,0,0,dp,58*dp,108*dp);ctx=k;
+    const k=tc.cv.getContext('2d'),oc=ctx;
+    if(!k){drawTorchBody(h);const f=Math.sin(time*18+h*10)*2;poly([-5,-42,5,-42,1,-56-f],'#ff8a1a');poly([-3,-42,3,-42,0,-51-f],'#ffe07a');return;}
+    try{k.setTransform(1,0,0,1,0,0);k.clearRect(0,0,w,h2);k.setTransform(dp,0,0,dp,58*dp,108*dp);ctx=k;
     drawTorchBody(h);
     ctx.save();ctx.globalCompositeOperation='lighter';const gl=ctx.createRadialGradient(0,-50,1,0,-50,58);gl.addColorStop(0,`rgba(255,170,70,${.42+fl*.05})`);gl.addColorStop(.4,'rgba(255,120,30,.14)');gl.addColorStop(1,'rgba(255,90,10,0)');ctx.fillStyle=gl;ctx.fillRect(-58,-108,116,116);ctx.restore();
     const sw=Math.sin(time*3.1+h*9)*1.6+Math.sin(time*7.3+h*4)*.8,tongue=(w,hh,col,off)=>{const t=time*(11+off*3)+h*20+off;const a=Math.sin(t)*1.2,b=Math.sin(t*1.7+1)*1.4;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(-w,-42);ctx.bezierCurveTo(-w*1.1,-42-hh*.4,-w*.4+a,-42-hh*.7,sw+b*.5,-42-hh);ctx.bezierCurveTo(w*.4+b,-42-hh*.65,w*1.1,-42-hh*.35,w,-42);ctx.closePath();ctx.fill();};
     tongue(5.6,19+fl*3,'rgba(200,50,10,.85)',0);tongue(4.6,16+fl*2.5,'#ff7a1a',1);tongue(3.4,12+fl*2,'#ffb63a',2);tongue(2,8+fl*1.5,'#ffe98a',3);ctx.fillStyle='rgba(255,255,230,.95)';ctx.beginPath();ctx.ellipse(sw*.3,-44.5,1.4,2.4,0,0,6.283);ctx.fill();
     for(let k2=0;k2<2;k2++){const ph=(time*1.1+h*3+k2*.5)%1,x=Math.sin(ph*6+h*9+k2)*3*ph+sw*ph,y=-58-ph*22;ctx.fillStyle=`rgba(255,${180-ph*80|0},60,${(1-ph)*.9})`;ctx.fillRect(x-.6,y-.6,1.3,1.3);}
     {const ph=(time*.35+h*5)%1;ctx.fillStyle=`rgba(70,60,55,${.18*(1-ph)})`;ctx.beginPath();ctx.arc(sw*1.5+Math.sin(ph*5+h)*4*ph,-62-ph*30,2.5+ph*6,0,6.283);ctx.fill();}
-    ctx=oc;tc.ready=1;}
+    tc.ready=1;}catch(e){tc.ready=0;}finally{ctx=oc;}}
   ctx.drawImage(tc.cv,-58,-108,116,116);}
 function drawTorchBody(h){ctx.fillStyle='#4a4440';ctx.beginPath();ctx.ellipse(-3,-.5,3.6,2,0,0,6.283);ctx.ellipse(3.2,0,3.2,1.8,0,0,6.283);ctx.fill();ctx.fillStyle='#6a625a';ctx.beginPath();ctx.ellipse(-3.4,-1.3,2.4,1.1,0,0,6.283);ctx.ellipse(2.8,-.9,2,1,0,0,6.283);ctx.fill();
   const g=ctx.createLinearGradient(-2.6,0,2.6,0);g.addColorStop(0,'#6a4a2c');g.addColorStop(.45,'#4a3220');g.addColorStop(1,'#24170c');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-2.8,0);ctx.lineTo(-2,-38);ctx.lineTo(2,-38);ctx.lineTo(2.8,0);ctx.closePath();ctx.fill();
