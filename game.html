@@ -1947,7 +1947,12 @@ function drawSunRays(){if(!P||!FXOK()||inDun()||inRealmP()||inANP()||inZNP())ret
     ctx.save();ctx.translate(x0,y0);ctx.transform(1,0,-.55,1,0,0);ctx.fillStyle=g;ctx.translate(-x0,0);ctx.fillRect(x0,0,w,H*1.3);ctx.restore();}ctx.restore();}
 let _lnAmt=null,_lnT=0;
 function smoothN(raw){const now=performance.now();const dt=_lnT?Math.min(.1,(now-_lnT)/1000):0;_lnT=now;if(_lnAmt===null)_lnAmt=raw;const k=1-Math.exp(-dt*2.2);_lnAmt+=(raw-_lnAmt)*k;return _lnAmt;}
-function drawLighting(){const n0=inDun()?1:inRealmP()?.7:inANP()?.8:nightAmt(),n=smoothN(n0),out=!(inDun()||inRealmP()||inANP()),dk=out?duskAmt():0,dw=out?dawnAmt():0,gd=out?goldenAmt():0;const p=dayPhase(),isDawn=p>=.75||p<.1;const a=.05+n*.6+dk*.08;
+function drawLighting(){const out=!(inDun()||inRealmP()||inANP());
+  if(out){/*Dienos/nakties ciklas visam laikui pašalintas lauko zonose – jokio mirksėjimo, jokio papildomo piešimo per kadrą.*/
+    let hz=null;if(P){if(P._hzT===undefined||FRAME-P._hzT>15){P._hzT=FRAME;const z=zoneAt(P.x,P.y);P._hz=z.lair?'rgba(150,20,10,.16)':z.an?'rgba(70,90,150,.12)':z.dungeon?z.dungeon.haze:z===RTHRONE?'rgba(140,10,10,.14)':z.realm?'rgba(80,60,160,.10)':z===THRONE?'rgba(110,20,140,.16)':z.m==='demon'?'rgba(140,25,10,.12)':z.m==='golem'?'rgba(150,150,165,.08)':z.m==='goblin'?'rgba(160,130,60,.05)':null;}hz=P._hz;}
+    if(hz){ctx.fillStyle=hz;ctx.fillRect(0,0,W,H);}
+    return;}
+  const n0=inDun()?1:inRealmP()?.7:inANP()?.8:nightAmt(),n=smoothN(n0),dk=0,dw=0,gd=0;const p=dayPhase(),isDawn=p>=.75||p<.1;const a=.05+n*.6+dk*.08;
   const c0=[30,30,55],c1=isDawn?[95,55,100]:[115,45,22],c2=[8,16,50];const mix=(p,q,t)=>p.map((v,i)=>Math.round(v+(q[i]-v)*t));let col=mix(c0,c1,dk);col=mix(col,c2,n);
   let hz=null;if(P){if(P._hzT===undefined||FRAME-P._hzT>15){P._hzT=FRAME;const z=zoneAt(P.x,P.y);P._hz=z.lair?'rgba(150,20,10,.16)':z.an?'rgba(70,90,150,.12)':z.dungeon?z.dungeon.haze:z===RTHRONE?'rgba(140,10,10,.14)':z.realm?'rgba(80,60,160,.10)':z===THRONE?'rgba(110,20,140,.16)':z.m==='demon'?'rgba(140,25,10,.12)':z.m==='golem'?'rgba(150,150,165,.08)':z.m==='goblin'?'rgba(160,130,60,.05)':null;}hz=P._hz;}
   if(a>.06){// viskas mažame sluoksnyje, į ekraną – vienas piešimas
