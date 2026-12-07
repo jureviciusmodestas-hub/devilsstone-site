@@ -6300,8 +6300,9 @@ function refreshTal(){if(!P||pTal.classList.contains('hidden'))return;const tree
     tree.t.forEach((t,j)=>{const r=P.tal[t[0]]||0,open=rowOpen(tree,t),cls=['tal'];if(open)cls.push('open');if(r>=t[5])cls.push('max');else if(open&&P.tp>0)cls.push('avail');
       h+=`<div class="${cls.join(' ')}" data-tt="${ti}" data-tj="${j}" style="grid-row:${t[3]+1};grid-column:${t[4]+1}">${t[2]}<span class="rk">${r}/${t[5]}</span></div>`;});
     h+=`</div></div>`;});
-  const cost=100*P.lvl;h+=`</div><div class="talfoot"><span>${tr('Laisvi talentų taškai','Talent points available')}: <b style="color:#4ad65a;font-size:16px">${P.tp}</b></span><button class="sbtn" id="talReset">${tr('Atstatyti talentus','Reset talents')} (${fmtG(cost)} ${tr('aukso','gold')})</button></div>
-  <div class="hint">${tr('Kairys pelės mygtukas – išmokti. Kiekviena eilė atsirakina išleidus 4 taškus toje šakoje.','Left click to learn. Each row unlocks after spending 4 points in that tree.')}</div>`;
+  const cost=100*P.lvl,_dbgSpent=trees.reduce((s,t)=>s+treeSpent(t),0),_dbgCap=talCap(P.cls);h+=`</div><div class="talfoot"><span>${tr('Laisvi talentų taškai','Talent points available')}: <b style="color:#4ad65a;font-size:16px">${P.tp}</b></span><button class="sbtn" id="talReset">${tr('Atstatyti talentus','Reset talents')} (${fmtG(cost)} ${tr('aukso','gold')})</button></div>
+  <div class="hint">${tr('Kairys pelės mygtukas – išmokti. Kiekviena eilė atsirakina išleidus 4 taškus toje šakoje.','Left click to learn. Each row unlocks after spending 4 points in that tree.')}</div>
+  <div class="hint" style="opacity:.6">DBG: spent=${_dbgSpent} cap=${_dbgCap} tp=${P.tp} rawTalKeys=${Object.keys(P.tal).length}</div>`;
   pTal.innerHTML=h;}
 pTal.addEventListener('click',e=>{const tb=e.target.closest('[data-ttab]');if(tb){talTab=+tb.dataset.ttab;refreshTal();return;}if(e.target.id==='talReset'){const cost=100*P.lvl,spent=Object.values(P.tal).reduce((a,b)=>a+b,0);if(!spent)return;if(P.gold<cost){log(tr('Neužtenka aukso.','Not enough gold.'),'#ff7070');return;}
     P.gold-=cost;P.tp+=spent;P.tal={};S=stats();log(tr('Talentai atstatyti.','Talents have been reset.'),'#c9a45c');refreshUI();save();return;}
