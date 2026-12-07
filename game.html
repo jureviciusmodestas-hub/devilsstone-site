@@ -818,7 +818,7 @@ const ANX=300,ANY=300,ANS=110,AN_ENT={x:ANX+8.5,y:ANY+8.5},AN_BOSS={x:ANX+ANS-15
 const inAN=(x,y)=>x>=ANX&&x<ANX+ANS&&y>=ANY&&y<ANY+ANS;const inANP=()=>!!(P&&inAN(P.x,P.y));
 const ANZONES=[{d:0,name:['Pilkieji laukai','Grey Fields'],m:'avele',an:true},{d:38,name:['Kaulų slėnis','Valley of Bones'],m:'akaul',an:true},{d:68,name:['Juodoji giria','Black Forest'],m:'avilk',an:true},{d:96,name:['Milžinų aukštumos','Giant Heights'],m:'agolem',an:true}];
 const AN_LAIR={name:['Slibino guolis',"Dragon's Lair"],an:true,lair:true};
-const GDX=448,GDY=220,GDS=184,GD_ENT={x:GDX+12.5,y:GDY+12.5},GD_BOSS={x:GDX+GDS-17.5,y:GDY+GDS-17.5};
+const GDX=246,GDY=430,GDS=184,GD_ENT={x:GDX+12.5,y:GDY+12.5},GD_BOSS={x:GDX+GDS-17.5,y:GDY+GDS-17.5};/*PATAISYTA 2026-12-07: senosios koordinatės (448,220) fiziškai persidengė su Užmaršties žemių požemių vidine erdve (x:448-646,y:200-494), todėl Dievų zonos lauko priešai (gd1..gd16) atsirasdavo TIESIOGIAI Užmaršties žemių požemiuose. Naujos koordinatės patikrintos, kad nesikerta su jokia kita zona.*/
 const GD_COMING_SOON=false;/*Laikinas pilnas Dievų zonos užraktas – kol šis vėliava true, NIEKAS (net ☀ Dievo statuso žaidėjai) negali įeiti, kol turinys nebaigtas. Pakeisti į false tik baigus ir gavus aiškų patvirtinimą. (Patvirtinta ir atidaryta 2026-12-07.)*/
 const inGD=(x,y)=>x>=GDX&&x<GDX+GDS&&y>=GDY&&y<GDY+GDS;const inGDP=()=>!!(P&&inGD(P.x,P.y));
 const GDZONES=[{d:0,name:['Dievų kaimelis',"Gods' Hamlet"],safe:true,gd:0},{d:15,name:['Akmeniniai kalnai','Stone Mountains'],gd:1},{d:55,name:['Stiklo ežerai','Glass Lakes'],gd:2},{d:95,name:['Amžinasis ledas','Eternal Ice'],gd:3},{d:135,name:['Ugnikalnių kraštas','Land of Volcanoes'],gd:4}];
@@ -1249,7 +1249,7 @@ const DUNGEONS=[
   {id:'gdd4b',gd:4,style:'islands',name:['Pelenų salos','Ashen Isles'],lvl:'249–260',want:[GDX+100,GDY+10],mob:'gd8',boss:'gdb4',party3:true,ox:598,oy:560,floor:[15,45,18],wall:['#6a3228','#301612','#4a2018'],haze:'rgba(220,80,30,.16)'}];
 DUNGEONS.forEach((dg,k)=>{if(dg.ox==null){dg.ox=WORLD+6;dg.oy=6+k*(DS+6);}dg.zone={name:dg.name,dungeon:dg};});
 function dunAt(x,y){if(x<WORLD)return null;for(const dg of DUNGEONS){const D=dg.ds||DS;if(x>=dg.ox&&x<dg.ox+D&&y>=dg.oy&&y<dg.oy+D)return dg;}return null;}
-const inDun=()=>!!(P&&P.x>=WORLD&&!inAN(P.x,P.y)&&!inZN(P.x,P.y));
+const inDun=()=>!!(P&&P.x>=WORLD&&!inAN(P.x,P.y)&&!inZN(P.x,P.y)&&!inGD(P.x,P.y));
 (function genLR(){const R=mulberry32(5150);
   for(let y=LRY;y<LRY+LRS;y++)for(let x=LRX;x<LRX+LRS;x++){const i=I(x,y);objs[i]=0;const edge=x<LRX+1||y<LRY+1||x>LRX+LRS-2||y>LRY+LRS-2;tiles[i]=edge?T_VOID:T_STONE;
     const ch=((x+y)&1)?1:0;TCOL[i]=`hsl(${38+R()*6},${10+ch*6}%,${ch?70:58}%)`;
