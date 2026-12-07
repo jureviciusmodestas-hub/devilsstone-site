@@ -1032,6 +1032,7 @@ function refreshGTal(){if(!P||$i('panelGTal').classList.contains('hidden'))retur
     h+=`<div class="${cls.join(' ')}" data-gt="${j}" data-tip="${encodeURIComponent(tx(t[1])+' · '+r+'/'+t[3])}">${t[2]}<div style="font-size:9px">${r}/${t[3]}</div></div>`;});
   h+='</div>';$i('panelGTal').innerHTML=h;}
 
+function talCap(cls){let s=0;for(const tree of TAL[cls]||[])for(const t of tree.t)s+=t[5];return s;}
 function treeSpent(tree){return tree.t.reduce((s,t)=>s+(P.tal[t[0]]||0),0);}
 function rowNeed(tree,row){const cap=tree.t.reduce((a,x)=>a+(x[3]<row?x[5]:0),0);return Math.min(row*ROW_REQ,cap);}
 function rowOpen(tree,t){return treeSpent(tree)>=rowNeed(tree,t[3]);}
@@ -1675,8 +1676,10 @@ function killMonster(m){if(m.dummy){m.hp=m.maxHp;m.dead=false;return;}if(m.arena
   if(m.elite)log(tr('Nugalėtas elitinis priešas: ','Elite enemy slain: ')+tx(m.t.name),'#ffcf4a');
   if(m.t.boss){const bn=tx(m.t.name);banner(bn+tr(' nugalėtas!',' is defeated!'),m.type==='boss'?tr(P.name+' tapo legenda',P.name+' has become a legend'):tr('Laimikis jūsų!','The spoils are yours!'),'#ff9a6a');log(bn+tr(' nugalėtas!',' is defeated!'),'#ff9a6a');}}
 function gainXp(v){v=Math.round(v*1.725*(P.buffs&&P.buffs.lxp?1+P.buffs.lxp.v:1)*(P.buffs&&P.buffs.gapple?1+P.buffs.gapple.v:1)*(P.buffs&&P.buffs.gxp?1+P.buffs.gxp.v:1));P.xp+=v;floatText(P.x,P.y,'+'+v+' XP','#c99bff',12);
-  while(P.xp>=need(P.lvl)&&P.lvl<400){P.xp-=need(P.lvl);P.lvl++;P.pts+=5;P.tp++;renderSkillBar();{const nx=SKILLS[P.cls].find(k=>k.lvl===P.lvl);if(nx&&!knows(nx.id))log(tr(`Naujas įgūdis prieinamas pas mokytoją Algirdą: ${tx(nx.name)}`,`New skill available from Algirdas the Trainer: ${tx(nx.name)}`),'#f0d48a');}S=stats();P.hp=S.maxHp;P.mp=S.maxMp;
-    effects.push({type:'levelup',x:P.x,y:P.y,t:0,dur:1.4});sfx('levelup');banner(tr('Lygis ','Level ')+P.lvl+'!',TOUCH?tr('+5 statistikos taškai ir +1 talento taškas – bakstelėkite mygtukus ekrane','+5 stat points and +1 talent point – tap the buttons on screen'):tr('+5 statistikos taškai (C) ir +1 talento taškas (T)','+5 stat points (C) and +1 talent point (T)'));
+  while(P.xp>=need(P.lvl)&&P.lvl<400){P.xp-=need(P.lvl);P.lvl++;P.pts+=5;
+    let gotTp=false;{const spentTal=TAL[P.cls]?TAL[P.cls].reduce((s,tree)=>s+tree.t.reduce((s2,t)=>s2+(P.tal[t[0]]||0),0),0):0;if(spentTal+(P.tp|0)<talCap(P.cls)){P.tp++;gotTp=true;}}
+    renderSkillBar();{const nx=SKILLS[P.cls].find(k=>k.lvl===P.lvl);if(nx&&!knows(nx.id))log(tr(`Naujas įgūdis prieinamas pas mokytoją Algirdą: ${tx(nx.name)}`,`New skill available from Algirdas the Trainer: ${tx(nx.name)}`),'#f0d48a');}S=stats();P.hp=S.maxHp;P.mp=S.maxMp;
+    effects.push({type:'levelup',x:P.x,y:P.y,t:0,dur:1.4});sfx('levelup');banner(tr('Lygis ','Level ')+P.lvl+'!',gotTp?(TOUCH?tr('+5 statistikos taškai ir +1 talento taškas – bakstelėkite mygtukus ekrane','+5 stat points and +1 talent point – tap the buttons on screen'):tr('+5 statistikos taškai (C) ir +1 talento taškas (T)','+5 stat points (C) and +1 talent point (T)')):(TOUCH?tr('+5 statistikos taškai – bakstelėkite mygtuką ekrane. Talentai jau išmokti iki galo.','+5 stat points – tap the button on screen. Talents are already fully learned.'):tr('+5 statistikos taškai (C). Talentai jau išmokti iki galo.','+5 stat points (C). Talents are already fully learned.')));
     log(tr(`Pasiekėte ${P.lvl} lygį!`,`You reached level ${P.lvl}!`),'#f0d48a');if(supLv(P.lvl)&&!(P.supN||[]).includes(P.lvl)){P.supN=(P.supN||[]).concat(P.lvl);P.supQ=P.lvl;P.supQT=Date.now();}
     if(P.lvl===3)setTimeout(()=>{banner('📅 '+tr('Nauja: dienos iššūkiai!','New: daily challenges!'),tr('Nuo dabar kairėje matysi dienos ir savaitės iššūkius – įvykdyk juos papildomam auksui ir patirčiai.',"From now on you'll see daily and weekly challenges on the left – complete them for bonus gold and experience."),'#ffd86a');},1800);
     save();}
