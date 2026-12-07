@@ -1308,6 +1308,41 @@ const ZHOUSE={};
   for(let k=0;k<40;k++){const a=R()*6.283,r=R()*9,x=Math.floor(PZ.x+Math.cos(a)*r),y=Math.floor(PZ.y+Math.sin(a)*r);tiles[I(x,y)]=T_DIRT;TCOL[I(x,y)]=`hsl(${14+R()*10},30%,${24+R()*6}%)`;}
   for(let y=PZY+3;y<PZY+9;y++)for(let x=PZX+3;x<PZX+9;x++){const i=I(x,y);objs[i]=0;tiles[i]=T_STONE;TCOL[i]=`hsl(30,8%,${36+R()*6}%)`;}
   for(const[x,y]of[[PZX+2,PZY+9],[PZX+9,PZY+2],[PZX+9,PZY+9]])objs[I(x,y)]=O_TORCH;})();
+(function genGD(){const R=mulberry32(50321);
+  const col=(x,y,h)=>{const b=gdBand(x,y);
+    if(b===0)return`hsl(${95+h*14},${26+h*8}%,${27+h*6}%)`;
+    if(b===1)return`hsl(${28+h*10},${10+h*6}%,${34+h*8}%)`;
+    if(b===2)return`hsl(${182+h*10},${34+h*10}%,${26+h*7}%)`;
+    if(b===3)return`hsl(${200+h*8},${22+h*10}%,${62+h*10}%)`;
+    return`hsl(${8+h*12},${38+h*12}%,${16+h*6}%)`;};
+  for(let y=GDY;y<GDY+GDS;y++)for(let x=GDX;x<GDX+GDS;x++){const i=I(x,y);objs[i]=0;const edge=x<GDX+1||y<GDY+1||x>GDX+GDS-2||y>GDY+GDS-2;tiles[i]=edge?T_VOID:T_GRASS;const h=R();TCOL[i]=edge?'':col(x,y,h);if(edge)continue;
+    const b=gdBand(x,y);
+    if(x<GDX+4||y<GDY+4||x>GDX+GDS-5||y>GDY+GDS-5){if(R()<.8)objs[i]=(b===1||b===3)?O_ROCK:b===4?(R()<.6?O_ROCK:O_CTREE):O_TREE;continue;}
+    const r=R();
+    if(b===0){if(r<.03)objs[i]=O_TREE;else if(r<.045)objs[i]=O_ROCK;}
+    else if(b===1){if(r<.09)objs[i]=O_ROCK;else if(r<.1)objs[i]=O_CTREE;}
+    else if(b===2){if(r<.03)objs[i]=O_ROCK;}
+    else if(b===3){if(r<.07)objs[i]=O_ROCK;}
+    else{if(r<.06)objs[i]=O_ROCK;else if(r<.075)objs[i]=O_CTREE;}}
+  // Stiklo ežerai – keli ežerai 2-oje juostoje
+  for(let k=0,n=0;k<260&&n<9;k++){const cx=GDX+20+R()*(GDS-40),cy=GDY+20+R()*(GDS-40);if(gdBand(cx,cy)!==2||dist(cx,cy,GD_ENT.x,GD_ENT.y)<20||dist(cx,cy,GD_BOSS.x,GD_BOSS.y)<18)continue;n++;const r=3+R()*4;
+    for(let y=Math.floor(cy-r-2);y<=cy+r+2;y++)for(let x=Math.floor(cx-r-2);x<=cx+r+2;x++){if(!inGD(x,y))continue;const i=I(x,y);if(tiles[i]===T_VOID)continue;const d=dist(x+.5,y+.5,cx,cy)+(hash(x,y)-.5)*1.6;if(d<r){tiles[i]=T_WATER;objs[i]=0;TCOL[i]='';}else if(d<r+1.3&&tiles[i]===T_GRASS){tiles[i]=T_SAND;objs[i]=0;TCOL[i]=`hsl(190,22%,${46+hash(x,y)*8}%)`;}}}
+  // Ugnikalnių kraštas – įtrūkusi, apdegusi žemė 4-oje juostoje
+  for(let k=0,n=0;k<260&&n<10;k++){const cx=GDX+20+R()*(GDS-40),cy=GDY+20+R()*(GDS-40);if(gdBand(cx,cy)!==4||dist(cx,cy,GD_BOSS.x,GD_BOSS.y)<16)continue;n++;const r=2.5+R()*3.5;
+    for(let y=Math.floor(cy-r-1);y<=cy+r+1;y++)for(let x=Math.floor(cx-r-1);x<=cx+r+1;x++){if(!inGD(x,y))continue;const i=I(x,y);if(tiles[i]===T_VOID)continue;const d=dist(x+.5,y+.5,cx,cy)+(hash(x,y)-.5)*1.2;if(d<r){tiles[i]=T_DIRT;objs[i]=0;TCOL[i]=`hsl(${6+hash(x,y)*10},60%,${20+hash(y,x)*8}%)`;}}}
+  // Įėjimo aikštelė
+  for(let y=Math.floor(GD_ENT.y)-8;y<=Math.floor(GD_ENT.y)+8;y++)for(let x=Math.floor(GD_ENT.x)-8;x<=Math.floor(GD_ENT.x)+8;x++){if(!inGD(x,y)||tiles[I(x,y)]===T_VOID)continue;const d=dist(x+.5,y+.5,GD_ENT.x,GD_ENT.y),i=I(x,y);if(d<7.5){objs[i]=0;if(tiles[i]!==T_GRASS)tiles[i]=T_GRASS;}if(d<5.5){tiles[i]=T_STONE;TCOL[i]=`hsl(${48+hash(x,y)*10},10%,${48+hash(y,x)*8}%)`;}}
+  for(let k=0;k<10;k++){const a=k/10*6.283,x=Math.floor(GD_ENT.x+Math.cos(a)*6.3),y=Math.floor(GD_ENT.y+Math.sin(a)*6.3);if(inGD(x,y)&&tiles[I(x,y)]!==T_VOID)objs[I(x,y)]=O_TORCH;}
+  // takas nuo įėjimo link boso, kad kryptis būtų aiški
+  {const n=Math.ceil(dist(GD_ENT.x,GD_ENT.y,GD_BOSS.x,GD_BOSS.y)*1.6);for(let k=0;k<=n;k++){const t=k/n,x=GD_ENT.x+(GD_BOSS.x-GD_ENT.x)*t+Math.sin(t*8)*6,y=GD_ENT.y+(GD_BOSS.y-GD_ENT.y)*t+Math.cos(t*6)*6;
+    for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const xx=Math.floor(x)+dx,yy=Math.floor(y)+dy;if(!inGD(xx,yy)||tiles[I(xx,yy)]===T_VOID||tiles[I(xx,yy)]===T_WATER)continue;const i=I(xx,yy);objs[i]=0;tiles[i]=T_RPATH;TCOL[i]=`hsl(${40-gdBand(xx,yy)*6},20%,${34+hash(xx,yy)*5}%)`;}}}
+  // Pavargusio Dievo sostas – bosų arena
+  for(let y=Math.floor(GD_BOSS.y)-13;y<=Math.floor(GD_BOSS.y)+13;y++)for(let x=Math.floor(GD_BOSS.x)-13;x<=Math.floor(GD_BOSS.x)+13;x++){if(!inGD(x,y))continue;const d=dist(x+.5,y+.5,GD_BOSS.x,GD_BOSS.y),i=I(x,y);if(d<12){objs[i]=0;tiles[i]=T_DIRT;TCOL[i]=`hsl(${10+hash(x,y)*10},46%,${15+hash(y,x)*6}%)`;}}
+  for(let k=0;k<40;k++){const a=k/40*6.283,x=Math.floor(GD_BOSS.x+Math.cos(a)*12.6),y=Math.floor(GD_BOSS.y+Math.sin(a)*12.6);if(inGD(x,y))objs[I(x,y)]=k%4?O_ROCK:O_TORCH;}
+  // vandens krantai (ta pati technika kaip Užmaršties zonoje)
+  for(let y=GDY+1;y<GDY+GDS-1;y++)for(let x=GDX+1;x<GDX+GDS-1;x++){const i=I(x,y);if(tiles[i]!==T_WATER)continue;SHORE[i]=(tiles[I(x,y-1)]!==T_WATER?1:0)|(tiles[I(x+1,y)]!==T_WATER?2:0)|(tiles[I(x,y+1)]!==T_WATER?4:0)|(tiles[I(x-1,y)]!==T_WATER?8:0);}
+  {const q=[];for(let y=GDY;y<GDY+GDS;y++)for(let x=GDX;x<GDX+GDS;x++){const i=I(x,y);if(tiles[i]===T_WATER&&SHORE[i]){WDEP[i]=1;q.push(i);}}for(let h=0;h<q.length;h++){const i=q[h],x=i%MAP,y=(i/MAP)|0,d=WDEP[i];if(d>=6)continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const j=I(x+dx,y+dy);if(tiles[j]===T_WATER&&!WDEP[j]){WDEP[j]=d+1;q.push(j);}}}}
+})();
 
 function dunStyle(dg,R,ox,oy,D,carve,rooms){const st=dg.style,open=(x,y)=>x>ox&&y>oy&&x<ox+D-1&&y<oy+D-1&&objs[I(x,y)]===0;
   const addRoom=(cx,cy,r)=>{rooms.push({x:cx-r,y:cy-r,w:r*2+1,h:r*2+1,c:{x:cx,y:cy}});};
