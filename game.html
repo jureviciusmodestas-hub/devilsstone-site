@@ -2782,6 +2782,12 @@ function drawPlayer(cx,cy){if(P.onBoar&&!P.dead&&!P.mounted){const mv=P.walking!
   if(sk>5&&P.walking){const a=Math.sin(time*7);ctx.globalAlpha=.8;ctx.fillStyle='rgba(225,245,255,.85)';for(let k=0;k<3;k++){circ(cx+(a>0?1:-1)*(9+k*3),line-2-Math.abs(a)*5+k,1.3-k*.3,'rgba(225,245,255,.85)');}}
   ctx.restore();}
 function drawPlayerBody(cx,cy){const _rideH=P.mounted&&!P.dead;if(_rideH)RIDE=1;try{drawPlayerBody0(cx,cy);}finally{if(_rideH)RIDE=0;}}
+function drawXmasHatOnHead(){ctx.save();
+  poly([-9,-44,9,-44,7,-59,-3,-61],'#c41e28');
+  ctx.strokeStyle='#8a1118';ctx.lineWidth=.6;line(-5,-47,-3,-53);line(1,-50,3,-56);
+  poly([-10,-44,10,-44,10,-38,-10,-38],'#ffffff');
+  circ(8,-60,2.8,'#ffffff');
+  ctx.restore();}
 function drawPlayerBody0(cx,cy){const c=P.cls,E=P.eq,walking=P.walking&&!P.dead;let ph=walking?P.walk*WSPD:0,sw=Math.sin(ph);
   let bob=walking?Math.abs(Math.cos(ph))*1.3:Math.sin(time*2)*.5;
   ctx.save();ctx.translate(cx,cy);
@@ -2810,6 +2816,7 @@ function drawPlayerBody0(cx,cy){const c=P.cls,E=P.eq,walking=P.walking&&!P.dead;
   if(_skTint)ctx.filter='none';
   drawHead3(c,_bl);
   if(E.helm){if(_skTint)ctx.filter=_skTint;drawHelm(E.helm);if(_skTint)ctx.filter='none';}else drawHair(c);
+  if(hasPrem('hat_santa')&&!P.dead)drawXmasHatOnHead();
   if(E.amulet&&E.amulet.unique){glowOn('#ff2a2a',10);circ(1,-36,2.2,'#ff3b2a');glowOff();}
   else if(E.amulet){const t=TIERS[E.amulet.tier];ctx.strokeStyle=t.trim==='#ffffff'?'#e8e8e8':t.trim;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-3,-42);ctx.lineTo(1,-37);ctx.lineTo(5,-42);ctx.stroke();glowOn(t.glow||'#ff3b5c',6);circ(1,-36,1.6,t.glow||'#e0283c');glowOff();}
   drawFrontArm3(E.gloves,arm,c);
@@ -5250,6 +5257,8 @@ const PREMIUM={
   zn_access:{name:tr('Raktas \u012f U\u017emar\u0161ties \u017eemes','Key to the Lands of Oblivion'),desc:tr('Visam laikui atrakina Portal\u0105 \u012f U\u017emar\u0161ties \u017eemes \u2013 \u017eaidimo t\u0119sin\u012f po Slibino Devyngalvio nugal\u0117jimo.','Permanently unlocks the Portal to the Lands of Oblivion \u2013 the continuation of the game after slaying the Nine-Headed Dragon.'),price:'\u20ac2.00',type:'key',ico:'\ud83d\udddd\ufe0f'}
 ,
   gd_access:{name:tr('Raktas \u012f Diev\u0173 zon\u0105','Key to the Realm of the Gods'),desc:tr('Visam laikui atrakina Portal\u0105 \u012f Diev\u0173 zon\u0105 \u2013 sunkiausi\u0105 \u017eaidimo turin\u012f tiems, kurie tapo \u2609 Dievais.','Permanently unlocks the Portal to the Realm of the Gods \u2013 the hardest content in the game, for those who became \u2609 Gods.'),price:'\u20ac2.99',type:'key',ico:'\u2600\ufe0f\ud83d\udddd\ufe0f'}
+,
+  hat_santa:{name:tr('Kal\u0117din\u0117 kepur\u0117','Santa Hat'),desc:tr('Raudona Kal\u0117din\u0117 kepur\u0117 su baltu gumbuliuku \u2013 kosmetinis aksesuaras, veikia visoms klas\u0117ms.','A red Santa hat with a white pompom \u2013 a cosmetic accessory, works for every class.'),price:'\u20ac2.50',type:'hat',ico:'\ud83c\udf85'}
 };
 function hasPrem(id){return !!(P&&P.premiumItems&&P.premiumItems.indexOf(id)>=0);}
 function grantPrem(id){if(!P||!PREMIUM[id])return;if(!P.premiumItems)P.premiumItems=[];if(P.premiumItems.indexOf(id)<0)P.premiumItems.push(id);save();}
