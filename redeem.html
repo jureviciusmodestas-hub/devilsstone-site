@@ -70,7 +70,15 @@ function showCode(res){
   };
 }
 
+let autoTimer = null, autoTries = 0;
+const AUTO_MAX_TRIES = 40, AUTO_INTERVAL_MS = 15000; // ~10 minutes of automatic retrying
+
+function stopAutoPoll(){
+  if(autoTimer){ clearInterval(autoTimer); autoTimer = null; }
+}
+
 function showEmailForm(message){
+  stopAutoPoll();
   const state = document.getElementById('state');
   state.innerHTML =
     '<p class="err">'+(message||'')+'</p>'+
@@ -78,34 +86,53 @@ function showEmailForm(message){
     '<input type="email" id="emailInput" placeholder="jusu@paštas.lt" autocomplete="email">'+
     '<br><button class="find" id="findBtn">Rasti mano kodą</button>'+
     '<p class="muted" id="emailHint"></p>';
-  document.getElementById('findBtn').onclick = findByEmail;
+  document.getElementById('findBtn').onclick = function(){ findByEmail(false); };
   document.getElementById('emailInput').addEventListener('keydown', function(e){
-    if(e.key === 'Enter') findByEmail();
+    if(e.key === 'Enter') findByEmail(false);
   });
 }
 
-async function findByEmail(){
+async function findByEmail(auto){
   const input = document.getElementById('emailInput');
   const hint = document.getElementById('emailHint');
   const btn = document.getElementById('findBtn');
+  if(!input || !hint || !btn) return; // page moved on (code already shown) – ignore a stray auto tick
   const email = (input.value||'').trim();
   if(!email || !email.includes('@')){
-    hint.textContent = 'Įveskite teisingą el. pašto adresą.';
-    hint.className = 'err';
+    if(!auto){ hint.textContent = 'Įveskite teisingą el. pašto adresą.'; hint.className = 'err'; }
+    stopAutoPoll();
     return;
   }
+  if(!auto){ stopAutoPoll(); autoTries = 0; }
   btn.disabled = true;
   hint.className = 'muted';
-  hint.textContent = 'Ieškoma…';
+  if(!auto) hint.textContent = 'Ieškoma…';
   try{
     const r = await fetch(GETCODE_BY_EMAIL_URL + '?email=' + encodeURIComponent(email));
     const j = await r.json();
-    if(!j.ok){ hint.textContent = 'Įvyko klaida, pabandykite dar kartą.'; btn.disabled=false; return; }
-    if(!j.codes || !j.codes.length){
-      hint.textContent = 'Kol kas nieko nerasta – jei apmokėjimą atlikote prieš mažiau nei 15 minučių, palaukite ir pabandykite dar kartą. Jei praėjo daugiau laiko ir vis tiek nieko nerandama, parašykite mums.';
+    if(!j.ok){
+      hint.textContent = 'Įvyko klaida, pabandykite dar kartą.';
       btn.disabled = false;
       return;
     }
+    if(!j.codes || !j.codes.length){
+      if(!autoTimer && autoTries < AUTO_MAX_TRIES){
+        input.disabled = true; btn.style.display = 'none';
+        autoTimer = setInterval(function(){
+          autoTries++;
+          if(autoTries >= AUTO_MAX_TRIES){ stopAutoPoll(); return; }
+          findByEmail(true);
+        }, AUTO_INTERVAL_MS);
+      }
+      if(autoTries >= AUTO_MAX_TRIES){
+        hint.textContent = 'Kol kas nieko nerasta. Apmokėjimas kartais užtrunka ilgiau – pabandykite dar kartą po kelių minučių arba parašykite mums.';
+        input.disabled = false; btn.style.display = ''; btn.disabled = false;
+      }else{
+        hint.textContent = 'Apmokėjimas dar apdorojamas – šis puslapis pats patikrins dar kartą po kelių sekundžių, nereikia nieko spausti. (Patikrinta '+(autoTries+1)+' kart'+(autoTries===0?'ą':'us')+')';
+      }
+      return;
+    }
+    stopAutoPoll();
     const state = document.getElementById('state');
     state.innerHTML = '<p>Rasta pirkimų šiam el. paštui:</p>' + j.codes.map(function(c, i){
       return '<div class="codeItem"><p>Prekė: <b>'+c.itemId+'</b></p>'+
@@ -119,8 +146,7 @@ async function findByEmail(){
       };
     });
   }catch(e){
-    hint.textContent = 'Įvyko klaida, pabandykite dar kartą.';
-    btn.disabled = false;
+    if(!auto){ hint.textContent = 'Įvyko klaida, pabandykite dar kartą.'; btn.disabled = false; }
   }
 }
 
