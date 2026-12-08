@@ -267,6 +267,9 @@ body.touch.mchat #chatSendB{display:block;margin-top:6px;width:46px;height:40px;
 body.touch.mchat #chatClose{display:block;position:absolute;right:8px;top:6px;width:34px;height:30px;border:1px solid var(--line);background:rgba(40,30,20,.9);color:#e8d8b0;border-radius:7px;font-size:15px}
 #chatIn{width:100%;margin-top:4px;background:rgba(10,8,6,.9);border:1px solid var(--gold);color:#fff;border-radius:5px;padding:5px 8px;font-family:inherit;font-size:13px}
 #miniwrap{position:fixed;right:12px;top:12px;background:var(--panel);border:2px solid var(--gold);border-radius:8px;padding:6px;z-index:3}
+#adMiniBelow{margin-top:8px;width:200px;height:100px;overflow:hidden}
+@media (max-width:980px),(max-height:700px){#adMiniBelow{display:none}}
+body.touch.vert #adMiniBelow{display:none}
 #zoneName{font-family:Almendra,serif;font-size:12px;color:var(--gold2);text-align:center;margin-bottom:4px}
 #mini{display:block}
 #migBadge{position:fixed;right:12px;top:168px;width:200px;background:var(--panel);border:2px solid #ffb86c;border-radius:8px;padding:8px 22px 8px 8px;font-family:'Alegreya',sans-serif;font-size:12px;line-height:1.35;color:#ffd9a8;z-index:3;cursor:pointer;box-shadow:0 0 10px rgba(255,160,60,.25)}
@@ -491,7 +494,15 @@ body.touch .zcgrid{grid-template-columns:repeat(4,1fr)}body.touch .zcc{padding:6
 <canvas id="game"></canvas>
 <div id="mode" data-t="mode"></div>
 <div id="whoBox" class="hidden"></div>
-<div id="miniwrap" class="hidden"><div id="zoneName"></div><div id="pvpBadge" class="pvp"></div><canvas id="mini" width="200" height="110"></canvas></div>
+<div id="miniwrap" class="hidden"><div id="zoneName"></div><div id="pvpBadge" class="pvp"></div><canvas id="mini" width="200" height="110"></canvas>
+  <div id="adMiniBelow">
+    <ins class="adsbygoogle"
+         style="display:inline-block;width:200px;height:100px"
+         data-ad-client="ca-pub-5478013676406185"
+         data-ad-slot="6644156043"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+</div>
 <div id="migBadge" class="hidden"><button id="migBadgeX" title="Uždaryti">✕</button><div id="migBadgeTxt"></div></div>
 <div id="arenaHud" class="hidden"></div>
 <div id="credits" class="hidden"></div>
