@@ -4471,7 +4471,7 @@ const gbase=document.createElement('canvas');gbase.width=200;gbase.height=110;co
 function drawMiniGD(){mctx.clearRect(0,0,200,110);mctx.fillStyle='#120a05';mctx.fillRect(0,0,200,110);mctx.drawImage(gbase,0,0);
   for(const dg of DUNGEONS)if(dg.gd&&dg.cave){mctx.fillStyle=dg.raid?'#ff8a5a':'#c48cff';mctx.fillRect(gmx(dg.cave.x,dg.cave.y)-2,gmy(dg.cave.x,dg.cave.y)-2,4,4);}
   for(const m of monsters){if(m.dead||!inGD(m.x,m.y))continue;if(m.t.boss){mctx.fillStyle='#ff3b3b';mctx.fillRect(gmx(m.x,m.y)-2,gmy(m.x,m.y)-2,5,5);}else if(dist(m.x,m.y,P.x,P.y)<22){mctx.fillStyle=m.elite?'#ffcf4a':'#ff4b4b';mctx.fillRect(gmx(m.x,m.y),gmy(m.x,m.y),2,2);}}
-  for(const n of NPCS){if(!inGD(n.x,n.y)||n.shop==='bench')continue;mctx.fillStyle=n.shop==='gdcraft'?'#ffd86a':'#9cff9c';mctx.fillRect(gmx(n.x,n.y)-1,gmy(n.x,n.y)-1,3,3);const mk=npcMark(n);if(mk){mctx.font='900 11px Almendra,serif';mctx.textAlign='center';mctx.lineWidth=3;mctx.strokeStyle='#000';mctx.strokeText(mk,gmx(n.x,n.y),gmy(n.x,n.y)-2);mctx.fillStyle=mk==='?'?'#9cff6a':'#ffd84a';mctx.fillText(mk,gmx(n.x,n.y),gmy(n.x,n.y)-2);}}
+  for(const n of NPCS){if(!inGD(n.x,n.y)||n.shop==='bench')continue;mctx.fillStyle=(n.shop==='gdcraft'||n.shop==='captain')?'#ffd86a':'#9cff9c';mctx.fillRect(gmx(n.x,n.y)-1,gmy(n.x,n.y)-1,3,3);const mk=npcMark(n);if(mk){mctx.font='900 11px Almendra,serif';mctx.textAlign='center';mctx.lineWidth=3;mctx.strokeStyle='#000';mctx.strokeText(mk,gmx(n.x,n.y),gmy(n.x,n.y)-2);mctx.fillStyle=mk==='?'?'#9cff6a':'#ffd84a';mctx.fillText(mk,gmx(n.x,n.y),gmy(n.x,n.y)-2);}}
   mctx.fillStyle='#9fd8ff';mctx.fillRect(gmx(GATES.gdBack.x,GATES.gdBack.y)-2,gmy(GATES.gdBack.x,GATES.gdBack.y)-2,4,4);drawGoalMini(gmx,gmy);drawMiniPlayer(gmx(P.x,P.y),gmy(P.x,P.y));}
 function drawMini(){mini.style.display=(inDun()||inPZP()||inLRP())?'none':'block';if(inZNP()){drawMiniZN();}else if(inANP()){drawMiniAN();}else if(inGDP()){drawMiniGD();}else if(inRealmP()){drawMiniRealm();}else{
   const z=MINIZ?MZ:1,ox=MINIZ?mmx(P.x,P.y)*MZ-100:0,oy=MINIZ?mmy(P.x,P.y)*MZ-55:0,fx=(x,y)=>mmx(x,y)*z-ox,fy=(x,y)=>mmy(x,y)*z-oy,k=MINIZ?1.6:1;
@@ -4892,6 +4892,8 @@ function drawBench(n,cx,cy){ctx.save();ctx.translate(cx,cy);shadow(24,8);ctx.tra
 function placeBenches(list){for(const[x,y,f,l]of list){const b={name:['',''],role:['',''],x,y,shop:'bench',bench:true,face:f,lbl:l};BENCHES.push(b);NPCS.push(b);}}
 {const c=findSpot(Z_ENT.x+4,Z_ENT.y-4);ZCRAFT.x=c.x;ZCRAFT.y=c.y;NPCS.push(ZCRAFT);placeBenches([[c.x+2.4,c.y+1.2,-1,1],[c.x-1.6,c.y-1.8,1,0],[c.x+2.6,c.y-1.6,-1,0]]);}
 {const c=findSpot(GD_ENT.x+4,GD_ENT.y-4);GDCRAFT.x=c.x;GDCRAFT.y=c.y;NPCS.push(GDCRAFT);}
+const GDCAPT={name:['Perkūnas','Perkūnas'],role:['Sunkios užduotys','Hard quests'],x:0,y:0,shop:'captain',myth:true,furCol:'#3a3a5a',fur2Col:'#20203a',chestCol:'#55558a',eyeCol:'#9ad8ff',amulet:true,gd:true};
+{const c=findSpot(GD_ENT.x-4,GD_ENT.y+4);GDCAPT.x=c.x;GDCAPT.y=c.y;NPCS.push(GDCAPT);}
 const GDFOLK=[];
 (function placeGDFolk(){const defs=[
     {name:['Žemyna','Žemyna'],role:['Žemės Motina','Mother Earth'],ang:2.4,r:9,fur:'#5a6a3a',fur2:'#3a4624',chest:'#9aa878',eye:'#9cff7a',amulet:true},
