@@ -161,6 +161,8 @@ body.touch.vert .ccard{width:100%;max-width:340px}
 .mxfer .i{font-size:22px;line-height:1}.mxfer b{display:block;font:800 15px 'Alegreya',sans-serif}.mxfer small{display:block;font:600 11.5px 'Alegreya',sans-serif;color:#a8d0f4}.mxfer:hover{transform:translateY(-1px);box-shadow:0 0 22px rgba(140,200,255,.6),0 6px 14px rgba(0,0,0,.6)}
 .mxfer.minst{top:118px;border-color:#9cff9c;background:linear-gradient(180deg,rgba(34,86,46,.92),rgba(12,34,18,.92));box-shadow:0 0 14px rgba(120,255,140,.35),0 4px 12px rgba(0,0,0,.6)}.minst small{color:#b8f0c0}.minst.hidden{display:none}
 @media (max-height:560px){.mxfer.minst{top:92px}.mxfer{top:50px;right:8px;padding:5px 11px 5px 9px}.mxfer small{display:none}.mxfer b{font-size:13px}}
+#adMenuSide{position:absolute;top:172px;right:14px;width:280px;height:250px;z-index:5;overflow:hidden}
+@media (max-width:980px),(max-height:700px){#adMenuSide{display:none}}
 #pwaG{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:14px}
 #pwaG .pg-box{width:min(440px,94vw);max-height:86vh;overflow-y:auto;background:linear-gradient(180deg,#2a1f14,#120d09);border:1px solid #9cff9c;border-radius:14px;padding:16px 18px;color:#efe4c8;font:15px/1.5 'Alegreya',sans-serif;box-shadow:0 0 30px rgba(120,255,140,.25),0 10px 40px rgba(0,0,0,.8);text-align:left}
 #pwaG .pg-t{font:700 18px Almendra,serif;color:#b8f7c0;margin-bottom:8px}#pwaG .pg-b b{color:#fff}#pwaG .pg-ico{display:inline-block;background:#2a5ad8;border-radius:6px;padding:0 4px}
@@ -554,6 +556,13 @@ body.touch .zcgrid{grid-template-columns:repeat(4,1fr)}body.touch .zcc{padding:6
 <div id="menu">
   <button id="mInstall" class="mxfer minst hidden"><span class="i">⬇️</span><span><b></b><small></small></span></button>
   <button id="mXfer" class="mxfer"><span class="i">📲</span><span><b></b><small></small></span></button>
+  <div id="adMenuSide">
+    <ins class="adsbygoogle"
+         style="display:inline-block;width:280px;height:250px"
+         data-ad-client="ca-pub-5478013676406185"
+         data-ad-slot="6644156043"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
   <button id="mFs" class="mfsbig" title="Visas ekranas / Fullscreen"><span class="i">⛶</span><span class="t">Visas ekranas</span></button>
   <div id="credit"></div>
   <canvas id="hCat" width="160" height="90"></canvas>
@@ -574,15 +583,6 @@ body.touch .zcgrid{grid-template-columns:repeat(4,1fr)}body.touch .zcc{padding:6
         <button id="hNew" class="mmbtn"></button>
         <button id="hSet" class="mmbtn"></button>
         <button id="hInfo" class="mmbtn"></button>
-      </div>
-      <div style="max-width:500px;margin:18px auto 0;min-height:60px">
-        <ins class="adsbygoogle"
-             style="display:block"
-             data-ad-client="ca-pub-5478013676406185"
-             data-ad-slot="6644156043"
-             data-ad-format="auto"
-             data-full-width-responsive="true"></ins>
-        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
       </div>
     </div>
     <div id="scrQuick" class="hidden">
