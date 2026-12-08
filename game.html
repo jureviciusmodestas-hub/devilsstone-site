@@ -7104,7 +7104,7 @@ pInv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const 
 /* ================= INVENTORIUS: tempimas ================= */
 let dnd=null,dndSuppress=0;
 function dndCell(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest('#panelInv [data-inv],#panelInv [data-eq]');}
-pInv.addEventListener('pointerdown',e=>{if(!P||(e.pointerType==='mouse'&&e.button!==0))return;const c=e.target.closest('[data-inv]');if(!c)return;const i=+c.dataset.inv;if(!P.inv[i])return;
+pInv.addEventListener('pointerdown',e=>{if(!P||(e.pointerType==='mouse'&&e.button!==0))return;if(e.pointerType==='touch'&&shopOpen)return;const c=e.target.closest('[data-inv]');if(!c)return;const i=+c.dataset.inv;if(!P.inv[i])return;
   dnd={i,sx:e.clientX,sy:e.clientY,on:false,ghost:null,src:c,id:e.pointerId};});
 addEventListener('pointermove',e=>{if(!dnd||e.pointerId!==dnd.id)return;
   if(!dnd.on){if(Math.hypot(e.clientX-dnd.sx,e.clientY-dnd.sy)<(e.pointerType==='touch'?24:6))return;dnd.on=true;clearTimeout(lpTimer);hideTip();armedEl=null;
