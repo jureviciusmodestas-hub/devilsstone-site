@@ -23,6 +23,13 @@
     border-radius:50%;margin:20px auto;animation:spin 1s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg);}}
   .err{color:#ff8a8a;}
+  input[type=email]{width:100%;box-sizing:border-box;padding:12px 14px;font-size:1rem;
+    border-radius:8px;border:1px solid #3a2a5a;background:#0b0817;color:#eee;margin-top:14px;}
+  .find{display:inline-block;margin-top:12px;background:#ffd140;color:#2c2208;border:none;
+    border-radius:8px;padding:10px 22px;font-size:.95rem;font-weight:bold;cursor:pointer;}
+  .find:active{transform:scale(.97);}
+  .find:disabled{opacity:.6;}
+  .codeItem{margin:14px 0;text-align:left;border-top:1px solid #3a2a5a;padding-top:14px;}
 </style>
 </head>
 <body>
@@ -36,6 +43,7 @@
 <script>
 // EDIT THIS: your deployed getCode function URL (you'll get this after `firebase deploy`)
 const GETCODE_URL = "https://europe-west1-devil-s-stone.cloudfunctions.net/getCode";
+const GETCODE_BY_EMAIL_URL = "https://europe-west1-devil-s-stone.cloudfunctions.net/getCodeByEmail";
 
 function qs(name){
   const url = new URL(location.href);
@@ -49,31 +57,92 @@ async function tryFetch(orderId){
   return j.ok ? j : null;
 }
 
+function showCode(res){
+  const state = document.getElementById('state');
+  state.innerHTML =
+    '<p>Jūsų prekė: <b>'+res.itemId+'</b></p>'+
+    '<div class="code" id="codeBox">'+res.code+'</div>'+
+    '<button class="copy" id="copyBtn">Kopijuoti kodą</button>'+
+    '<p class="muted">Nukopijuokite šį kodą ir įveskite jį žaidime, parduotuvėje (💎 Premium Shop), kad atsiimtumėte savo prekę.</p>';
+  document.getElementById('copyBtn').onclick = function(){
+    navigator.clipboard.writeText(res.code);
+    this.textContent = 'Nukopijuota!';
+  };
+}
+
+function showEmailForm(message){
+  const state = document.getElementById('state');
+  state.innerHTML =
+    '<p class="err">'+(message||'')+'</p>'+
+    '<p>PayPal nepersiuntė užsakymo numerio – tai normalu paprastoms PayPal mokėjimo nuorodoms. Įveskite el. paštą, kurį naudojote mokant PayPal, ir rasime jūsų kodą:</p>'+
+    '<input type="email" id="emailInput" placeholder="jusu@paštas.lt" autocomplete="email">'+
+    '<br><button class="find" id="findBtn">Rasti mano kodą</button>'+
+    '<p class="muted" id="emailHint"></p>';
+  document.getElementById('findBtn').onclick = findByEmail;
+  document.getElementById('emailInput').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') findByEmail();
+  });
+}
+
+async function findByEmail(){
+  const input = document.getElementById('emailInput');
+  const hint = document.getElementById('emailHint');
+  const btn = document.getElementById('findBtn');
+  const email = (input.value||'').trim();
+  if(!email || !email.includes('@')){
+    hint.textContent = 'Įveskite teisingą el. pašto adresą.';
+    hint.className = 'err';
+    return;
+  }
+  btn.disabled = true;
+  hint.className = 'muted';
+  hint.textContent = 'Ieškoma…';
+  try{
+    const r = await fetch(GETCODE_BY_EMAIL_URL + '?email=' + encodeURIComponent(email));
+    const j = await r.json();
+    if(!j.ok){ hint.textContent = 'Įvyko klaida, pabandykite dar kartą.'; btn.disabled=false; return; }
+    if(!j.codes || !j.codes.length){
+      hint.textContent = 'Kol kas nieko nerasta – jei apmokėjimą atlikote prieš mažiau nei 15 minučių, palaukite ir pabandykite dar kartą. Jei praėjo daugiau laiko ir vis tiek nieko nerandama, parašykite mums.';
+      btn.disabled = false;
+      return;
+    }
+    const state = document.getElementById('state');
+    state.innerHTML = '<p>Rasta pirkimų šiam el. paštui:</p>' + j.codes.map(function(c, i){
+      return '<div class="codeItem"><p>Prekė: <b>'+c.itemId+'</b></p>'+
+        '<div class="code" id="codeBox'+i+'">'+c.code+'</div>'+
+        '<button class="copy" data-code="'+c.code+'">Kopijuoti kodą</button></div>';
+    }).join('') + '<p class="muted">Nukopijuokite kodą ir įveskite jį žaidime, parduotuvėje (💎 Premium Shop).</p>';
+    state.querySelectorAll('.copy').forEach(function(btn){
+      btn.onclick = function(){
+        navigator.clipboard.writeText(btn.getAttribute('data-code'));
+        btn.textContent = 'Nukopijuota!';
+      };
+    });
+  }catch(e){
+    hint.textContent = 'Įvyko klaida, pabandykite dar kartą.';
+    btn.disabled = false;
+  }
+}
+
 async function main(){
   const orderId = qs('token') || qs('order_id') || qs('session_id');
-  const state = document.getElementById('state');
   if(!orderId){
-    state.innerHTML = '<p class="err">Nepavyko rasti užsakymo numerio. Jei ką tik atlikote apmokėjimą, pabandykite paspausti nuorodą dar kartą iš PayPal el. laiško.</p>';
+    // This is the normal case for PayPal's simple Payment Link buttons —
+    // they never pass an order id back on return, by design on PayPal's
+    // side. Go straight to the email lookup, no scary error first.
+    showEmailForm('');
     return;
   }
   // The webhook can land a second or two after the redirect — retry a few times.
   for(let i=0;i<10;i++){
     const res = await tryFetch(orderId);
     if(res){
-      state.innerHTML =
-        '<p>Jūsų prekė: <b>'+res.itemId+'</b></p>'+
-        '<div class="code" id="codeBox">'+res.code+'</div>'+
-        '<button class="copy" id="copyBtn">Kopijuoti kodą</button>'+
-        '<p class="muted">Nukopijuokite šį kodą ir įveskite jį žaidime, parduotuvėje (💎 Premium Shop), kad atsiimtumėte savo prekę.</p>';
-      document.getElementById('copyBtn').onclick = function(){
-        navigator.clipboard.writeText(res.code);
-        this.textContent = 'Nukopijuota!';
-      };
+      showCode(res);
       return;
     }
     await new Promise(r=>setTimeout(r,2000));
   }
-  state.innerHTML = '<p class="err">Apmokėjimas dar apdorojamas arba kodo nepavyko rasti. Jei problema tęsiasi, parašykite mums ir nurodykite šį numerį: '+orderId+'</p>';
+  showEmailForm('Apmokėjimas dar apdorojamas arba kodo nepavyko rasti pagal užsakymo numerį.');
 }
 main();
 </script>
