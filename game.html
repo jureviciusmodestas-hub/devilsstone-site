@@ -644,16 +644,27 @@ body.touch .zcgrid{grid-template-columns:repeat(4,1fr)}body.touch .zcc{padding:6
 <script>
 window.PREM_LINKS={mount_perkuno:'https://www.paypal.com/ncp/payment/S329N3QFF8C7N',skin_auksinis:'https://www.paypal.com/ncp/payment/QLBXFZ47LBED4',pet_turtle:'https://www.paypal.com/ncp/payment/MAJ58Q7F4NDUW',zn_access:'https://www.paypal.com/ncp/payment/X5B7VM3V77NXW',gd_access:'https://www.paypal.com/ncp/payment/FUPG7FH9HPDQY',hat_santa:'https://www.paypal.com/ncp/payment/H7ZKA8WGDB758'};
 window.REDEEM_FN='https://europe-west1-devil-s-stone.cloudfunctions.net/redeemCode';
+</script>
+<script>
+/*IIFE*/(()=>{
+
+let TOUCH=(()=>{const mm=q=>!!(window.matchMedia&&matchMedia(q).matches);if(mm('(any-pointer:fine)'))return false;return mm('(pointer:coarse)')||(navigator.maxTouchPoints>0&&mm('(hover:none)'));})();if(TOUCH)document.documentElement.classList.add('touchroot');
+'use strict';
+const $i=id=>document.getElementById(id);
+/* ================= KALBA / LANGUAGE ================= */
+let LANG='en';try{LANG=localStorage.getItem('sz_lang')||'en';}catch(e){}
+const tr=(lt,en)=>LANG==='en'?en:lt;
+const tx=p=>Array.isArray(p)?(LANG==='en'?p[1]:p[0]):p;
 // PayPal's own data (webhook / Transaction Search) often doesn't include the
 // buyer's email at all, which used to leave the automatic redeem-code lookup
 // (redeem.html -> getCodeByEmail) with nothing to find. Ask for the email
 // ourselves, before leaving for PayPal, and record it (public write, like the
 // game's other online-state nodes) so the backend can fall back to it.
+// Uses a hand-built overlay instead of window.prompt(): some browsers let a
+// visitor permanently silence native dialogs ("prevent this page from
+// creating additional dialogs") after seeing one, after which prompt() just
+// returns null instantly with no error — this never gets silenced.
 function openPremLink(id){
-  // Uses a hand-built overlay instead of window.prompt(): some browsers let a
-  // visitor permanently silence native dialogs ("prevent this page from
-  // creating additional dialogs") after seeing one, after which prompt()
-  // just returns null instantly with no error — this never gets silenced.
   const link=(window.PREM_LINKS||{})[id];if(!link)return;
   try{
     let ov=$i('premEmailOv');
@@ -687,17 +698,6 @@ function openPremLink(id){
   }catch(e){}
   try{window.open(link,'_blank','noopener');}catch(e){}
 }
-</script>
-<script>
-/*IIFE*/(()=>{
-
-let TOUCH=(()=>{const mm=q=>!!(window.matchMedia&&matchMedia(q).matches);if(mm('(any-pointer:fine)'))return false;return mm('(pointer:coarse)')||(navigator.maxTouchPoints>0&&mm('(hover:none)'));})();if(TOUCH)document.documentElement.classList.add('touchroot');
-'use strict';
-const $i=id=>document.getElementById(id);
-/* ================= KALBA / LANGUAGE ================= */
-let LANG='en';try{LANG=localStorage.getItem('sz_lang')||'en';}catch(e){}
-const tr=(lt,en)=>LANG==='en'?en:lt;
-const tx=p=>Array.isArray(p)?(LANG==='en'?p[1]:p[0]):p;
 const UI={
   mode:['Vieno žaidėjo režimas','Single-player mode'],
   title:['Velnio Akmuo',"Devil's Stone"],
