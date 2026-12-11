@@ -103,7 +103,7 @@ async function findByEmail(auto){
     stopAutoPoll();
     return;
   }
-  if(!auto){ stopAutoPoll(); autoTries = 0; }
+  if(!auto){ stopAutoPoll(); autoTries = 0; kickReconcile(); }
   btn.disabled = true;
   hint.className = 'muted';
   if(!auto) hint.textContent = 'Ieškoma…';
@@ -150,7 +150,20 @@ async function findByEmail(auto){
   }
 }
 
+const RECONCILE_URL = "https://europe-west1-devil-s-stone.cloudfunctions.net/reconcileNow";
+// Simple PayPal "Payment Link" purchases never trigger our webhook at all
+// (confirmed: PayPal's own Event Logs show zero events for this app), so the
+// 15-minute scheduled reconciliation job is the ONLY path that ever grants a
+// code for them. Kick off an immediate, on-demand reconcile pass right away
+// so most buyers get their code within seconds instead of waiting on the
+// schedule. Fire-and-forget: it's safe to call repeatedly (already-handled
+// transactions are skipped) and must never block the UI.
+function kickReconcile(){
+  try{ fetch(RECONCILE_URL + '?hours=2').catch(function(){}); }catch(e){}
+}
+
 async function main(){
+  kickReconcile();
   const orderId = qs('token') || qs('order_id') || qs('session_id');
   if(!orderId){
     // This is the normal case for PayPal's simple Payment Link buttons —
