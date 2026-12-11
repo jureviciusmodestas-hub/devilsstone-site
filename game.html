@@ -650,13 +650,40 @@ window.REDEEM_FN='https://europe-west1-devil-s-stone.cloudfunctions.net/redeemCo
 // ourselves, before leaving for PayPal, and record it (public write, like the
 // game's other online-state nodes) so the backend can fall back to it.
 function openPremLink(id){
+  // Uses a hand-built overlay instead of window.prompt(): some browsers let a
+  // visitor permanently silence native dialogs ("prevent this page from
+  // creating additional dialogs") after seeing one, after which prompt()
+  // just returns null instantly with no error — this never gets silenced.
   const link=(window.PREM_LINKS||{})[id];if(!link)return;
   try{
-    const email=(prompt(tr('Įvesk savo el. paštą (tą patį, kurį naudosi PayPal mokėjime) – juo galėsi automatiškai atsiimti raktą po apmokėjimo puslapyje devilsstone.com/redeem.html:','Enter your email (the same one you will use for the PayPal payment) – you can use it to automatically get your key afterwards at devilsstone.com/redeem.html:'),'')||'').trim();
-    if(email&&email.includes('@')){
-      const dbu=String(window.ONLINE_DB||'').replace(/\/+$/,'');
-      if(dbu)fetch(dbu+'/pendingBuys.json',{method:'POST',body:JSON.stringify({itemId:id,email:email.toLowerCase().slice(0,100),name:String((typeof P!=='undefined'&&P&&P.name)||'').slice(0,16),ts:{'.sv':'timestamp'}})}).catch(()=>{});
+    let ov=$i('premEmailOv');
+    if(!ov){
+      ov=document.createElement('div');ov.id='premEmailOv';
+      ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box';
+      ov.innerHTML='<div class="panel" style="position:static;max-width:360px;width:100%;text-align:center">'
+        +'<h2 style="justify-content:center">📧 '+tr('El. paštas','Email')+'</h2>'
+        +'<p style="font-size:13px;line-height:1.5">'+tr('Įvesk el. paštą, kurį naudosi PayPal mokėjime – juo galėsi automatiškai atsiimti raktą puslapyje <b>devilsstone.com/redeem.html</b> po apmokėjimo.','Enter the email you will use for the PayPal payment – you can use it to automatically get your key at <b>devilsstone.com/redeem.html</b> after paying.')+'</p>'
+        +'<input id="premEmailInp" type="email" placeholder="tavo@pastas.lt" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid #5a4530;background:#1a130b;color:#f1e2c4;margin:8px 0;font-size:14px">'
+        +'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="sbtn" id="premEmailGo">'+tr('Tęsti į PayPal','Continue to PayPal')+'</button><button class="sbtn" id="premEmailSkip">'+tr('Praleisti','Skip')+'</button></div>'
+        +'</div>';
+      document.body.appendChild(ov);
     }
+    const inp=$i('premEmailInp');inp.value='';
+    const close=()=>{ov.style.display='none';};
+    const go=withEmail=>{
+      const email=withEmail?(inp.value||'').trim():'';
+      close();
+      if(email&&email.includes('@')){
+        const dbu=String(window.ONLINE_DB||'').replace(/\/+$/,'');
+        if(dbu)fetch(dbu+'/pendingBuys.json',{method:'POST',body:JSON.stringify({itemId:id,email:email.toLowerCase().slice(0,100),name:String((typeof P!=='undefined'&&P&&P.name)||'').slice(0,16),ts:{'.sv':'timestamp'}})}).catch(()=>{});
+      }
+      try{window.open(link,'_blank','noopener');}catch(e){}
+    };
+    $i('premEmailGo').onclick=()=>go(true);
+    $i('premEmailSkip').onclick=()=>go(false);
+    ov.style.display='flex';
+    setTimeout(()=>{try{inp.focus();}catch(e){}},30);
+    return;
   }catch(e){}
   try{window.open(link,'_blank','noopener');}catch(e){}
 }
