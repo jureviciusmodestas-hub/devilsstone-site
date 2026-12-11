@@ -771,7 +771,7 @@ function applyLang(){try{pwaBtn();}catch(e){}try{const m=$i('mXfer');m.querySele
     const cr=$i('credit');if(cr)cr.innerHTML=tr('Kūrėjas:','Created by')+' <b>Modestas Jurevičius</b>';}catch(e){}
   document.querySelectorAll('#chat .ctabs button').forEach(b=>{const k=b.dataset.cf;b.textContent=k==='all'?tr('Visi','All'):(LANG==='en'?CHAN[k].en:CHAN[k].lt);b.classList.toggle('on',k===chatFilter);});$i('chatIn').placeholder=TOUCH?tr('Rašykite žinutę…','Type a message…'):tr('Rašykite žinutę… (Enter – siųsti)','Type a message… (Enter – send)');if(typeof renderChat==='function')renderChat();
   document.querySelectorAll('.langsw button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
-  const inp=$i('inName');if(!inp.value||inp.value==='Herojus'||inp.value==='Hero')inp.value=tr('Herojus','Hero');
+  const inp=$i('inName');inp.placeholder=tr('Įvesk savo vardą…','Enter your name…');
   if(typeof renderQuick==='function'&&$i('scrQuick')&&!$i('scrQuick').classList.contains('hidden'))renderQuick();if(typeof renderHome==='function'&&$i('scrHome')&&!$i('scrHome').classList.contains('hidden'))renderHome();
   $i('help').innerHTML=helpHTML();$i('bLang').textContent=LANG==='lt'?'EN':'LT';document.title=tr('Velnio Akmuo – RPG',"Devil's Stone – RPG");
   $i('slotQ').title=tr('Gyvybės eliksyras (Q)','Health potion (Q)');$i('slotW').title=tr('Manos eliksyras (W)','Mana potion (W)');
@@ -1716,6 +1716,11 @@ function loadSlots(){GIFT_Q.length=0;let arr=new Array(MAX_SLOTS).fill(null);try
   for(let i=0;i<arr.length;i++){const d=arr[i];if(!d||GIFT_Q.some(q=>q[0]===i))continue;const good=(d._s?d._s===slotSig(d):true)&&slotOk(d);if(!good){const nm=String(d.name||'?').slice(0,16);if(!BAD_SLOTS.includes(nm))BAD_SLOTS.push(nm);try{localStorage.setItem('sz_bad_'+Date.now()+'_'+i,JSON.stringify(d));}catch(e){}arr[i]=null;}}
   return arr;}
 let SLOTS_DATA=loadSlots();
+// Best-effort backfill: register this browser's existing character names in
+// the global name registry too, so the "already taken" check (added later,
+// see claimName/nameTaken) gradually covers already-existing characters as
+// their owners come back, not just brand-new ones.
+setTimeout(()=>{try{for(const d of SLOTS_DATA)if(d&&d.name)claimName(d.name);}catch(e){}},4000);
 function writeSlots(){try{for(const d of SLOTS_DATA)if(d)d._s=slotSig(d);const j=JSON.stringify(SLOTS_DATA);localStorage.setItem(SAVE_KEY,j);SZ_STOK=(localStorage.getItem(SAVE_KEY)===j);}catch(e){SZ_STOK=false;}if(SZ_STOK===false)sz_warnNoSave();}
 function sz_testStorage(){try{const k='__sz_t'+Date.now();localStorage.setItem(k,'1');const ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return ok;}catch(e){return false;}}
 let SZ_STOK=null;
@@ -6606,7 +6611,7 @@ function renderSlots(){const el=$i('slots');if(!el)return;let h='';
     else h+=`<div class="cslot empty" data-slot="${i}"><div class="ci" style="opacity:.4">＋</div><b style="color:#a8977a">${tx(UI.emptySlot)}</b><div class="sub2">${tx(UI.createHint)}</div></div>`;});
   el.innerHTML=h;const has=selSlot>=0&&SLOTS_DATA[selSlot];$i('bPlay').disabled=!has;$i('bDel').disabled=!has;$i('bPlay').style.opacity=has?1:.4;$i('bDel').style.opacity=has?1:.4;}
 $i('slots').addEventListener('click',e=>{const c=e.target.closest('[data-slot]');if(!c)return;const i=+c.dataset.slot;
-  if(!SLOTS_DATA[i]){selSlot=i;$i('inName').value=tr('Herojus','Hero');showScreen('scrCreate');return;}
+  if(!SLOTS_DATA[i]){selSlot=i;$i('inName').value='';showScreen('scrCreate');setTimeout(()=>{try{$i('inName').focus();}catch(e){}},0);return;}
   if(selSlot===i&&e.detail>=2){playSlot();return;}selSlot=i;renderSlots();});
 /* ---- veikėjo perkėlimas tarp įrenginių ---- */
 async function xferEncode(d){const json=JSON.stringify(d);try{if(window.CompressionStream){const cs=new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));const buf=new Uint8Array(await new Response(cs).arrayBuffer());let b='';for(let i=0;i<buf.length;i+=8192)b+=String.fromCharCode.apply(null,buf.subarray(i,i+8192));return 'DSV1-'+btoa(b);}}catch(e){}
@@ -6670,7 +6675,19 @@ $i('bXfer').onclick=xferOpen;$i('mXfer').onclick=()=>xferOpen();
 $i('slots').addEventListener('dblclick',e=>{const c=e.target.closest('[data-slot]');if(c&&SLOTS_DATA[+c.dataset.slot]){selSlot=+c.dataset.slot;playSlot();}});
 $i('srvAusra').onclick=()=>{SLOTS_DATA=loadSlots();selSlot=SLOTS_DATA.findIndex(Boolean);showScreen('scrChars');renderSlots();};
 $i('bBackSrv').onclick=()=>showScreen('scrHome');
-document.querySelectorAll('[data-qcls]').forEach(c=>c.addEventListener('click',()=>{audioResume&&audioResume();quickStart(c.dataset.qcls);}));
+document.querySelectorAll('[data-qcls]').forEach(c=>c.addEventListener('click',()=>{audioResume&&audioResume();
+  // No more one-click "quick start" with an auto-picked name — too many
+  // players were ending up with the same generic pool names. Picking a
+  // class here now just opens the normal creation screen, with that class
+  // pre-selected, and the player must type their own name to proceed.
+  SLOTS_DATA=loadSlots();const slot=SLOTS_DATA.findIndex(d=>!d);
+  if(slot<0){$i('qMsg').textContent=tr('Visos 4 vietos užimtos – atsidarykite „Visi veikėjai“ ir ištrinkite vieną.','All 4 slots are taken – open “All characters” and delete one.');return;}
+  selSlot=slot;chosen=c.dataset.qcls;
+  document.querySelectorAll('#scrCreate .ccard').forEach(x=>x.classList.toggle('sel',x.dataset.cls===chosen));
+  $i('inName').value='';$i('menuMsg').textContent='';
+  showScreen('scrCreate');
+  setTimeout(()=>{try{$i('inName').focus();}catch(e){}},0);
+}));
 $i('ptsStat').onclick=()=>{pChar.classList.remove('hidden');refreshChar();updatePtsBar();};
 $i('ptsTal').onclick=()=>{pTal.classList.remove('hidden');refreshTal();updatePtsBar();};
 $i('ptsGTal').onclick=()=>{$i('panelGTal').classList.remove('hidden');refreshGTal();updatePtsBar();};
@@ -6682,9 +6699,26 @@ $i('bDel').onclick=()=>{const d=SLOTS_DATA[selSlot];if(!d)return;askConfirm(tr('
 function playSlot(){const d=SLOTS_DATA[selSlot];if(!d)return;ITEMID=Math.max(ITEMID,d.itemId||1);const p=newPlayer(d.name,d.cls);Object.assign(p,JSON.parse(JSON.stringify(d)));p.slot=selSlot;startGame(p);}
 $i('bPlay').onclick=playSlot;
 const badName=n=>{const l=String(n).toLowerCase();return BADW.some(w=>l.includes(w.trim()));};
-function renameHero(){if(!P)return;let n=prompt(tr('Naujas herojaus vardas (3–14 simbolių):','New hero name (3–14 characters):'),P.name);if(n==null)return;
-  n=n.trim().replace(/[<>&"']/g,'').slice(0,14);if(badName(n)){log(tr('Toks vardas neleidžiamas.','That name is not allowed.'),'#ff7070');return;}if(n.length<3){log(tr('Vardas turi būti bent 3 simbolių.','The name must be at least 3 characters.'),'#ff7070');return;}
+// Character slots only live in each player's own browser (no central player
+// database), so the old "already taken" check only ever compared a new name
+// against that one browser's own 4 slots — two different people could always
+// end up with the same name. This small public RTDB node (same pattern as
+// the game's other online-state nodes) is a best-effort global registry so
+// the check actually means something across everyone.
+const nameKey=n=>String(n).toLowerCase().trim().replace(/[.#$\[\]\/]/g,'_');
+async function nameTaken(n){try{const db=String(window.ONLINE_DB||'').replace(/\/+$/,'');if(!db)return false;
+  const r=await fetch(db+'/names/'+encodeURIComponent(nameKey(n))+'.json');if(!r.ok)return false;return !!(await r.json());}catch(e){return false;}}
+function claimName(n){try{const db=String(window.ONLINE_DB||'').replace(/\/+$/,'');if(!db||!n)return;
+  fetch(db+'/names/'+encodeURIComponent(nameKey(n))+'.json',{method:'PUT',body:JSON.stringify({n:String(n).slice(0,14),t:{'.sv':'timestamp'}})}).catch(()=>{});}catch(e){}}
+function releaseName(n){try{const db=String(window.ONLINE_DB||'').replace(/\/+$/,'');if(!db||!n)return;
+  fetch(db+'/names/'+encodeURIComponent(nameKey(n))+'.json',{method:'DELETE'}).catch(()=>{});}catch(e){}}
+async function renameHero(){if(!P)return;let n=prompt(tr('Naujas herojaus vardas (3–14 simbolių):','New hero name (3–14 characters):'),P.name);if(n==null)return;
+  n=n.trim().replace(/[<>&"']/g,'').slice(0,14);if(badName(n)||/^(herojus|hero)$/i.test(n)){log(tr('Toks vardas neleidžiamas.','That name is not allowed.'),'#ff7070');return;}if(n.length<3){log(tr('Vardas turi būti bent 3 simbolių.','The name must be at least 3 characters.'),'#ff7070');return;}
   if(loadSlots().some((d,i)=>d&&i!==P.slot&&d.name.toLowerCase()===n.toLowerCase())){log(tr('Toks vardas jau užimtas.','That name is already taken.'),'#ff7070');return;}
+  if(n.toLowerCase()!==String(P.name||'').toLowerCase()){
+    if(await nameTaken(n)){log(tr('Toks veikėjo vardas jau užimtas – pasirink kitą.','That character name is already taken – pick another.'),'#ff7070');return;}
+    claimName(n);releaseName(P.name);
+  }
   P.name=n;save();refreshUI();log(tr('Vardas pakeistas: ','Name changed: ')+n,'#9cff9c');}
 function updatePtsBar(){if(!P)return;const a=$i('ptsStat'),b=$i('ptsTal'),g=$i('ptsGTal'),dm=$i('dotMenu');
   const pc=pChar.classList.contains('hidden')&&P.pts>0,tc=pTal.classList.contains('hidden')&&P.tp>0&&P.lvl>=1,gc=!!P.god&&$i('panelGTal').classList.contains('hidden')&&(P.gtp|0)>0;
@@ -7062,9 +7096,13 @@ if(noLegend()){P.legend=0;P.superLegend=0;P.god=0;P.ng=0;P.lgPost2=1;P.slPost2=1
   if(P.giftMsg2){delete P.giftMsg2;setTimeout(()=>{askConfirm(tr('Sveikas!','Hello!'),tr('Dėkoju už tavo pastangas žaidime!<br><br>Kaip padėką gauni <b>5 saugius ginklo pliusinimo ritinėlius</b> – jie niekada nesudegina daikto. Ieškok jų kuprinėje (jei ji buvo pilna – sandėlyje pas Feliksą).','Thank you for your efforts in the game!<br><br>As a thank-you you get <b>5 safe weapon enchant scrolls</b> – they never destroy the item. Look for them in your backpack (if it was full – in Feliks\'s storage).'),tr('Ačiū!','Thanks!'),()=>{});$i('cfNo').style.display='none';sfx('quest');},900);}
   if(P.giftMsg){delete P.giftMsg;setTimeout(()=>{askConfirm(tr('Sveikas!','Hello!'),tr('Dėkoju už žaidime pastebėtas klaidas.<br><br>Tavo veikėjas pradėtas iš naujo, o kuprinėje rasi dovanas: <b>5 saugius ginklo pliusinimo ritinėlius</b> ir <b>visą sidabro šarvų komplektą</b>.','Thank you for the bugs you found in the game.<br><br>Your character has been restarted, and in your backpack you will find gifts: <b>5 safe weapon enchant scrolls</b> and a <b>full Silver armor set</b>.'),tr('Ačiū!','Thanks!'),()=>{});$i('cfNo').style.display='none';sfx('quest');},900);}
   refreshQuest();save();}
-$i('bStart').onclick=()=>{const name=($i('inName').value||'').trim().replace(/[<>&"']/g,'').slice(0,14);
-  if(badName(name)){$i('menuMsg').textContent=tr('Toks vardas neleidžiamas.','That name is not allowed.');return;}if(name.length<3){$i('menuMsg').textContent=tr('Vardas turi būti bent 3 simbolių.','The name must be at least 3 characters.');$i('inName').focus();return;}
+$i('bStart').onclick=async()=>{const name=($i('inName').value||'').trim().replace(/[<>&"']/g,'').slice(0,14);
+  if(badName(name)||/^(herojus|hero)$/i.test(name)){$i('menuMsg').textContent=tr('Toks vardas neleidžiamas.','That name is not allowed.');return;}if(name.length<3){$i('menuMsg').textContent=tr('Vardas turi būti bent 3 simbolių.','The name must be at least 3 characters.');$i('inName').focus();return;}
   if(SLOTS_DATA.some(d=>d&&d.name.toLowerCase()===name.toLowerCase())){$i('menuMsg').textContent=tr('Toks vardas jau užimtas.','That name is already taken.');return;}
+  const btn=$i('bStart');if(btn.disabled)return;btn.disabled=true;$i('menuMsg').textContent=tr('Tikrinama…','Checking…');
+  const taken=await nameTaken(name);btn.disabled=false;
+  if(taken){$i('menuMsg').textContent=tr('Toks veikėjo vardas jau užimtas – pasirink kitą.','That character name is already taken – pick another.');return;}
+  $i('menuMsg').textContent='';claimName(name);
   if(selSlot<0||SLOTS_DATA[selSlot])selSlot=SLOTS_DATA.findIndex(d=>!d);if(selSlot<0)return;
   const p=newPlayer(name,chosen);p.slot=selSlot;p.isNew=true;startGame(p);};
 function applyGifts(){for(const[i,n,c]of GIFT_Q){const g=mkGift(n,c);g.slot=i;SLOTS_DATA[i]=g;}GIFT_Q.length=0;
