@@ -3932,14 +3932,14 @@ function menuPortraits(){const list=document.querySelectorAll('canvas.cport');if
 
 setInterval(()=>{const el=$i('menu');if(el&&!el.classList.contains('hidden')&&!MBG.on){MBG.on=true;menuBgFrame();}},400);
 /* ===== NAUJIENOS (vienkartinis pranešimas po didelio atnaujinimo) ===== */
-const NEWS_ID='crafting-2026-12';
+const NEWS_ID='crafting-2026-12b';
 function newsHTML(){const sec=(ico,col,lt,en,items)=>`<div style="margin:10px 0;padding:10px 12px;border:1px solid ${col};border-radius:10px;background:rgba(0,0,0,.3)"><div style="font-family:Almendra,serif;font-size:16px;font-weight:700;color:${col}">${ico} ${tr(lt,en)}</div><ul style="margin:6px 0 0 18px;padding:0;font-size:13.5px;line-height:1.55;color:#e8dcc0">${items.map(x=>'<li>'+tr(x[0],x[1])+'</li>').join('')}</ul></div>`;
   return `<div style="width:min(640px,94vw);max-height:88vh;overflow-y:auto;background:linear-gradient(180deg,#1e1510,#0e0a07);border:2px solid #c9a45c;border-radius:14px;padding:18px 20px;box-shadow:0 0 40px rgba(255,180,80,.25)">
   <div style="text-align:center"><div style="font-size:13px;letter-spacing:4px;color:#ff9a5a">🌿 ${tr('NAUJAS ATNAUJINIMAS','NEW UPDATE')} 🌿</div>
   <div style="font-family:Almendra,serif;font-size:30px;font-weight:700;color:#ffd86a;text-shadow:0 0 12px rgba(255,200,90,.5);margin:4px 0">${tr('Amatai ir virimas kaime!','Crafts and cooking in the village!')}</div>
   <div style="font-size:14px;color:#cdbb95">${tr('Ačiū, kad žaidžiate! Štai kas naujo:','Thank you for playing! Here is what\'s new:')}</div></div>`+
   sec('🪓','#9cff6a','Naujiena: 4 amatai','New: 4 gathering crafts',[['Dabar galima <b>kirsti medžius, daužyti akmenis, žvejoti ir skinti žoleles</b> – spausk 🛠 mygtuką (arba klavišą <b>O</b>) ir pasirink įrankį.','You can now <b>chop trees, break rocks, fish and pick herbs</b> – press the 🛠 button (or key <b>O</b>) and pick a tool.'],['Kiekvienas įrankis kainuoja 150 aukso. Užsidėjus įrankį, žemėlapyje matysis tinkami rinkimo taškai, o toliau nuo kaimo – didesnis atlygis ir <b>greitesnis</b> rinkimas.','Each tool costs 150 gold. With a tool equipped, matching gathering spots appear on the map – farther from the village means a bigger reward and <b>faster</b> gathering.'],['Kiekvienas amatas turi savo lygį (charakterio lange, viena eilutė apačioje) ir duoda nedidelį pasyvų bonusą: medis – atakos greitis, akmuo – žala, žuvis – mana, žolelė – gyvybė.','Each craft has its own level (in the character window, one row at the bottom) and gives a small passive bonus: wood – attack speed, stone – damage, fish – mana, herb – health.']])+
-  sec('📋','#ffe08a','Darbų prižiūrėtojas Steponas','Steponas the Overseer',[['Naujas NPC kaime (prie didelio namo, netoli Uogautojos Barboros) duoda iš eilės keturis paprastus darbelius – po vieną kiekvienam įrankiui, surinkti 10 vienetų.','A new NPC in the village (by the large house, near Barbora the Forager) hands out four simple jobs in a row – one per tool, gather 10 units.'],['Už kiekvieną darbelį – 250 aukso, truputis tos pačios medžiagos ir patirties.','Each job rewards 250 gold, a bit of that same material, and experience.']])+
+  sec('📋','#ffe08a','Darbų prižiūrėtojas Steponas','Steponas the Overseer',[['Naujas NPC kaime (prie didelio namo, netoli Uogautojos Barboros) duoda iš eilės keturis paprastus darbelius – po vieną kiekvienam įrankiui, surinkti 10 vienetų.','A new NPC in the village (by the large house, near Barbora the Forager) hands out four simple jobs in a row – one per tool, gather 10 units.'],['Už kiekvieną darbelį – 250 aukso, truputis tos pačios medžiagos ir patirties.','Each job rewards 250 gold, a bit of that same material, and experience.'],['Pas jį dabar galima ir <b>pagerinti įrankius</b> (T2, T3) – greitesnis rinkimas, kai pasiekiate reikiamą amato lygį (15, 30).','You can now also <b>upgrade your tools</b> with him (T2, T3) – faster gathering once you reach the required craft level (15, 30).']])+
   sec('🍲','#ffcf6a','Katilas – virimas','The Cauldron – cooking',[['Kaimo aikštėje atsirado <b>Katilas</b>: suvirk 2× žuvį į Keptą žuvį (+10% gyvybės, 5 min), 2× žolelę į Žolelių arbatą (+10% manos, 5 min), arba 1 žuvį + 1 žolelę į Ypatingą sriubą (+10% patirties, 5 min).','A <b>Cauldron</b> has appeared in the village square: cook 2× fish into Fried Fish (+10% health, 5 min), 2× herb into Herb Tea (+10% mana, 5 min), or 1 fish + 1 herb into a Special Soup (+10% experience, 5 min).'],['Skubantiems – galima suvalgyti žuvį ar žolelę žalią, vietoje: silpnesnis ir trumpesnis efektas, bet be virimo.','In a hurry? Eat the fish or herb raw on the spot instead: weaker and shorter, but no cooking needed.']])+
   `<div style="text-align:center;margin-top:14px"><button class="big" id="newsOk" style="font-size:18px;padding:10px 34px">⚔️ ${tr('Į kovą!','To battle!')}</button>${typeof DISCORD_URL==='string'&&DISCORD_URL?`<div style="margin-top:10px;font-size:13px;color:#cdbb95">${tr('Pasidalinkite įspūdžiais mūsų','Share your thoughts on our')} <a href="${DISCORD_URL}" target="_blank" rel="noopener" style="color:#9fa8ff">Discord</a>${FB_URL?` ${tr('arba sekite','or follow us on')} <a href="${FB_URL}" target="_blank" rel="noopener" style="color:#8ab4ff">Facebook</a>`:''}</div>`:FB_URL?`<div style="margin-top:10px;font-size:13px;color:#cdbb95">${tr('Sekite naujienas','Follow the news on')} <a href="${FB_URL}" target="_blank" rel="noopener" style="color:#8ab4ff">Facebook</a></div>`:''}</div></div>`;}
 function showNews(force){let seen='';try{seen=localStorage.getItem('sz_news')||'';}catch(e){}if(!force&&seen===NEWS_ID)return false;try{localStorage.setItem('sz_news',NEWS_ID);}catch(e){}
@@ -4831,7 +4831,20 @@ const qCount=id=>{if(SIDEQ[id]&&(SIDEQ[id].kill||SIDEQ[id].craft)){const s=P.sid
 const sideOf=n=>{let id=n.side||n.sq;while(SIDEQ[id].next&&sideSt(id)&&sideSt(id).done)id=SIDEQ[id].next;return id;};
 function sideReady(id){const s=sideSt(id);return!!(s&&!s.done&&qCount(id)>=SIDEQ[id].count);}
 function sideRewardText(q){const r=q.reward();const a=[];if(r.item)a.push(itemName(r.item));if(r.potHP)a.push(r.potHP+'× '+tr('gyvybės eliksyras','health potion'));if(r.potMP)a.push(r.potMP+'× '+tr('manos eliksyras','mana potion'));if(r.gold)a.push(r.gold+tr(' aukso',' gold'));if(r.mats)for(const[k,n]of r.mats)a.push(n+'× '+tx(MATS[k].name));if(r.items){const g={};for(const x of r.items){const nm=itemName(x);g[nm]=(g[nm]||0)+1;}for(const nm in g)a.push(g[nm]+'× '+nm);ITEMID-=r.items.length;}else ITEMID--;a.push(q.xp+' XP');return a.join(', ');}
-function openSide(n){shopOpen=n;const id=sideOf(n),q=SIDEQ[id];let h=`<h2>${tx(q.name)} <button class="x" data-close="panelShop">×</button></h2>`+sideBox(id);pShop.innerHTML=h;pShop.classList.remove('hidden');}
+function openSide(n){shopOpen=n;const id=sideOf(n),q=SIDEQ[id];let h=`<h2>${tx(q.name)} <button class="x" data-close="panelShop">×</button></h2>`+sideBox(id);if(n.side==='wq_wood')h+=toolShopHTML();pShop.innerHTML=h;pShop.classList.remove('hidden');}
+function toolShopHTML(){let h=`<div class="qbox" style="margin-top:8px"><div style="font-weight:700;margin-bottom:6px">🛠 ${tr('Įrankių pagerinimai','Tool upgrades')}</div>`;
+  for(const k of CRAFT_KEYS){const info=CRAFT_INFO[k],tier=toolTier(k);
+    if(!tier){h+=`<div class="statrow2" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;margin-bottom:4px"><div>${info.ico} <b>${tx(info.toolName)}</b><br><span style="font-size:11px;color:#cdbb95">${tr('nusipirk greito pasirinkimo meniu (🛠 arba O)','buy it from the quick-select menu (🛠 or key O)')}</span></div></div>`;continue;}
+    const next=TOOL_TIERS[tier];
+    if(!next){h+=`<div class="statrow2" style="padding:6px 8px;margin-bottom:4px">${info.ico} <b>${tx(info.toolName)}</b> — <span style="color:#9cff6a">T3 (${tr('maksimumas','max')})</span></div>`;continue;}
+    const can=P.craft[k].lvl>=next.need;
+    h+=`<div class="statrow2" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;margin-bottom:4px"><div>${info.ico} <b>${tx(info.toolName)}</b> — T${tier}<br><span style="font-size:11px;color:${can?'#9cff9c':'#ff9a6a'}">${can?tr('greitesnis rinkimas','faster gathering'):tr('reikia amato lygio ','needs craft level ')+next.need}</span></div><button ${can?'':'disabled'} data-toolbuy="${k}:${tier+1}">T${tier+1} · 💰${fmtG(next.price)}</button></div>`;}
+  h+='</div>';return h;}
+function buyToolTier(k,tier){if(!P||toolTier(k)!==tier-1)return;const td=TOOL_TIERS[tier-1];if(!td)return;
+  if(P.craft[k].lvl<td.need){log(tr('Per žemas amato lygis.','Craft level too low.'),'#ff7070');return;}
+  const info=CRAFT_INFO[k];askConfirm(info.ico+' '+tx(info.toolName)+' T'+tier,tr('Pagerinti įrankį už ','Upgrade the tool for ')+fmtG(td.price)+tr(' aukso?',' gold?'),tr('Pagerinti','Upgrade'),()=>{
+    if(P.gold<td.price){log(tr('Trūksta aukso.','Not enough gold.'),'#ff7070');return;}
+    P.gold-=td.price;P.tools[k]=tier;sfx('enchant_ok');log(tr('Įrankis pagerintas: ','Tool upgraded: ')+tx(info.toolName)+' T'+tier,'#9cff9c');save();if(shopOpen)openSide(shopOpen);});}
 function sideBox(id){const q=SIDEQ[id],s=sideSt(id);let h=`<div class="qbox">`;
   if(q.long&&!(s&&s.done))h+=`<div style="display:inline-block;margin-bottom:6px;padding:2px 8px;border:1px solid #c9a45c;border-radius:10px;background:rgba(201,164,92,.15);color:#f0d48a;font-size:12px">⭐ ${tr('Ilga neprivaloma užduotis · ypač vertingas prizas','Long optional side quest · very valuable reward')}</div>`;
   if(!s&&q.lvl&&P.lvl<q.lvl&&q.kill)h+=`<div>${tr('Turiu dar vieną užsakymą, bet jis tau per pavojingas. Grįžk, kai pasieksi ','I have another bounty, but it is too dangerous for you. Come back at level ')}<b>${q.lvl}</b>${tr(' lygį.','.')}</div>`;
@@ -5119,6 +5132,8 @@ function craftBonusPct(k,lvl){return(CRAFT_INFO[k].per*((lvl===undefined?(P.craf
 function craftTip(k){const info=CRAFT_INFO[k],lvl=P&&P.craft?P.craft[k].lvl:1,cur=craftBonusPct(k,lvl).toFixed(1),max=craftBonusPct(k,CRAFT_MAXLV).toFixed(0);
   return tx(info.name)+': '+tr('kiekvienas lygis duoda ','every level gives ')+'+'+(info.per*100).toFixed(1)+'% '+tx(info.bon)+tr(' (dabar: +','. Now: +')+cur+'%, '+tr('maks.','max')+' +'+max+'%)';}
 const CRAFT_MAXLV=50,TOOL_PRICE=150;
+const TOOL_TIERS=[{need:1,price:150,spd:1},{need:15,price:1500,spd:.8},{need:30,price:5000,spd:.6}];
+function toolTier(k){const v=P&&P.tools&&P.tools[k];if(!v)return 0;return v===true?1:v;}
 function craftDefault(){const o={};for(const k of CRAFT_KEYS)o[k]={lvl:1,xp:0};return o;}
 function craftNeed(l){return Math.floor(l*l+10*l);}
 function craftEff(){const g=k=>{const c=P&&P.craft&&P.craft[k];return c?(c.lvl-1)*CRAFT_INFO[k].per:0;};return{atkSpd:g('wood'),dmg:g('stone'),mp:g('fish'),hp:g('herb')};}
@@ -5156,7 +5171,7 @@ function genGNodesShore(seed){const R=mulberry32(seed),out=[];
 const GNODES={wood:genGNodesObj(810401,O_TREE),stone:genGNodesObj(810402,O_ROCK),fish:genGNodesShore(810403),herb:genGNodesFree(810404)};
 function nodeReady(type,i){const k=type+'_'+i,t=P.nodeCd&&P.nodeCd[k];return!t||Date.now()-t>=GNODE_RESP*1000;}
 function nodeVisible(type,i){if(!P||P.toolOn!==type||layerOf(P.x,P.y)!=='w')return false;const nd=GNODES[type]&&GNODES[type][i];if(!nd)return false;if(P.craft[type].lvl<nd.req)return false;return nodeReady(type,i);}
-function startHarvest(type,i){if(!nodeVisible(type,i))return;const nd=GNODES[type][i];P.harvest={type,i,t:0,dur:nd.dur||2.5};}
+function startHarvest(type,i){if(!nodeVisible(type,i))return;const nd=GNODES[type][i];const tt=toolTier(type)||1,spd=(TOOL_TIERS[tt-1]||TOOL_TIERS[0]).spd;P.harvest={type,i,t:0,dur:(nd.dur||2.5)*spd};}
 function updateHarvest(dt){const h=P&&P.harvest;if(!h)return;
   if(P.dead||(P.path&&P.path.length)||!nodeVisible(h.type,h.i)){P.harvest=null;return;}
   h.t+=dt;if(h.t>=h.dur){finishHarvest(h.type,h.i);P.harvest=null;}}
@@ -5176,8 +5191,8 @@ function drawGNodes(){if(!P||layerOf(P.x,P.y)!=='w'||!P.toolOn)return;const type
 /* --- Įrankiai (greitas pasirinkimas) --- */
 function toolPopHTML(){let h='';const cur=P.toolOn;
   h+=`<div class="tpitem${cur===null?' on':''}" data-tp="none">🚫<br><small>${tr('Nieko','Nothing')}</small></div>`;
-  for(const k of CRAFT_KEYS){const info=CRAFT_INFO[k],owned=!!(P.tools&&P.tools[k]);
-    h+=`<div class="tpitem${cur===k?' on':''}" data-tp="${k}" title="${esc(craftTip(k))}">${info.ico}<br><small>${owned?tx(info.toolName):'💰'+fmtG(TOOL_PRICE)}</small><small style="color:#9cff9c">${info.bonIco} ${tx(info.bon)}</small></div>`;}
+  for(const k of CRAFT_KEYS){const info=CRAFT_INFO[k],tier=toolTier(k);
+    h+=`<div class="tpitem${cur===k?' on':''}" data-tp="${k}" title="${esc(craftTip(k))}">${info.ico}<br><small>${tier?tx(info.toolName)+(tier>1?' T'+tier:''):'💰'+fmtG(TOOL_PRICE)}</small><small style="color:#9cff9c">${info.bonIco} ${tx(info.bon)}</small></div>`;}
   return h;}
 function toggleToolPop(){const el=$i('toolPop');if(!el||!P)return;const show=el.classList.contains('hidden');
   if(show){el.innerHTML=toolPopHTML();el.classList.remove('hidden');}else el.classList.add('hidden');}
@@ -6528,6 +6543,7 @@ pShop.addEventListener('click',e=>{const id=e.target.id;if(id==='sellBtn'){sellM
   if(id==='sAccept'){sideAccept(sideOf(shopOpen));openShop(shopOpen);return;}
   if(id==='sTurn'){sideTurnIn(sideOf(shopOpen));return;}
   const kb2=e.target.closest('[data-cook]');if(kb2){doCook(kb2.dataset.cook);return;}
+  const tb=e.target.closest('[data-toolbuy]');if(tb){const[tk,ttier]=tb.dataset.toolbuy.split(':');buyToolTier(tk,+ttier);return;}
   const cb=e.target.closest('[data-craft]');if(cb){doCraft(+cb.dataset.craft,cb.dataset.slot);return;}
   const b=e.target.closest('[data-buy]');if(!b)return;const it=shopList[+b.dataset.buy],n=+b.dataset.n,cost=buyPrice(it)*n;
   if(P.gold<cost){log(tr('Neužtenka aukso.','Not enough gold.'),'#ff7070');return;}
