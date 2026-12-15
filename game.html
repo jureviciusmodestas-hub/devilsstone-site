@@ -2416,6 +2416,26 @@ function drawRubble(x,y,cx,cy){const h=hash(x,y);ctx.save();ctx.translate(cx,cy)
     ctx.fillStyle=k%2?'#6e6a66':'#54504c';poly([ox-s,oy,ox-s*.3,oy-s*.8,ox+s*.8,oy-s*.3,ox+s,oy+s*.3,ox,oy+s*.7],ctx.fillStyle);}
   ctx.fillStyle='rgba(180,176,170,.3)';ctx.beginPath();ctx.ellipse(-2,-3,3,1.4,0,0,6.283);ctx.fill();
   ctx.restore();}
+/* Miegantis krokodilas – grynai dekoratyvi detalė prie kai kurių tvenkinių, nepaliečiamas (kaip gandras) */
+function drawSleepingCroc(x,y,cx,cy){const h=hash(x,y),dir=h<.5?1:-1;ctx.save();ctx.translate(cx,cy);shadow(27,9);
+  const breathe=1+Math.sin(time*1.1+h*6)*.025;ctx.save();ctx.scale(dir*breathe,breathe);
+  ctx.fillStyle='#3a5a2e';poly([9,2,22,0,27,-3,22,4,9,6],'#3a5a2e');
+  ctx.fillStyle='#3f6a34';ctx.beginPath();ctx.ellipse(0,0,13,6,0,0,6.283);ctx.fill();
+  for(let k=0;k<5;k++){const bx=-9+k*4.3;poly([bx,-4,bx+1.6,-6.6,bx+3.2,-4],'#2c4d24');}
+  ctx.fillStyle='#3f6a34';ctx.beginPath();ctx.moveTo(-13,-1);ctx.quadraticCurveTo(-22,-1,-26,.5);ctx.quadraticCurveTo(-22,3,-13,3);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#294420';ctx.beginPath();ctx.ellipse(-24,.3,1.1,.7,0,0,6.283);ctx.fill();
+  ctx.strokeStyle='#1c2e16';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-14,-3.6);ctx.lineTo(-11,-3.4);ctx.stroke();
+  ctx.fillStyle='rgba(210,200,150,.25)';ctx.beginPath();ctx.ellipse(1,2.8,8,2.4,0,0,6.283);ctx.fill();
+  ctx.restore();
+  for(let k=0;k<3;k++){const t=((time*.55+k)%3)/3,a=Math.max(0,1-t*1.1),yy=-15-t*15,xx=dir*(8+t*6);
+    ctx.save();ctx.globalAlpha=a;label('z',xx,yy,'#cfe8c0','bold '+(9+t*6)+'px "Alegreya",sans-serif');ctx.restore();}
+  ctx.restore();}
+/* Tvenkinys gali turėti vieną miegantį krokodilą – deterministiškai, kai pirmą kartą aptinkamas */
+function pondCrocsNearPlayer(){const out=[];if(!P||layerOf(P.x,P.y)!=='w')return out;const px=Math.floor(P.x),py=Math.floor(P.y),seen=new Set();
+  for(let y=py-12;y<=py+12;y++)for(let x=px-12;x<=px+12;x++){if(!inb(x,y)||tiles[I(x,y)]!==T_WATER)continue;const info=fishPondInfo(x,y);if(seen.has(info))continue;seen.add(info);if(info.croc)out.push(info.croc);}
+  return out;}
+function drawPondCrocs(){if(!P||layerOf(P.x,P.y)!=='w')return;for(const c of pondCrocsNearPlayer()){if(dist(P.x,P.y,c.x,c.y)>18)continue;
+    const[sx,sy]=toScreen(c.x,c.y);if(sx<-40||sx>W+40||sy<-60||sy>H+40)continue;drawSleepingCroc(Math.floor(c.x),Math.floor(c.y),sx,sy);}}
 function bldScreen(b){return{A:toScreen(b.x,b.y),B:toScreen(b.x+b.w,b.y),C:toScreen(b.x+b.w,b.y+b.d),D:toScreen(b.x,b.y+b.d)};}
 /* ===== NAMAI v2: detalesnis piešimas su talpykla ===== */
 const HCACHE=new Map();
@@ -4496,7 +4516,7 @@ function render(){FRAME++,MON3_B=0;
     else if(e.q)drawRemote(e.q);
     else if(e.p)drawPlayer(psx,psy);}catch(err){try{ctx=cv.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}catch(_){}}}
   for(const[n,cx,cy]of sayQ)drawSay(n,cx,cy);sayQ.length=0;if(P&&HPBAR&&!P.dead&&psx!=null)try{drawOwnBars(psx,psy);}catch(e){}
-  drawProjectiles();drawEffects();if(curD)dunMotes();drawSigns();drawGateLabels();if(P&&P.trackQ&&GOAL)try{drawGoalArrow();}catch(err){}if(P){drawLetters();drawFeatures();try{drawGNodes();}catch(e){}}
+  drawProjectiles();drawEffects();if(curD)dunMotes();drawSigns();drawGateLabels();if(P&&P.trackQ&&GOAL)try{drawGoalArrow();}catch(err){}if(P){drawLetters();drawFeatures();try{drawGNodes();}catch(e){}try{drawPondCrocs();}catch(e){}}
   ctx.save();ctx.globalCompositeOperation='lighter';for(const s of sparks){const[sx,sy]=toScreen(s.wx,s.wy);ctx.globalAlpha=s.life/s.max;if(s.soft){ctx.globalCompositeOperation='source-over';circ(sx+s.ox,sy+s.oy,2.6*(1.6-s.life/s.max),s.col);ctx.globalCompositeOperation='lighter';}else circ(sx+s.ox,sy+s.oy,1.8,s.col);}ctx.restore();
   drawAmbient();drawCritters();
   drawDungeonMarks();if(P&&P.recall){const f=1-P.recall.t/(P.recall.T||RECALL_T);ctx.save();ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.arc(psx,psy-112,13,0,6.283);ctx.stroke();ctx.strokeStyle='#9fd8ff';ctx.shadowColor='#9fd8ff';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(psx,psy-112,13,-Math.PI/2,-Math.PI/2+f*6.283);ctx.stroke();ctx.restore();label(String(Math.ceil(P.recall.t)),psx,psy-108,'#cfeaff','bold 11px "Alegreya",sans-serif');addLight(psx,psy-30,120,.5);}
@@ -5219,7 +5239,12 @@ function fishPondInfo(wx,wy){const k0=wx+'_'+wy,hit=FISH_POND_CACHE.get(k0);if(h
   for(const[wx2,wy2] of water)for(const[dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]]){const sx=wx2+dx,sy=wy2+dy,sk=sx+'_'+sy;
     if(shoreSeen.has(sk)||!fishTileOK(sx,sy))continue;shoreSeen.add(sk);shore.push([sx,sy,sk]);}
   shore.sort((a,b)=>hash(a[0],a[1])-hash(b[0],b[1]));
-  const chosen=new Set(shore.slice(0,FISH_SPOTS_PER_POND).map(s=>s[2])),info={chosen};
+  const chosen=new Set(shore.slice(0,FISH_SPOTS_PER_POND).map(s=>s[2]));
+  let canon=water[0];for(const w of water)if(w[1]<canon[1]||(w[1]===canon[1]&&w[0]<canon[0]))canon=w;
+  let croc=null;
+  if(hash(canon[0]*3+7,canon[1]*5+11)<.35){const cand=shore.filter(s=>!chosen.has(s[2]));
+    if(cand.length){cand.sort((a,b)=>hash(a[0]+500,a[1]+500)-hash(b[0]+500,b[1]+500));croc={x:cand[0][0]+.5,y:cand[0][1]+.5};}}
+  const info={chosen,croc};
   for(const[wx2,wy2] of water)FISH_POND_CACHE.set(wx2+'_'+wy2,info);
   return info;}
 function fishSpotSelected(x,y){if(!fishTileOK(x,y))return false;
