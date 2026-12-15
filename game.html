@@ -2066,11 +2066,11 @@ const CLOUDS=Array.from({length:40},(_,i)=>{const R=mulberry32(900+i);return{x:R
 function drawClouds(){if(GFX_MID||inDun()||inRealmP()||inANP()||inZNP())return;const day=1-nightAmt();if(day<.05)return;for(const c of CLOUDS){const cx=(c.x+time*c.s)%WORLD,cy=(c.y+time*c.s*.4)%MAP;const[sx,sy]=toScreen(cx,cy);if(sx<-c.r*2||sx>W+c.r*2||sy<-c.r||sy>H+c.r)continue;
   ctx.save();ctx.translate(sx,sy);ctx.scale(1.6,.8);const g=ctx.createRadialGradient(0,0,0,0,0,c.r);g.addColorStop(0,`rgba(0,0,10,${.13*day})`);g.addColorStop(1,'rgba(0,0,10,0)');ctx.fillStyle=g;ctx.fillRect(-c.r,-c.r,c.r*2,c.r*2);ctx.restore();}}
 /* ---- aplinkos dalelės ---- */
-const AMB=[];
+const AMB=[];const BFLY_COL=['#ffd27a','#ffe9f2','#ffb0e0','#cfe8ff','#fff27a'];
 function updateAmbient(dt){const z=zoneAt(P.x,P.y),n=nightAmt();let type=null,rate=0;
   if(z.realm){type=z===RTHRONE?'ember':'soul';rate=z===RTHRONE?25:8;}else if(z.m==='demon'||z===THRONE){type='ember';rate=25;}else if(z.m==='spider'||z===ZONES[0]){type=n>.4?'firefly':'leaf';rate=n>.4?10:5;}else if(z.m==='wolf'){type=n>.4?'firefly':'leaf';rate=6;}else if(z.m==='goblin'){type='dust';rate=8;}else if(z.m==='golem'){type='fog';rate=2;}
-  if(!type&&!inDun()&&!inANP()&&!inZNP()){if(n>.45){type='firefly';rate=5;}else if(n<.1&&FXOK()){type='mote';rate=3;}}
-  if(type&&AMB.length<90&&rnd()<rate*dt){const a=rnd()*6.283,r=3+rnd()*13;AMB.push({type,x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,h:type==='leaf'?120+rnd()*60:type==='ember'?0:10+rnd()*40,t:0,life:type==='fog'?14:6+rnd()*5,ph:rnd()*6.28,vx:(rnd()-.5)*.6,vy:(rnd()-.5)*.6});}
+  if(!type&&!inDun()&&!inANP()&&!inZNP()){if(n>.45){type='firefly';rate=5;}else if(n<.1&&FXOK()){type=rnd()<.5?'mote':'butterfly';rate=3;}}
+  if(type&&AMB.length<90&&rnd()<rate*dt){const a=rnd()*6.283,r=3+rnd()*13;AMB.push({type,x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,h:type==='leaf'?120+rnd()*60:type==='ember'?0:type==='butterfly'?12+rnd()*8:10+rnd()*40,t:0,life:type==='fog'?14:type==='butterfly'?9+rnd()*6:6+rnd()*5,ph:rnd()*6.28,vx:(rnd()-.5)*.6,vy:(rnd()-.5)*.6,col:type==='butterfly'?BFLY_COL[Math.floor(rnd()*BFLY_COL.length)]:null});}
   for(let i=AMB.length-1;i>=0;i--){const p=AMB[i];p.t+=dt;if(p.t>p.life||dist(p.x,p.y,P.x,P.y)>22){AMB.splice(i,1);continue;}
     if(p.type==='berry'){p.vh+=300*dt;p.h-=p.vh*dt;if(p.h>2){p.x+=p.vx*dt;p.y+=p.vy*dt;}if(p.h<=0){p.h=0;if(!p.bn){p.bn=1;p.vh=-p.vh*.32;}else{p.vh=0;p.vx=p.vy=0;}}continue;}
     if(p.type==='leaf'){p.h-=22*dt;p.x+=Math.sin(p.t*2+p.ph)*.4*dt+.25*dt;if(p.h<0){p.h=0;p.vx=p.vy=0;}}
@@ -2079,7 +2079,8 @@ function updateAmbient(dt){const z=zoneAt(P.x,P.y),n=nightAmt();let type=null,ra
     else if(p.type==='firefly'){p.x+=Math.sin(p.t*.9+p.ph)*.5*dt;p.y+=Math.cos(p.t*.7+p.ph)*.5*dt;p.h=20+Math.sin(p.t*1.3+p.ph)*10;}
     else if(p.type==='dust'){p.x+=.8*dt;p.y-=.2*dt;}
     else if(p.type==='mote'){p.x+=(.25+Math.sin(p.t*.7+p.ph)*.2)*dt;p.y+=Math.cos(p.t*.5+p.ph)*.15*dt;p.h=25+Math.sin(p.t*.9+p.ph)*12;}
-    else if(p.type==='fog'){p.x+=.25*dt;}}}
+    else if(p.type==='fog'){p.x+=.25*dt;}
+    else if(p.type==='butterfly'){p.x+=(Math.sin(p.t*1.7+p.ph)*.5+Math.cos(p.t*.4)*.2)*dt;p.y+=Math.cos(p.t*1.4+p.ph)*.5*dt;p.h=12+Math.sin(p.t*2.3+p.ph)*5;}}}
 /* ---- gyvūnėliai: paukščiai, varnos, kurmiai ---- */
 const CRIT=[];let critT=3;
 function critSnd(kind){if(!AUD.ac||!AUD.on||!AUD.noise)return;try{const t=AUD.ac.currentTime;
@@ -2204,6 +2205,10 @@ function drawAmbient(){for(const p of AMB){const[sx,sy0]=toScreen(p.x,p.y),sy=sy
   else if(p.type==='dust'){ctx.globalAlpha=fade*.35;circ(sx,sy,1.5,'#d8c08a');}
   else if(p.type==='mote'){const b=.5+.5*Math.sin(p.t*2.3+p.ph);ctx.globalAlpha=fade*(.25+.45*b);ctx.globalCompositeOperation='lighter';circ(sx,sy,1.1,'#fff4c8');}
   else if(p.type==='fog'){ctx.globalAlpha=fade*.18;ctx.translate(sx,sy);ctx.scale(2,.7);const g=ctx.createRadialGradient(0,0,0,0,0,60);g.addColorStop(0,'rgba(210,210,225,1)');g.addColorStop(1,'rgba(210,210,225,0)');ctx.fillStyle=g;ctx.fillRect(-60,-60,120,120);}
+  else if(p.type==='butterfly'){ctx.globalAlpha=fade;const wf=.3+.7*Math.abs(Math.sin(p.t*13+p.ph));ctx.fillStyle=p.col||'#ffd27a';ctx.translate(sx,sy);ctx.scale(1,.85);
+    ctx.save();ctx.rotate(-.55);ctx.beginPath();ctx.ellipse(-1,0,2.4*wf,1.7,0,0,6.283);ctx.fill();ctx.restore();
+    ctx.save();ctx.rotate(.55);ctx.beginPath();ctx.ellipse(1,0,2.4*wf,1.7,0,0,6.283);ctx.fill();ctx.restore();
+    ctx.fillStyle='rgba(20,16,10,.7)';ctx.fillRect(-.4,-1.6,.8,3.2);}
   ctx.restore();}}
 /* bosų atgimimo laikas: požemyje – viršuje ekrano, lauke – prie boso vietos */
 function bossLeft(m){return Math.max(0,(m.respawnT||0)-(m.deadT||0));}
@@ -2269,7 +2274,8 @@ function treeShake(x,y,dir){const i=I(x,y),now=performance.now(),o=TSHAKE.get(i)
   if(!pine&&zb<=1&&v%3===0){const nb=2+Math.floor(Math.random()*3);for(let k=0;k<nb;k++)AMB.push({type:'berry',x:x+.5+(Math.random()-.5)*.9,y:y+.5+(Math.random()-.5)*.9,h:(48+Math.random()*22)*sc,vh:-20-Math.random()*25,t:0,life:4+Math.random()*2,ph:Math.random()*6.28,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,col:k%2?'#d83a3a':'#ff5a4a'});}
   if(AUD.ac&&AUD.on&&AUD.noise){try{const t=AUD.ac.currentTime;noise(t,.45,.05,'bandpass',3400,{q:.7,at:.04});noise(t+.12,.35,.035,'bandpass',5200,{q:.8,at:.03});}catch(e){}}}
 function treeTouch(){if(!P||P.dead||!P.walking||inDun())return;const px=Math.floor(P.x),py=Math.floor(P.y);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=px+dx,y=py+dy;if(!inb(x,y)||objs[I(x,y)]!==O_TREE)continue;if(dist(P.x,P.y,x+.5,y+.5)<1.12)treeShake(x,y,((x-y)-(P.x-P.y))>=0?1:-1);}}
-function drawTree2(x,y,h){if(TSHAKE.size){const i=I(x,y),sh=TSHAKE.get(i);if(sh){const e=(performance.now()-sh.t0)/1000;if(e>1.6)TSHAKE.delete(i);else{const k=Math.sin(e*19)*Math.exp(-e*2.6)*.11*sh.d+Math.sin(e*31)*Math.exp(-e*4)*.03;ctx.transform(1,0,-k,1,0,0);}}}if(!GFX_HI){const z=farT(x,y),s=.85+h*.4;shadow(20*s,8*s);ctx.fillStyle='#4a3220';ctx.fillRect(-3*s,-26*s,6*s,26*s);const hue=110-z*85,sat=40-z*15;for(let k=0;k<3;k++)circ((k-1)*6*s*(h>.5?1:-1)*.6,(-36-k*13)*s,(19-k*4)*s,`hsl(${hue},${sat}%,${14+k*5+h*4-z*4}%)`);return;}const z=farT(x,y),zb=Math.round(z*4),kind=treeKind(x,y),v=Math.floor(hash(x+1,y+9)*5),sb=treeSb(h);
+function drawTree2(x,y,h){const wind=Math.sin(time*.9+h*14)*.013+Math.sin(time*.37+h*7)*.007;ctx.transform(1,0,-wind,1,0,0);
+  if(TSHAKE.size){const i=I(x,y),sh=TSHAKE.get(i);if(sh){const e=(performance.now()-sh.t0)/1000;if(e>1.6)TSHAKE.delete(i);else{const k=Math.sin(e*19)*Math.exp(-e*2.6)*.11*sh.d+Math.sin(e*31)*Math.exp(-e*4)*.03;ctx.transform(1,0,-k,1,0,0);}}}if(!GFX_HI){const z=farT(x,y),s=.85+h*.4;shadow(20*s,8*s);ctx.fillStyle='#4a3220';ctx.fillRect(-3*s,-26*s,6*s,26*s);const hue=110-z*85,sat=40-z*15;for(let k=0;k<3;k++)circ((k-1)*6*s*(h>.5?1:-1)*.6,(-36-k*13)*s,(19-k*4)*s,`hsl(${hue},${sat}%,${14+k*5+h*4-z*4}%)`);return;}const z=farT(x,y),zb=Math.round(z*4),kind=treeKind(x,y),v=Math.floor(hash(x+1,y+9)*5),sb=treeSb(h);
   const sp=treeSprite(kind,zb,v,sb);if(h>.5)ctx.drawImage(sp.cv,sp.ox,sp.oy,sp.w,sp.h);else{ctx.scale(-1,1);ctx.drawImage(sp.cv,sp.ox,sp.oy,sp.w,sp.h);}}
 const GRASS_TEX=[];
 function grassTex(v){if(GRASS_TEX[v]&&GRASS_TEX[v].dpr===DPR)return GRASS_TEX[v].cv;const cv2=document.createElement('canvas');cv2.width=Math.ceil(TW*DPR);cv2.height=Math.ceil(TH*DPR);const c2=cv2.getContext('2d');c2.setTransform(DPR,0,0,DPR,0,0);
