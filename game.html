@@ -1211,7 +1211,7 @@ const monsters=[];let MID=1;
 /* Retas elitas (oranžinis): dar stipresnis už paprastą elitą, bet pasirodo ne dažniau nei kartą per RARE_ELITE_COOLDOWN (~2 val.) kiekvienam žaidėjui */
 const RARE_ELITE_COOLDOWN=2*3600*1000,RARE_ELITE_CHANCE=.12;
 function rollElite(m){m.elite=!m.t.boss&&!m.t.noElite&&!m.event&&rnd()<.03;m.rare=false;
-  if(m.elite&&P&&(!P.rareLast||Date.now()-P.rareLast>=RARE_ELITE_COOLDOWN)&&rnd()<RARE_ELITE_CHANCE){m.rare=true;P.rareLast=Date.now();}
+  try{if(m.elite&&P&&(!P.rareLast||Date.now()-P.rareLast>=RARE_ELITE_COOLDOWN)&&rnd()<RARE_ELITE_CHANCE){m.rare=true;P.rareLast=Date.now();}}catch(e){}
   m.maxHp=Math.round(m.t.hp*(m.rare?9:m.elite?3:1));m.hp=m.maxHp;}
 const mDef=m=>Math.round(m.t.def*(m.rare?1.7:m.elite?1.3:1));
 const mSize=m=>m.t.size*(m.rare?1.5:m.elite?1.2:1);
