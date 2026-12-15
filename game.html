@@ -665,6 +665,10 @@ window.REDEEM_FN='https://europe-west1-devil-s-stone.cloudfunctions.net/redeemCo
 /*IIFE*/(()=>{
 
 let TOUCH=(()=>{const mm=q=>!!(window.matchMedia&&matchMedia(q).matches);if(mm('(any-pointer:fine)'))return false;return mm('(pointer:coarse)')||(navigator.maxTouchPoints>0&&mm('(hover:none)'));})();if(TOUCH)document.documentElement.classList.add('touchroot');
+// Ar įrenginys apskritai turi lietimo ekraną (net jei turi ir pelę/trackpad'ą – pvz. 2-in-1 nešiojamas, Surface, jutiklinis Chromebook).
+// TOUCH aukščiau būna false tokiuose hibridiniuose įrenginiuose (nes aptinkamas tikslus žymeklis), todėl be šio atskiro požymio
+// vairalazdės (joystick) parinktis Nustatymuose jiems apskritai nebūtų rodoma.
+const HAS_TOUCH=!!(navigator.maxTouchPoints>0||'ontouchstart'in window);
 'use strict';
 const $i=id=>document.getElementById(id);
 /* ================= KALBA / LANGUAGE ================= */
@@ -6719,7 +6723,7 @@ function canvasDown(sx,sy){mouse.down=true;mouse.sx=sx;mouse.sy=sy;[mouse.wx,mou
   else if(hover&&hover.chest){P.target={kind:'chest',c:hover.chest};P.path=findPath(P.x,P.y,hover.chest.x,hover.chest.y);}
   else if(hover&&hover.npc){P.target={kind:'npc',n:hover.npc};P.path=findPath(P.x,P.y,hover.npc.x,hover.npc.y+.9);}
   else if(hover&&hover.node){P.target={kind:'node',type:hover.node.type,i:hover.node.i};P.path=findPath(P.x,P.y,hover.node.x,hover.node.y);}
-  else if(TOUCH&&touchOn&&touchLeftHalf&&CTRL_MODE==='joy'){P.target=null;mouse.hold=true;P.repathT=0;JOY={rawBX:touchDownRawX,rawBY:touchDownRawY,dx:0,dy:0};showJoy(touchDownRawX,touchDownRawY);}
+  else if(touchOn&&touchLeftHalf&&CTRL_MODE==='joy'){P.target=null;mouse.hold=true;P.repathT=0;JOY={rawBX:touchDownRawX,rawBY:touchDownRawY,dx:0,dy:0};showJoy(touchDownRawX,touchDownRawY);}
   else{P.target=null;mouse.hold=true;P.repathT=.25;moveTo(mouse.wx,mouse.wy);effects.push({type:'click',x:mouse.wx,y:mouse.wy,t:0,dur:.4});}}
 addEventListener('mouseup',()=>{if(Date.now()-lastTouch<700)return;mouse.down=false;mouse.hold=false;});
 cv.addEventListener('contextmenu',e=>{e.preventDefault();if(!P)return;[mouse.wx,mouse.wy]=toWorld(e.clientX/VZ,e.clientY/VZ);castSkill(P.rmb||0,mouse.wx,mouse.wy);});
@@ -6784,7 +6788,7 @@ function renderSnd(){const el=$i('panelSnd');const sl=(k,lbl)=>`<div class="row"
   <div class="row"><span>🎨 ${tr('Grafika','Graphics')}</span><div class="opts">${on(!GFX_HI,tr('Žema','Low'),'data-gfx="0"')}${on(GFX_MID,tr('Vidutinė','Medium'),'data-gfx="2"')}${on(GFX_HI&&!GFX_MID&&!GFX_UHD,tr('Aukšta','High'),'data-gfx="1"')}${on(GFX_UHD,'UHD','data-gfx="3"')}</div></div>
   ${GFX_UHD?`<div class="sub2" style="margin:-6px 0 8px;color:#f0d48a">ℹ️ ${tr('UHD piešia beveik natūralia ekrano raiška – aštriausia, bet sunkiausia nustatymai. Jei pastebėsite trūkčiojimą, grįžkite prie „Aukšta“.','UHD renders at near-native screen resolution – sharpest, but heaviest setting. If you notice stutter, switch back to "High".')}</div>`:''}
   ${TOUCH?`<div class="row" style="flex-wrap:wrap"><span>🎮 ${tr('Įgūdžių mygtukai','Skill buttons')}</span>${tLayHTML()}</div>`:''}
-  ${TOUCH?`<div class="row"><span>🕹️ ${tr('Judėjimas','Movement')}</span><div class="opts">${on(CTRL_MODE!=='joy',tr('Prisilietimas','Tap to move'),'data-ctrl="tap"')}${on(CTRL_MODE==='joy',tr('Vairalazdė','Joystick'),'data-ctrl="joy"')}</div></div>`:''}
+  ${(TOUCH||HAS_TOUCH)?`<div class="row"><span>🕹️ ${tr('Judėjimas','Movement')}</span><div class="opts">${on(CTRL_MODE!=='joy',tr('Prisilietimas','Tap to move'),'data-ctrl="tap"')}${on(CTRL_MODE==='joy',tr('Vairalazdė','Joystick'),'data-ctrl="joy"')}</div></div>`:''}
   <div class="row"><span>⛶ ${tr('Visas ekranas','Fullscreen')}</span><div class="opts">${on(fs,fs?tr('Išjungti','Exit'):tr('Įjungti','Enter'),'data-fs="1"')}</div></div>
   <div class="row"><span>🌐 ${tr('Kalba','Language')}</span><div class="opts">${on(LANG==='lt','Lietuvių','data-lg="lt"')}${on(LANG==='en','English','data-lg="en"')}</div></div>
   <h3>📲 ${tr('Perkelti veikėją','Transfer character')}</h3>
