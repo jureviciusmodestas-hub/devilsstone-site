@@ -4810,7 +4810,7 @@ const SIDEQ={
     text:['Golemai užvertė mano šachtą. Sako, jų širdyse slypi gryniausia rūda. Atnešk man 6 golemų širdis – iškalsiu tau tvirtą šalmą.','The golems have sealed my mine. They say their hearts hold the purest ore. Bring me 6 golem hearts and I will forge you a sturdy helm.'],
     thanks:['Tokios rūdos dar nesu matęs! Štai šalmas – nukaltas specialiai tau.','I have never seen ore like this! Here is your helm – forged just for you.'],
     reward:()=>{const it=makeItem('helm',2);it.plus=2;return{item:it};}},
-  wq_wood:{craft:'wood',look:'wood',lvl:1,name:['Darbų prižiūrėtojas Steponas','Steponas the Overseer'],at:()=>findSpot(TOWN.x+9,TOWN.y-5),count:10,xp:300,ico:'🌳',item:['Nukirsta medžių','Trees chopped'],
+  wq_wood:{craft:'wood',look:'wood',lvl:1,name:['Darbų prižiūrėtojas Steponas','Steponas the Overseer'],at:()=>findSpot(33,9,(x,y)=>inTown(x,y)&&!onTrail(x,y)&&!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<2)),count:10,xp:300,ico:'🌳',item:['Nukirsta medžių','Trees chopped'],
     hint:['užsidėkite kirvuką (mygtukas 🛠 arba klavišas O) ir kirskite medžius','equip the hatchet (🛠 button or key O) and chop trees'],
     text:['Užsidėk kirvuką ir nukirsk man 10 medžių – reikia malkų žiemai.','Equip a hatchet and chop down 10 trees for me – I need firewood for winter.'],
     thanks:['Puikios malkos! Imk už darbą. Beje, turiu dar vieną darbelį, jei nori.','Fine firewood! Take this for your work. By the way, I have another job for you, if you want.'],reward:()=>({gold:250,mats:[['gwood',4]]}),next:'wq_stone'},
