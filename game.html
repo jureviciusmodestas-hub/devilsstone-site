@@ -4810,22 +4810,22 @@ const SIDEQ={
     text:['Golemai užvertė mano šachtą. Sako, jų širdyse slypi gryniausia rūda. Atnešk man 6 golemų širdis – iškalsiu tau tvirtą šalmą.','The golems have sealed my mine. They say their hearts hold the purest ore. Bring me 6 golem hearts and I will forge you a sturdy helm.'],
     thanks:['Tokios rūdos dar nesu matęs! Štai šalmas – nukaltas specialiai tau.','I have never seen ore like this! Here is your helm – forged just for you.'],
     reward:()=>{const it=makeItem('helm',2);it.plus=2;return{item:it};}},
-  wq_wood:{craft:'wood',look:'wood',lvl:1,name:['Medkirtys Alfonsas','Alfonsas the Lumberjack'],at:()=>findSpot(TOWN.x+9,TOWN.y-5),count:10,xp:300,ico:'🌳',item:['Nukirsta medžių','Trees chopped'],
+  wq_wood:{craft:'wood',look:'wood',lvl:1,name:['Darbų prižiūrėtojas Kazimieras','Kazimieras the Overseer'],at:()=>findSpot(TOWN.x+9,TOWN.y-5),count:10,xp:300,ico:'🌳',item:['Nukirsta medžių','Trees chopped'],
     hint:['užsidėkite kirvuką (mygtukas 🛠 arba klavišas O) ir kirskite medžius','equip the hatchet (🛠 button or key O) and chop trees'],
     text:['Užsidėk kirvuką ir nukirsk man 10 medžių – reikia malkų žiemai.','Equip a hatchet and chop down 10 trees for me – I need firewood for winter.'],
-    thanks:['Puikios malkos! Imk už darbą.','Fine firewood! Take this for your work.'],reward:()=>({gold:250,mats:[['gwood',4]]})},
-  wq_stone:{craft:'stone',look:'miner',lvl:1,name:['Akmenskaldys Jonas','Jonas the Stonebreaker'],at:()=>findSpot(TOWN.x-9,TOWN.y+6),count:10,xp:300,ico:'🪨',item:['Sudaužyta akmenų','Rocks broken'],
+    thanks:['Puikios malkos! Imk už darbą. Beje, turiu dar vieną darbelį, jei nori.','Fine firewood! Take this for your work. By the way, I have another job for you, if you want.'],reward:()=>({gold:250,mats:[['gwood',4]]}),next:'wq_stone'},
+  wq_stone:{craft:'stone',npc:'wq_wood',at:()=>({x:0,y:0}),lvl:1,name:['Darbų prižiūrėtojas Kazimieras','Kazimieras the Overseer'],count:10,xp:300,ico:'🪨',item:['Sudaužyta akmenų','Rocks broken'],
     hint:['užsidėkite kirtiklį (mygtukas 🛠 arba klavišas O) ir daužykite akmenis','equip the pickaxe (🛠 button or key O) and break rocks'],
     text:['Reikia akmenų kaimo sienai tvirtinti. Užsidėk kirtiklį ir sudaužyk 10 akmenų.','I need stone to reinforce the village wall. Equip a pickaxe and break 10 rocks.'],
-    thanks:['Tvirti akmenys! Imk už darbą.','Sturdy stones! Take this for your work.'],reward:()=>({gold:250,mats:[['gstone',4]]})},
-  wq_fish:{craft:'fish',look:'fish',lvl:1,name:['Žvejys Motiejus','Motiejus the Fisherman'],at:()=>findSpot(TOWN.x+6,TOWN.y+9),count:10,xp:300,ico:'🐟',item:['Sugauta žuvų','Fish caught'],
+    thanks:['Tvirti akmenys! Imk už darbą. Dar vienas darbelis, jei nori tęsti.','Sturdy stones! Take this for your work. Another job, if you want to keep going.'],reward:()=>({gold:250,mats:[['gstone',4]]}),next:'wq_fish'},
+  wq_fish:{craft:'fish',npc:'wq_wood',at:()=>({x:0,y:0}),lvl:1,name:['Darbų prižiūrėtojas Kazimieras','Kazimieras the Overseer'],count:10,xp:300,ico:'🐟',item:['Sugauta žuvų','Fish caught'],
     hint:['užsidėkite meškerę (mygtukas 🛠 arba klavišas O) ir žvejokite prie tvenkinio','equip the fishing rod (🛠 button or key O) and fish by a pond'],
     text:['Mano meškerė lūžo. Užsidėk savąją ir pagauk 10 žuvų bet kuriame tvenkinyje.','My rod broke. Equip your own and catch 10 fish at any pond.'],
-    thanks:['Puiki gaudyklė! Imk už darbą.','A fine catch! Take this for your work.'],reward:()=>({gold:250,mats:[['gfish',4]]})},
-  wq_herb:{craft:'herb',look:'herb',lvl:1,name:['Žolininkė Aldona','Aldona the Herbalist'],at:()=>findSpot(TOWN.x-6,TOWN.y-8),count:10,xp:300,ico:'🌿',item:['Nuskintų žolelių','Herbs picked'],
+    thanks:['Puiki gaudyklė! Imk už darbą. Paskutinis darbelis, jei nori.','A fine catch! Take this for your work. One last job, if you want it.'],reward:()=>({gold:250,mats:[['gfish',4]]}),next:'wq_herb'},
+  wq_herb:{craft:'herb',npc:'wq_wood',at:()=>({x:0,y:0}),lvl:1,name:['Darbų prižiūrėtojas Kazimieras','Kazimieras the Overseer'],count:10,xp:300,ico:'🌿',item:['Nuskintų žolelių','Herbs picked'],
     hint:['užsidėkite peiliuką (mygtukas 🛠 arba klavišas O) ir skinkite augalus','equip the knife (🛠 button or key O) and pick plants'],
     text:['Reikia vaistažolių tepalams. Užsidėk peiliuką ir nuskink 10 žolelių.','I need herbs for salves. Equip a knife and pick 10 herbs.'],
-    thanks:['Tikros gydančios žolelės! Imk už darbą.','Truly healing herbs! Take this for your work.'],reward:()=>({gold:250,mats:[['gherb',4]]})}};
+    thanks:['Tikros gydančios žolelės! Imk už darbą. Ačiū už visą pagalbą, auksarankis.','Truly healing herbs! Take this for your work. Thanks for all your help, golden hands.'],reward:()=>({gold:250,mats:[['gherb',4]]})}};
 for(const id in SIDEQ){const q=SIDEQ[id];if(q.shopNpc){const sn=NPCS.find(x=>x.shop===q.shopNpc);if(sn)sn.sq=id;continue;}if(q.npc)continue;let p=q.at();if(q.zn&&!findPath(ZN_START.x,ZN_START.y,p.x,p.y+.9).length){try{const okP=(a,b)=>!NPCS.some(n=>dist(n.x,n.y,a+.5,b+.5)<2.5)&&findPath(ZN_START.x,ZN_START.y,a+.5,b+1.4).length>0&&findPath(ZN_START.x,ZN_START.y,a+.5,b+.5).length>0;const f=findSpot(p.x,p.y,okP);if(f)p=f;}catch(e){}}NPCS.push({name:q.name,role:q.kill?['Medžioklės užsakymai','Bounties']:q.craft?['Padeda su amatais','Craft help']:['Prašo pagalbos','Needs help'],x:p.x,y:p.y,shop:'side',side:id,look:q.look});}
 const sideSt=id=>P.side[id]||null;
 const qStack=id=>P.inv.find(i=>i&&i.kind==='qitem'&&i.q===id);
