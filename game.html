@@ -1013,7 +1013,8 @@ const SCROLLS={scrollW:{name:['Ginklo pliusinimo ritinys','Scroll: Enchant Weapo
   zscrollW:{name:['Užmaršties ginklo ritinys','Oblivion Scroll: Weapon'],ico:'💠',price:40000,z:1},zscrollA:{name:['Užmaršties šarvų ritinys','Oblivion Scroll: Armor'],ico:'💠',price:30000,z:1}};
 const MAXW=16,MAXA=10,SAFE=3,POT_PRICE=75;
 let ITEMID=1;
-const LOOTBUFF={gxp:{ico:'📜',col:'#c99bff',v:.30,dur:3600,n:['Išminties ritinys','Scroll of Wisdom'],d:['+30% patirties','+30% experience']},lhp:{ico:'🐱',col:'#ffb070',v:.10,dur:120,n:['Priusės murkimas',"Priuse's Purr"],d:['+10% gyvybės','+10% health']},lmp:{ico:'🐶',col:'#7ab0ff',v:.10,dur:120,n:['Lokio džiaugsmas',"Lokis' Joy"],d:['+10% manos','+10% mana']},ldmg:{ico:'⚔️',col:'#ff6a4a',v:.10,n:['Žalos palaima','Blessing of Might'],d:['+10% žalos','+10% damage']},ldef:{ico:'🛡️',col:'#6ab0ff',v:.10,n:['Gynybos palaima','Blessing of Guard'],d:['+10% gynybos','+10% defense']},lspd:{ico:'💨',col:'#9cff9c',v:.10,n:['Greičio palaima','Blessing of Haste'],d:['+10% atakos greičio','+10% attack speed']},lxp:{ico:'✨',col:'#c99bff',v:.20,n:['Išminties palaima','Blessing of Wisdom'],d:['+20% patirties','+20% experience']},gapple:{ico:'🍎',col:'#ffd23b',v:.15,dur:180,n:['Auksinis obuolys','Golden Apple'],d:['+15% patirties','+15% experience']}};const LBUFF_DUR=180;
+const LOOTBUFF={gxp:{ico:'📜',col:'#c99bff',v:.30,dur:3600,n:['Išminties ritinys','Scroll of Wisdom'],d:['+30% patirties','+30% experience']},lhp:{ico:'🐱',col:'#ffb070',v:.10,dur:120,n:['Priusės murkimas',"Priuse's Purr"],d:['+10% gyvybės','+10% health']},lmp:{ico:'🐶',col:'#7ab0ff',v:.10,dur:120,n:['Lokio džiaugsmas',"Lokis' Joy"],d:['+10% manos','+10% mana']},ldmg:{ico:'⚔️',col:'#ff6a4a',v:.10,n:['Žalos palaima','Blessing of Might'],d:['+10% žalos','+10% damage']},ldef:{ico:'🛡️',col:'#6ab0ff',v:.10,n:['Gynybos palaima','Blessing of Guard'],d:['+10% gynybos','+10% defense']},lspd:{ico:'💨',col:'#9cff9c',v:.10,n:['Greičio palaima','Blessing of Haste'],d:['+10% atakos greičio','+10% attack speed']},lxp:{ico:'✨',col:'#c99bff',v:.20,n:['Išminties palaima','Blessing of Wisdom'],d:['+20% patirties','+20% experience']},gapple:{ico:'🍎',col:'#ffd23b',v:.15,dur:180,n:['Auksinis obuolys','Golden Apple'],d:['+15% patirties','+15% experience']},
+  chp:{ico:'🍲',col:'#ff9a6a',v:.10,dur:300,n:['Kepta žuvis','Fried Fish'],d:['+10% gyvybės','+10% health']},cmp:{ico:'🍵',col:'#7ab0ff',v:.10,dur:300,n:['Žolelių arbata','Herb Tea'],d:['+10% manos','+10% mana']},cxp:{ico:'🍜',col:'#c99bff',v:.10,dur:300,n:['Ypatinga sriuba','Special Soup'],d:['+10% patirties','+10% experience']}};const LBUFF_DUR=180;
 const isPot=it=>it&&(it.kind==='potHP'||it.kind==='potMP'||it.kind==='potHP2'||it.kind==='potMP2');const isHpPot=it=>it.kind==='potHP'||it.kind==='potHP2';
 function isScroll(it){return!!(it&&SCROLLS[it.kind]);}
 function stackInto(arr,it){if(!isScroll(it)||!arr)return false;const ex=arr.find(x=>x&&x!==it&&x.kind===it.kind&&isScroll(x));if(!ex)return false;ex.n=(ex.n||1)+(it.n||1);return true;}
@@ -1666,7 +1667,7 @@ function stats(){const c=CLASSES[P.cls],T=talentSum();let w=0,def=0,crit=.05+T.c
   const bf=P.buffs||{},bd=(bf.dmg?bf.dmg.v:0)+(bf.ldmg?bf.ldmg.v:0)+(P.tattoo?.25:0),bdef=(bf.def?bf.def.v:0)+(bf.ldef?bf.ldef.v:0),bspd=(bf.lspd?bf.lspd.v:0)+((P.eq.ring1&&P.eq.ring1.unique==='baubas')||(P.eq.ring2&&P.eq.ring2.unique==='baubas')?.15:0);
   const ZB=zSetBonus(),CR=craftEff();mn=Math.floor((mn+w*.75)*(1+T.dmg+jDmg+bd+ZB.dmg+CR.dmg));mx=Math.floor((mx+w)*(1+T.dmg+jDmg+bd+ZB.dmg+CR.dmg));
   def=Math.round((def+Math.floor(AGI/(P.cls==='knight'?3:4)))*(1+T.def+bdef));
-  return{B,mn,mx:Math.max(mx,mn+1),def,maxHp:Math.round((20+P.lvl*2+VIT*c.hpV)*(1+T.hp+jHp+(bf.lhp?bf.lhp.v:0)+CR.hp)),maxMp:Math.round((10+P.lvl+ENE*c.mpE)*(1+T.mp+(bf.lmp?bf.lmp.v:0)+CR.mp)),
+  return{B,mn,mx:Math.max(mx,mn+1),def,maxHp:Math.round((20+P.lvl*2+VIT*c.hpV)*(1+T.hp+jHp+(bf.lhp?bf.lhp.v:0)+(bf.chp?bf.chp.v:0)+CR.hp)),maxMp:Math.round((10+P.lvl+ENE*c.mpE)*(1+T.mp+(bf.lmp?bf.lmp.v:0)+(bf.cmp?bf.cmp.v:0)+CR.mp)),
     atkCd:Math.max(.2,(.9-AGI*.003)/(1+T.atkSpd+bspd+ZB.spd+CR.atkSpd)),crit,critMul:1.5+T.critDmg,range:c.range+T.range,set:st,T,gems:GEMS,zb:ZB};}
 
 /* ================= IŠSAUGOJIMAS ================= */
@@ -1801,7 +1802,7 @@ function killMonster(m){if(m.dummy){m.hp=m.maxHp;m.dead=false;return;}if(m.arena
   for(const c of CHESTS)if(c.boss===m){c.ready=true;c.open=false;c.t=0;effects.push({type:'buff',x:c.x,y:c.y,t:0,dur:1.2,col:'#ffd86a'});log(tr('Bosų kambaryje atsirado skrynia!','A chest has appeared in the boss room!'),'#ffd86a');}
   if(m.elite)log(tr('Nugalėtas elitinis priešas: ','Elite enemy slain: ')+tx(m.t.name),'#ffcf4a');
   if(m.t.boss){const bn=tx(m.t.name);banner(bn+tr(' nugalėtas!',' is defeated!'),m.type==='boss'?tr(P.name+' tapo legenda',P.name+' has become a legend'):tr('Laimikis jūsų!','The spoils are yours!'),'#ff9a6a');log(bn+tr(' nugalėtas!',' is defeated!'),'#ff9a6a');}}
-function gainXp(v){v=Math.round(v*1.725*(P.buffs&&P.buffs.lxp?1+P.buffs.lxp.v:1)*(P.buffs&&P.buffs.gapple?1+P.buffs.gapple.v:1)*(P.buffs&&P.buffs.gxp?1+P.buffs.gxp.v:1));P.xp+=v;floatText(P.x,P.y,'+'+v+' XP','#c99bff',12);
+function gainXp(v){v=Math.round(v*1.725*(P.buffs&&P.buffs.lxp?1+P.buffs.lxp.v:1)*(P.buffs&&P.buffs.gapple?1+P.buffs.gapple.v:1)*(P.buffs&&P.buffs.gxp?1+P.buffs.gxp.v:1)*(P.buffs&&P.buffs.cxp?1+P.buffs.cxp.v:1));P.xp+=v;floatText(P.x,P.y,'+'+v+' XP','#c99bff',12);
   while(P.xp>=need(P.lvl)&&P.lvl<400){P.xp-=need(P.lvl);P.lvl++;P.pts+=5;
     let gotTp=false;{const spentTal=TAL[P.cls]?TAL[P.cls].reduce((s,tree)=>s+tree.t.reduce((s2,t)=>s2+(P.tal[t[0]]||0),0),0):0;if(spentTal+(P.tp|0)<talCap(P.cls)){P.tp++;gotTp=true;}}
     renderSkillBar();{const nx=SKILLS[P.cls].find(k=>k.lvl===P.lvl);if(nx&&!knows(nx.id))log(tr(`Naujas įgūdis prieinamas pas mokytoją Algirdą: ${tx(nx.name)}`,`New skill available from Algirdas the Trainer: ${tx(nx.name)}`),'#f0d48a');}S=stats();P.hp=S.maxHp;P.mp=S.maxMp;
@@ -3300,7 +3301,7 @@ function openXmasSnowman(n){if(!P.xmasGift2026){n.say={txt:tr('Pirmiau aplankyk 
     askConfirm('❄ '+tr('Visi sniego seneliai surasti!','All the snowmen found!'),tr(`Puikiai pasidarbavai! Už visų 10 sniego senių suradimą gauni:<br><br>✨ <b>patirtį</b><br>💰 <b>150,000 aukso</b><br><br>Linksmų švenčių!`,`Great work! For finding all 10 snowmen you get:<br><br>✨ <b>experience</b><br>💰 <b>150,000 gold</b><br><br>Happy holidays!`),tr('Ačiū!','Thanks!'),()=>{});
     try{const no=$i('cfNo');if(no)no.style.display='none';}catch(e){}}
   save();}
-function drawNPC(n,cx,cy){if(n.statue){drawLegStatue(n,cx,cy);return;}if(n.shop==='bench'){drawBench(n,cx,cy);return;}if(n.snow){drawXmasSnowman(n,cx,cy);return;}if(n.xmas){drawXmasTree(n,cx,cy);return;}if(n.myth){drawMythBeast(n,cx,cy);return;}if(n.shop==='zcraft'||n.shop==='gdcraft'){drawZCrafter(n,cx,cy);return;}if(n.shop==='skillm'){ctx.save();ctx.translate(cx,cy);shadow(16,6);if(GFX_HI)folkBlit(n);else{poly([-11,0,11,0,8,-38,-8,-38],'#1e2a5a');poly([-11,0,-4,0,-2,-30,-8,-36],'#2a3a7a');ctx.fillStyle='#c9a020';ctx.fillRect(-10,-3,20,2);ctx.fillRect(-1,-38,2,36);
+function drawNPC(n,cx,cy){if(n.statue){drawLegStatue(n,cx,cy);return;}if(n.shop==='bench'){drawBench(n,cx,cy);return;}if(n.snow){drawXmasSnowman(n,cx,cy);return;}if(n.xmas){drawXmasTree(n,cx,cy);return;}if(n.katilas){drawKatilas(n,cx,cy);return;}if(n.myth){drawMythBeast(n,cx,cy);return;}if(n.shop==='zcraft'||n.shop==='gdcraft'){drawZCrafter(n,cx,cy);return;}if(n.shop==='skillm'){ctx.save();ctx.translate(cx,cy);shadow(16,6);if(GFX_HI)folkBlit(n);else{poly([-11,0,11,0,8,-38,-8,-38],'#1e2a5a');poly([-11,0,-4,0,-2,-30,-8,-36],'#2a3a7a');ctx.fillStyle='#c9a020';ctx.fillRect(-10,-3,20,2);ctx.fillRect(-1,-38,2,36);
     ctx.fillStyle='#1a2450';ctx.beginPath();ctx.arc(0,-46,9,Math.PI*.85,Math.PI*2.15);ctx.fill();circ(0,-44,6.5,'#d8b48c');poly([-5,-41,5,-41,0,-28],'#e8e8f0');circ(2.4,-45,.9,'#111');}
     const fl=Math.sin(time*2)*2.5;ctx.save();ctx.translate(15,-34+fl);glowOn('#8ad0ff',16);poly([-7,-4,0,-6,7,-4,7,4,0,2,-7,4],'#3a2a5a');poly([-6,-3.4,0,-5,0,1.4,-6,3.2],'#e8e0c8');poly([0,-5,6,-3.4,6,3.2,0,1.4],'#f0e8d4');glowOff();
     ctx.globalCompositeOperation='lighter';for(let k=0;k<3;k++){const a=time*2+k*2.1;ctx.fillStyle='rgba(140,210,255,.8)';ctx.font='8px serif';ctx.fillText(['✦','ᚱ','ᛟ'][k],Math.cos(a)*10-3,-10+Math.sin(a)*4);}ctx.restore();ctx.restore();
@@ -4808,11 +4809,27 @@ const SIDEQ={
   miner:{look:'miner',name:['Kalnakasys Vytautas','Vytautas the Miner'],at:()=>findSpot(15,155),target:'golem',count:6,chance:.3,xp:4000,item:['Golemo širdis','Golem heart'],ico:'💠',
     text:['Golemai užvertė mano šachtą. Sako, jų širdyse slypi gryniausia rūda. Atnešk man 6 golemų širdis – iškalsiu tau tvirtą šalmą.','The golems have sealed my mine. They say their hearts hold the purest ore. Bring me 6 golem hearts and I will forge you a sturdy helm.'],
     thanks:['Tokios rūdos dar nesu matęs! Štai šalmas – nukaltas specialiai tau.','I have never seen ore like this! Here is your helm – forged just for you.'],
-    reward:()=>{const it=makeItem('helm',2);it.plus=2;return{item:it};}}};
-for(const id in SIDEQ){const q=SIDEQ[id];if(q.shopNpc){const sn=NPCS.find(x=>x.shop===q.shopNpc);if(sn)sn.sq=id;continue;}if(q.npc)continue;let p=q.at();if(q.zn&&!findPath(ZN_START.x,ZN_START.y,p.x,p.y+.9).length){try{const okP=(a,b)=>!NPCS.some(n=>dist(n.x,n.y,a+.5,b+.5)<2.5)&&findPath(ZN_START.x,ZN_START.y,a+.5,b+1.4).length>0&&findPath(ZN_START.x,ZN_START.y,a+.5,b+.5).length>0;const f=findSpot(p.x,p.y,okP);if(f)p=f;}catch(e){}}NPCS.push({name:q.name,role:q.kill?['Medžioklės užsakymai','Bounties']:['Prašo pagalbos','Needs help'],x:p.x,y:p.y,shop:'side',side:id,look:q.look});}
+    reward:()=>{const it=makeItem('helm',2);it.plus=2;return{item:it};}},
+  wq_wood:{craft:'wood',look:'wood',lvl:1,name:['Medkirtys Alfonsas','Alfonsas the Lumberjack'],at:()=>findSpot(TOWN.x+9,TOWN.y-5),count:10,xp:300,ico:'🌳',item:['Nukirsta medžių','Trees chopped'],
+    hint:['užsidėkite kirvuką (mygtukas 🛠 arba klavišas O) ir kirskite medžius','equip the hatchet (🛠 button or key O) and chop trees'],
+    text:['Užsidėk kirvuką ir nukirsk man 10 medžių – reikia malkų žiemai.','Equip a hatchet and chop down 10 trees for me – I need firewood for winter.'],
+    thanks:['Puikios malkos! Imk už darbą.','Fine firewood! Take this for your work.'],reward:()=>({gold:250,mats:[['gwood',4]]})},
+  wq_stone:{craft:'stone',look:'miner',lvl:1,name:['Akmenskaldys Jonas','Jonas the Stonebreaker'],at:()=>findSpot(TOWN.x-9,TOWN.y+6),count:10,xp:300,ico:'🪨',item:['Sudaužyta akmenų','Rocks broken'],
+    hint:['užsidėkite kirtiklį (mygtukas 🛠 arba klavišas O) ir daužykite akmenis','equip the pickaxe (🛠 button or key O) and break rocks'],
+    text:['Reikia akmenų kaimo sienai tvirtinti. Užsidėk kirtiklį ir sudaužyk 10 akmenų.','I need stone to reinforce the village wall. Equip a pickaxe and break 10 rocks.'],
+    thanks:['Tvirti akmenys! Imk už darbą.','Sturdy stones! Take this for your work.'],reward:()=>({gold:250,mats:[['gstone',4]]})},
+  wq_fish:{craft:'fish',look:'fish',lvl:1,name:['Žvejys Motiejus','Motiejus the Fisherman'],at:()=>findSpot(TOWN.x+6,TOWN.y+9),count:10,xp:300,ico:'🐟',item:['Sugauta žuvų','Fish caught'],
+    hint:['užsidėkite meškerę (mygtukas 🛠 arba klavišas O) ir žvejokite prie tvenkinio','equip the fishing rod (🛠 button or key O) and fish by a pond'],
+    text:['Mano meškerė lūžo. Užsidėk savąją ir pagauk 10 žuvų bet kuriame tvenkinyje.','My rod broke. Equip your own and catch 10 fish at any pond.'],
+    thanks:['Puiki gaudyklė! Imk už darbą.','A fine catch! Take this for your work.'],reward:()=>({gold:250,mats:[['gfish',4]]})},
+  wq_herb:{craft:'herb',look:'herb',lvl:1,name:['Žolininkė Aldona','Aldona the Herbalist'],at:()=>findSpot(TOWN.x-6,TOWN.y-8),count:10,xp:300,ico:'🌿',item:['Nuskintų žolelių','Herbs picked'],
+    hint:['užsidėkite peiliuką (mygtukas 🛠 arba klavišas O) ir skinkite augalus','equip the knife (🛠 button or key O) and pick plants'],
+    text:['Reikia vaistažolių tepalams. Užsidėk peiliuką ir nuskink 10 žolelių.','I need herbs for salves. Equip a knife and pick 10 herbs.'],
+    thanks:['Tikros gydančios žolelės! Imk už darbą.','Truly healing herbs! Take this for your work.'],reward:()=>({gold:250,mats:[['gherb',4]]})}};
+for(const id in SIDEQ){const q=SIDEQ[id];if(q.shopNpc){const sn=NPCS.find(x=>x.shop===q.shopNpc);if(sn)sn.sq=id;continue;}if(q.npc)continue;let p=q.at();if(q.zn&&!findPath(ZN_START.x,ZN_START.y,p.x,p.y+.9).length){try{const okP=(a,b)=>!NPCS.some(n=>dist(n.x,n.y,a+.5,b+.5)<2.5)&&findPath(ZN_START.x,ZN_START.y,a+.5,b+1.4).length>0&&findPath(ZN_START.x,ZN_START.y,a+.5,b+.5).length>0;const f=findSpot(p.x,p.y,okP);if(f)p=f;}catch(e){}}NPCS.push({name:q.name,role:q.kill?['Medžioklės užsakymai','Bounties']:q.craft?['Padeda su amatais','Craft help']:['Prašo pagalbos','Needs help'],x:p.x,y:p.y,shop:'side',side:id,look:q.look});}
 const sideSt=id=>P.side[id]||null;
 const qStack=id=>P.inv.find(i=>i&&i.kind==='qitem'&&i.q===id);
-const qCount=id=>{if(SIDEQ[id]&&SIDEQ[id].kill){const s=P.side[id];return s?Math.min(SIDEQ[id].count,s.k|0):0;}const it=qStack(id);return it?it.n:0;};
+const qCount=id=>{if(SIDEQ[id]&&(SIDEQ[id].kill||SIDEQ[id].craft)){const s=P.side[id];return s?Math.min(SIDEQ[id].count,s.k|0):0;}const it=qStack(id);return it?it.n:0;};
 const sideOf=n=>{let id=n.side||n.sq;while(SIDEQ[id].next&&sideSt(id)&&sideSt(id).done)id=SIDEQ[id].next;return id;};
 function sideReady(id){const s=sideSt(id);return!!(s&&!s.done&&qCount(id)>=SIDEQ[id].count);}
 function sideRewardText(q){const r=q.reward();const a=[];if(r.item)a.push(itemName(r.item));if(r.potHP)a.push(r.potHP+'× '+tr('gyvybės eliksyras','health potion'));if(r.potMP)a.push(r.potMP+'× '+tr('manos eliksyras','mana potion'));if(r.gold)a.push(r.gold+tr(' aukso',' gold'));if(r.mats)for(const[k,n]of r.mats)a.push(n+'× '+tx(MATS[k].name));if(r.items){const g={};for(const x of r.items){const nm=itemName(x);g[nm]=(g[nm]||0)+1;}for(const nm in g)a.push(g[nm]+'× '+nm);ITEMID-=r.items.length;}else ITEMID--;a.push(q.xp+' XP');return a.join(', ');}
@@ -4837,10 +4854,33 @@ function bucketFill(){const id=$i('fillBtn').dataset.q,q=SIDEQ[id];if(!id||!q||!
   banner(tr('Kibiras pripildytas! 🪣','Bucket filled! 🪣'),tr('Neškite vandenį girininkui Barzdiui','Bring the water to Barzdius the Forester'),'#9fd4ff');log(tr('Pripildėte kibirą šaltinio vandens.','You filled the bucket with spring water.'),'#9fd4ff');$i('fillBtn').classList.add('hidden');refreshQuest();refreshInv();save();}
 try{$i('fillBtn').onclick=()=>bucketFill();}catch(e){}
 function sideAccept(id){sfx('quest');P.side[id]={done:false};if(SIDEQ[id].axe){P.axe=1;banner(tr('Gavote kirvuką 🪓','You received an axe 🪓'),tr('Kirskite pažymėtus medžius','Chop the marked trees'),'#d8b07a');}if(SIDEQ[id].bucket&&!qStack(id)){const sl=P.inv.indexOf(null);if(sl>=0){P.inv[sl]={id:ITEMID++,kind:'qitem',q:id,n:0};log(tr('Gavote: Tuščias kibiras 🪣','Received: Empty bucket 🪣'),'#ff9a6a');refreshInv();}}ensureGather();log(tr('Nauja užduotis: ','New quest: ')+tx(SIDEQ[id].name)+' – '+tx(SIDEQ[id].item),'#f0d48a');refreshQuest();save();}
-function sideTurnIn(id){const q=SIDEQ[id],s=sideSt(id),st=qStack(id);if(!s||s.done||(q.kill?qCount(id)<q.count:(!st||st.n<q.count)))return;if(q.reward().items&&P.inv.filter(i=>!i).length<3){ITEMID-=4;log(tr('Inventoriuje trūksta vietos.','Not enough space in your inventory.'),'#ff7070');return;}const r=q.reward();
+function sideTurnIn(id){const q=SIDEQ[id],s=sideSt(id),st=qStack(id);if(!s||s.done||((q.kill||q.craft)?qCount(id)<q.count:(!st||st.n<q.count)))return;if(q.reward().items&&P.inv.filter(i=>!i).length<3){ITEMID-=4;log(tr('Inventoriuje trūksta vietos.','Not enough space in your inventory.'),'#ff7070');return;}const r=q.reward();
   s.done=true;if(st)P.inv[P.inv.indexOf(st)]=null;if(r.gold)P.gold+=r.gold;if(r.mats)for(const[k,n]of r.mats)addMat(k,n);if(r.item)invPut(r.item);if(r.items)for(const x of r.items)invPut(x);P.potHP+=r.potHP||0;P.potMP+=r.potMP||0;
   banner(tr('Užduotis atlikta!','Quest complete!'),tx(q.name));log(tx(q.name)+': „'+tx(q.thanks)+'“','#cdbb95');if(r.item)log(tr('Gavote: ','Received: ')+itemName(r.item),itemColor(r.item));if(r.items)log(tr('Gavote: ','Received: ')+r.items.length+'× '+itemName(r.items[0]),itemColor(r.items[0]));
   gainXp(q.xp);ensureGather();refreshQuest();refreshInv();save();openShop(shopOpen);}
+
+// ===== Katilas (virimas) =====
+const KATILA_RECIPES=[
+  {id:'chp',need:[['gfish',2]],name:['Kepta žuvis','Fried Fish'],ico:'🍲',desc:['+10% gyvybės, 5 min','+10% health, 5 min']},
+  {id:'cmp',need:[['gherb',2]],name:['Žolelių arbata','Herb Tea'],ico:'🍵',desc:['+10% manos, 5 min','+10% mana, 5 min']},
+  {id:'cxp',need:[['gfish',1],['gherb',1]],name:['Ypatinga sriuba','Special Soup'],ico:'🍜',desc:['+10% patirties, 5 min','+10% experience, 5 min']}
+];
+function openKatilas(n){shopOpen=n;let h=`<h2>🍲 ${tr('Katilas','Cauldron')} <button class="x" data-close="panelShop">×</button></h2><div class="qbox">`;
+  h+=`<div style="margin-bottom:8px">${tr('Suvirk žuvį ar žolelę ir gauk naudingą buffą.','Cook fish or herbs for a useful buff.')}</div>`;
+  for(const r of KATILA_RECIPES){const have=r.need.every(([k,c])=>matCount(k)>=c);
+    h+=`<div class="statrow2" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;margin-bottom:4px">
+      <div>${r.ico} <b>${tx(r.name)}</b><br><span style="font-size:11px;color:#cdbb95">${tx(r.desc)} · ${r.need.map(([k,c])=>c+'×'+MATS[k].ico).join(' + ')}</span></div>
+      <button ${have?'':'disabled'} data-cook="${r.id}">${tr('Virti','Cook')}</button></div>`;}
+  h+=`<div style="margin:10px 0 4px;border-top:1px solid rgba(201,164,92,.3);padding-top:8px;font-size:12px">${tr('Arba suvalgyk žalią – greita, bet trumpiau ir silpniau:','Or eat it raw – quick, but shorter and weaker:')}</div>`;
+  h+=`<div style="display:flex;gap:8px;margin-top:4px">
+    <button ${matCount('gfish')>=1?'':'disabled'} data-cook="raw_fish">🐟 ${tr('Suvalgyti žuvį','Eat fish')} (+10% HP, 2 min)</button>
+    <button ${matCount('gherb')>=1?'':'disabled'} data-cook="raw_herb">🌿 ${tr('Suvalgyti žolelę','Eat herb')} (+10% MP, 2 min)</button></div>`;
+  h+='</div>';pShop.innerHTML=h;pShop.classList.remove('hidden');}
+function doCook(id){if(!P)return;
+  if(id==='raw_fish'){if(matCount('gfish')<1)return;takeMat('gfish',1);applyLootBuff('lhp');openKatilas(shopOpen);refreshInv();save();return;}
+  if(id==='raw_herb'){if(matCount('gherb')<1)return;takeMat('gherb',1);applyLootBuff('lmp');openKatilas(shopOpen);refreshInv();save();return;}
+  const r=KATILA_RECIPES.find(x=>x.id===id);if(!r||!r.need.every(([k,c])=>matCount(k)>=c))return;
+  for(const[k,c]of r.need)takeMat(k,c);applyLootBuff(id);openKatilas(shopOpen);refreshInv();save();}
 
 // ===== Gamintojas (Užmaršties žemės) =====
 const ZCRAFT={name:['Gamintojas Dievaitis','Dievaitis the Crafter'],role:['Užmaršties daiktai','Oblivion gear'],x:0,y:0,shop:'zcraft'};
@@ -4947,6 +4987,15 @@ function helpTrackHTML(){if(!HELP.n||!HELP.acc||HELP.done)return'';const c=HELP.
 const BENCHES=[];
 function sitBench(n){if(!P||P.dead)return;closeShop&&closeShop();P.x=n.x;P.y=n.y;P.path=[];P.target=null;P.sit={x:P.x,y:P.y,f:n.face||1};P.face=n.face||1;if(!P.sitSeen){P.sitSeen=1;log(tr('Atsisėdote pailsėti. Sėdint gyvybė ir mana atsistato 3× greičiau. Pajudėkite – ir atsikelsite.','You sit down to rest. While sitting, health and mana recover 3× faster. Move to stand up.'),'#cdbb95');}}
 function benchSeat(){ctx.fillStyle='#6a4a2a';ctx.fillRect(-20,-3,40,4);ctx.fillStyle='#8a6438';ctx.fillRect(-20,-4,40,2);ctx.fillStyle='#3e2a16';ctx.fillRect(-18,1,3,7);ctx.fillRect(15,1,3,7);}
+function drawKatilas(n,cx,cy){ctx.save();ctx.translate(cx,cy);shadow(22,8);
+  ctx.fillStyle='#2a2420';ctx.fillRect(-4,-4,3,8);ctx.fillRect(3,-4,3,8);
+  const fl=.6+.4*Math.sin(time*6);glowOn('#ff9a3a',10*fl);ctx.fillStyle=`rgba(255,${120+Math.floor(60*fl)},40,${.7+.2*fl})`;ctx.beginPath();ctx.moveTo(-3,-4);ctx.quadraticCurveTo(-5,-10,-1,-12);ctx.quadraticCurveTo(2,-9,0,-6);ctx.quadraticCurveTo(3,-9,1,-13);ctx.quadraticCurveTo(5,-9,3,-4);ctx.closePath();ctx.fill();glowOff();
+  ctx.fillStyle='#4a4a52';ctx.beginPath();ctx.ellipse(0,-20,15,6,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#38383e';ctx.beginPath();ctx.moveTo(-15,-20);ctx.quadraticCurveTo(-18,-6,-8,2);ctx.lineTo(8,2);ctx.quadraticCurveTo(18,-6,15,-20);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#2a2a30';ctx.beginPath();ctx.ellipse(0,-20,15,5.5,0,0,Math.PI*2);ctx.fill();
+  const bub=.5+.5*Math.sin(time*3+1);ctx.fillStyle=`rgba(154,220,160,${.5+.3*bub})`;ctx.beginPath();ctx.ellipse(-3+Math.sin(time*2)*2,-21,5,2.2,0,0,Math.PI*2);ctx.fill();
+  if(GFX_MID){ctx.save();ctx.globalAlpha=.5+.3*fl;for(let i=0;i<3;i++){const t=(time*.8+i*.6)%2.4,a=1-t/2.4;ctx.fillStyle=`rgba(200,200,210,${a*.4})`;ctx.beginPath();ctx.arc(-2+i*2-t*2,-24-t*10,2+t*2,0,Math.PI*2);ctx.fill();}ctx.restore();}
+  ctx.restore();}
 function drawBench(n,cx,cy){ctx.save();ctx.translate(cx,cy);shadow(24,8);ctx.transform(1,.5*(n.face||1),0,1,0,0);ctx.fillStyle='#3e2a16';ctx.fillRect(-18,-6,3,12);ctx.fillRect(15,-6,3,12);ctx.fillStyle='#5a3e22';ctx.fillRect(-20,-26,40,4);ctx.fillRect(-20,-19,40,4);ctx.fillStyle='#3e2a16';ctx.fillRect(-18,-26,3,20);ctx.fillRect(15,-26,3,20);benchSeat();ctx.restore();
   if(n.lbl&&P&&dist(P.x,P.y,n.x,n.y)<9){label('🪑 '+tr('Poilsio ir pokalbių zona','Rest & Chat Area'),cx,cy-(P.sit?96:44),'#ffe0a0','bold 12px "Alegreya",sans-serif');}}
 function placeBenches(list){for(const[x,y,f,l]of list){const b={name:['',''],role:['',''],x,y,shop:'bench',bench:true,face:f,lbl:l};BENCHES.push(b);NPCS.push(b);}}
@@ -4984,6 +5033,7 @@ function ensureGather(){for(let i=ground.length-1;i>=0;i--){const g=ground[i];if
   const C0=q.gatherAt||TOWN,R2=q.spread||52,sep=q.sepG||(q.count>30?2.5:q.gatherAt?9:4),want=q.count-qCount(id)-already+(q.exact?2:q.count>30?12:5);if(want<=0)continue;const pts=[];let tries=0;while(pts.length<want&&tries<40000){tries++;const x=Math.floor(C0.x+(Math.random()-.5)*2.2*R2),y=Math.floor(C0.y+(Math.random()-.5)*2.2*R2);const d=dist(x,y,C0.x,C0.y);
     if(d<(q.minD!=null?q.minD:16)||d>R2||!inb(x,y)||(q.zn?(!inZN(x,y)||dist(x,y,Z_BOSS.x,Z_BOSS.y)<15||dist(x,y,Z_ENT.x,Z_ENT.y)<14||(q.band&&znBand(x+.5,y+.5)!==q.band)):(x>=WORLD||y>=WORLD))||(q.hidden&&!q.zn&&(dist(x,y,TOWN.x,TOWN.y)<30||dist(x,y,BOSS_POS.x,BOSS_POS.y)<12))||!walkable(x,y)||inTown(x,y)||onTrail(x,y)||(!q.gatherAt&&zoneAt(x+.5,y+.5).m!=='spider')||(q.nearTree&&![[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>objs[I(x+a,y+b)]===O_TREE))||pts.some(p=>dist(p.x,p.y,x,y)<sep))continue;pts.push({x,y});}
   for(const p of pts)ground.push({id:ITEMID++,item:{kind:'qitem',q:id},x:p.x+.5,y:p.y+.5,t:0,perm:true});}}
+function sideHarvest(type){if(!P)return;for(const id in SIDEQ){const q=SIDEQ[id],s=sideSt(id);if(!s||s.done||q.craft!==type)continue;if((s.k|0)<q.count){s.k=(s.k|0)+1;floatText(P.x,P.y-.6,'🎯 '+s.k+'/'+q.count,'#ffcf6a',13);if(s.k>=q.count)banner(tr('Užduotis paruošta!','Quest ready!'),tr('Grįžk pas ','Return to ')+tx(q.name),'#ffcf6a');refreshQuest();}}}
 function sideKill(m){for(const id in SIDEQ){const q=SIDEQ[id],s=sideSt(id);if(!s||s.done||q.target!==m.type)continue;if(q.kill){if((s.k|0)<q.count){s.k=(s.k|0)+1;floatText(m.x,m.y-.6,'🎯 '+s.k+'/'+q.count,'#ffcf6a',13);if(s.k>=q.count)banner(tr('Medžioklė baigta!','Bounty complete!'),tr('Grįžk pas Gediminą kaime','Return to Gediminas in the village'),'#ffcf6a');refreshQuest();}continue;}
   const onGround=ground.filter(g=>g.item.kind==='qitem'&&g.item.q===id).length;if(qCount(id)+onGround>=q.count)continue;
   if(rnd()<q.chance*(m.elite?2:1))ground.push({id:ITEMID++,item:{kind:'qitem',q:id},x:m.x+(rnd()-.5)*.8,y:m.y+(rnd()-.5)*.8,t:0});}}
@@ -5078,21 +5128,21 @@ function gainCraftXp(key,n){if(!P||!P.craft||!P.craft[key])return;const c=P.craf
     log(tx(CRAFT_INFO[key].name)+tr(' – naujas lygis: ',' – new level: ')+c.lvl,'#9cff9c');}}
 
 /* --- Rinkimo taškai (medžiai / akmenys / tvenkinių pakrantės / augalai) --- */
-const GNODE_TIERS=[{req:1,rMin:14,rMax:55,xp:8,amt:1},{req:15,rMin:55,rMax:110,xp:16,amt:2},{req:30,rMin:110,rMax:200,xp:28,amt:3}];
+const GNODE_TIERS=[{req:1,rMin:14,rMax:55,xp:8,amt:1,dur:5},{req:15,rMin:55,rMax:110,xp:16,amt:2,dur:2.5},{req:30,rMin:110,rMax:200,xp:28,amt:3,dur:1}];
 const GNODE_RESP=30,GNODE_PER_TIER=6;
 function genGNodesObj(seed,objConst){const R=mulberry32(seed),out=[];
   for(const tier of GNODE_TIERS){let got=0,tries=0;while(got<GNODE_PER_TIER&&tries<50000){tries++;
     const x=Math.floor(R()*WORLD),y=Math.floor(R()*WORLD);if(!inb(x,y)||objs[I(x,y)]!==objConst)continue;
     const d=dist(x+.5,y+.5,TOWN.x,TOWN.y);if(d<tier.rMin||d>=tier.rMax)continue;
     if(out.some(p=>dist(p.x,p.y,x+.5,y+.5)<6))continue;
-    out.push({x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt});got++;}}
+    out.push({x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt,dur:tier.dur});got++;}}
   return out;}
 function genGNodesFree(seed){const R=mulberry32(seed),out=[];
   for(const tier of GNODE_TIERS){let got=0,tries=0;while(got<GNODE_PER_TIER&&tries<50000){tries++;
     const x=Math.floor(R()*WORLD),y=Math.floor(R()*WORLD);if(!walkable(x,y)||inTown(x,y)||onTrail(x,y)||tiles[I(x,y)]!==T_GRASS)continue;
     const d=dist(x+.5,y+.5,TOWN.x,TOWN.y);if(d<tier.rMin||d>=tier.rMax)continue;
     if(out.some(p=>dist(p.x,p.y,x+.5,y+.5)<6))continue;
-    out.push({x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt});got++;}}
+    out.push({x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt,dur:tier.dur});got++;}}
   return out;}
 function genGNodesShore(seed){const R=mulberry32(seed),out=[];
   for(const tier of GNODE_TIERS){let got=0,tries=0;while(got<GNODE_PER_TIER&&tries<80000){tries++;
@@ -5100,17 +5150,17 @@ function genGNodesShore(seed){const R=mulberry32(seed),out=[];
     if(![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>inb(x+dx,y+dy)&&tiles[I(x+dx,y+dy)]===T_WATER))continue;
     const d=dist(x+.5,y+.5,TOWN.x,TOWN.y);if(d<tier.rMin||d>=tier.rMax)continue;
     if(out.some(p=>dist(p.x,p.y,x+.5,y+.5)<6))continue;
-    out.push({x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt});got++;}}
+    out.push({x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt,dur:tier.dur});got++;}}
   return out;}
 const GNODES={wood:genGNodesObj(810401,O_TREE),stone:genGNodesObj(810402,O_ROCK),fish:genGNodesShore(810403),herb:genGNodesFree(810404)};
 function nodeReady(type,i){const k=type+'_'+i,t=P.nodeCd&&P.nodeCd[k];return!t||Date.now()-t>=GNODE_RESP*1000;}
 function nodeVisible(type,i){if(!P||P.toolOn!==type||layerOf(P.x,P.y)!=='w')return false;const nd=GNODES[type]&&GNODES[type][i];if(!nd)return false;if(P.craft[type].lvl<nd.req)return false;return nodeReady(type,i);}
-function startHarvest(type,i){if(!nodeVisible(type,i))return;P.harvest={type,i,t:0,dur:2.5};}
+function startHarvest(type,i){if(!nodeVisible(type,i))return;const nd=GNODES[type][i];P.harvest={type,i,t:0,dur:nd.dur||2.5};}
 function updateHarvest(dt){const h=P&&P.harvest;if(!h)return;
   if(P.dead||(P.path&&P.path.length)||!nodeVisible(h.type,h.i)){P.harvest=null;return;}
   h.t+=dt;if(h.t>=h.dur){finishHarvest(h.type,h.i);P.harvest=null;}}
 function finishHarvest(type,i){const nd=GNODES[type]&&GNODES[type][i];if(!nd)return;const info=CRAFT_INFO[type];
-  P.nodeCd[type+'_'+i]=Date.now();addMat(info.matKey,nd.amt);gainCraftXp(type,nd.xp);
+  P.nodeCd[type+'_'+i]=Date.now();addMat(info.matKey,nd.amt);gainCraftXp(type,nd.xp);sideHarvest(type);
   floatText(nd.x,nd.y,'+'+nd.amt+' '+MATS[info.matKey].ico,'#d8b07a',14);sfx('pickup');save();}
 function drawGNodes(){if(!P||layerOf(P.x,P.y)!=='w'||!P.toolOn)return;const type=P.toolOn,arr=GNODES[type]||[],info=CRAFT_INFO[type];
   arr.forEach((nd,i)=>{const d=dist(P.x,P.y,nd.x,nd.y);if(d>16)return;const[sx,sy]=toScreen(nd.x,nd.y);if(sx<-40||sx>W+40||sy<-60||sy>H+40)return;
@@ -5543,6 +5593,7 @@ function openTattoo(n){if(!isZyle()){n.say={txt:tr('Šią tatuiruotę piešiu ti
 const HORSE=(()=>{const h=findSpot(21,17,(x,y)=>inTown(x,y)&&!onTrail(x,y)&&!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<2));const o={x:h.x,y:h.y,shop:'horse',face:1,priv:()=>isHorseOwner()};Object.defineProperty(o,'name',{get:()=>P&&dragonName(P.name)?['Drakonas','Dragon']:P&&uniName(P.name)?['Vienaragis Aušrinė','Ausrine the Unicorn']:['Baltasis žirgas','White Horse'],set:()=>{}});Object.defineProperty(o,'role',{get:()=>P&&dragonName(P.name)?['Tik Alexito drakonas',"Alexito's very own dragon"]:P&&uniName(P.name)?['Tik Anželikos vienaragis',"Anzelika's very own unicorn"]:['Tavo žirgas','Your horse'],set:()=>{}});return o;})();NPCS.push(HORSE);
 const MOUNTSHOP=(()=>{const h=findSpot(30,14,(x,y)=>inTown(x,y)&&!onTrail(x,y)&&!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<2));return{name:['Žirgyno prekeivis Tomas','Tomas the Mount Dealer'],role:['Mountai (parduotuvė)','Mounts (shop)'],x:h.x,y:h.y,shop:'mountshop',face:-1};})();NPCS.push(MOUNTSHOP);
 const XMAS_TREE=(()=>{const h=findSpot(13,15,(x,y)=>inTown(x,y)&&!onTrail(x,y)&&!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<2));return{name:['Kalėdų eglutė','Christmas Tree'],role:['Dovanos','Gifts'],x:h.x,y:h.y,shop:'xmas',xmas:true};})();NPCS.push(XMAS_TREE);
+const KATILAS=(()=>{const h=findSpot(15,15,(x,y)=>inTown(x,y)&&!onTrail(x,y)&&!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<2));return{name:['Katilas','Cauldron'],role:['Virimas','Cooking'],x:h.x,y:h.y,shop:'katilas',katilas:true};})();NPCS.push(KATILAS);
 function findSpotTown(x,y,pred){for(let r=0;r<20;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const xx=Math.floor(x)+dx,yy=Math.floor(y)+dy;
   if(walkable(xx,yy)&&(!pred||pred(xx,yy))&&walkable(xx,yy+1))return{x:xx+.5,y:yy+.5};}return{x:x+.5,y:y+.5};}
 (function placeXmasSnowmen(){const spots=[[12,6],[28,6],[35,14],[30,21],[8,16],[5,25],[8,33],[20,28],[74,72],[80,76]];
@@ -6454,7 +6505,7 @@ function bookTrade(slot){if((P.books|0)<BOOK_N)return;const sl=P.inv.indexOf(nul
   const it=makeItem(slot,bookTier(),P.cls);it.plus=7;it.exc=true;P.inv[sl]=it;P.books-=BOOK_N;sfx('enchant_ok');effects.push({type:'enchant',x:P.x,y:P.y,t:0,dur:1.2,col:'#ff6ad5'});
   banner(itemName(it),tr('Burtininkas Vaidotas nukalė tau galingą daiktą!','Vaidotas the Wizard forged you a mighty item!'),'#ff8ae0');log('📕 → '+itemName(it),'#ff8ae0');pShop.classList.add('hidden');shopOpen=null;refreshInv();refreshQuest();save();}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-book],#bookShop');if(!b||!P||!shopOpen)return;if(b.id==='bookShop'){const n=shopOpen;n._shopOnly=true;openShop(n);return;}bookTrade(b.dataset.book);});
-function openShop(n){if(n.shop==='folk'){n.say={txt:tx(FOLK_LINES[Math.floor(Math.random()*FOLK_LINES.length)]),t:0};n.sayT=9;return;}if(n.shop==='zcraft')return openZCraft(n);if(n.shop==='gdcraft')return openGDCraft(n);if(n.shop==='skillm')return openSkillMaster(n);if(n.shop==='help')return openHelp(n);if(n.shop==='bench')return sitBench(n);if(n.shop==='cat')return petCat(n);if(n.shop==='dog')return petDog(n);if(n.shop==='bank')return openBank(n);if(n.shop==='guide')return openGuide(n);if(n.shop==='captain')return openCaptain(n);if(n.shop==='arena')return openArena(n);if(n.shop==='legend')return openLegend(n);if(n.shop==='tattoo')return openTattoo(n);if(n.shop==='horse'){if(isHorseOwner()){mountHorse(true);}else{n.say={txt:tr('Šis žirgas klauso tik savo šeimininko.','This horse obeys only its owner.'),t:0};}return;}if(n.shop==='mountshop')return openPremiumShop();if(n.shop==='xmas')return openXmasTree(n);if(n.shop==='snowman')return openXmasSnowman(n);if(n.shop==='legstat'){log('★ '+n.leg.n+' · '+tr('lygis ','level ')+n.leg.l+(n.leg.t?' · '+new Date(n.leg.t).toLocaleDateString():''),'#ffd86a');return;}if(n.shop==='train')return openTrain(n);if(n.shop==='side')return openSide(n);if(n.shop==='quest')return openQuest(n);if(n.shop==='craft')return openCraft(n);if(n.shop==='mage'&&(P.books|0)>=BOOK_N&&!n._shopOnly)return openBooks(n);n._shopOnly=false;shopOpen=n;const def=SHOP_DEF[n.shop];shopList=def.list();
+function openShop(n){if(n.shop==='folk'){n.say={txt:tx(FOLK_LINES[Math.floor(Math.random()*FOLK_LINES.length)]),t:0};n.sayT=9;return;}if(n.shop==='zcraft')return openZCraft(n);if(n.shop==='gdcraft')return openGDCraft(n);if(n.shop==='skillm')return openSkillMaster(n);if(n.shop==='help')return openHelp(n);if(n.shop==='bench')return sitBench(n);if(n.shop==='cat')return petCat(n);if(n.shop==='dog')return petDog(n);if(n.shop==='bank')return openBank(n);if(n.shop==='guide')return openGuide(n);if(n.shop==='captain')return openCaptain(n);if(n.shop==='arena')return openArena(n);if(n.shop==='legend')return openLegend(n);if(n.shop==='tattoo')return openTattoo(n);if(n.shop==='horse'){if(isHorseOwner()){mountHorse(true);}else{n.say={txt:tr('Šis žirgas klauso tik savo šeimininko.','This horse obeys only its owner.'),t:0};}return;}if(n.shop==='mountshop')return openPremiumShop();if(n.shop==='xmas')return openXmasTree(n);if(n.shop==='katilas')return openKatilas(n);if(n.shop==='snowman')return openXmasSnowman(n);if(n.shop==='legstat'){log('★ '+n.leg.n+' · '+tr('lygis ','level ')+n.leg.l+(n.leg.t?' · '+new Date(n.leg.t).toLocaleDateString():''),'#ffd86a');return;}if(n.shop==='train')return openTrain(n);if(n.shop==='side')return openSide(n);if(n.shop==='quest')return openQuest(n);if(n.shop==='craft')return openCraft(n);if(n.shop==='mage'&&(P.books|0)>=BOOK_N&&!n._shopOnly)return openBooks(n);n._shopOnly=false;shopOpen=n;const def=SHOP_DEF[n.shop];shopList=def.list();
   let h=`<h2>${tx(n.name)} <button class="x" data-close="panelShop">×</button></h2><div class="sub2" style="margin-bottom:6px">${tx(def.quote)}</div><button id="sellBtn" class="sbtn" style="width:100%;margin:2px 0 8px;padding:7px;font-size:14px;${sellMode?'background:#6a5418;border-color:#ffd84a;color:#ffe9a0':''}">${sellMode?tr('💰 Pardavimo režimas ĮJUNGTAS – spauskite daiktą inventoriuje','💰 Sell mode ON – click an item in your inventory'):tr('💰 Parduoti savo daiktus','💰 Sell your items')}</button>${(()=>{if(!n.sq||!P)return'';const sq=sideOf(n);if(sideSt(sq)&&sideSt(sq).done)return'';return P.lvl>=SIDEQ[sq].lvl?sideBox(sq):`<div class="qbox sub2">📜 ${tr('Turiu tau darbo, bet grįžk, kai pasieksi ','I have a job for you, but come back at level ')}${SIDEQ[sq].lvl}${tr(' lygį.','.')}</div>`;})()}${n.shop==='smith'?gemOutHTML():''}<div class="shoplist">`;
   shopList.forEach((it,i)=>{const rq=reqLvl(it);h+=`<div class="shoprow" data-si="${i}"><span class="sico">${iconImg(it)}</span><span class="n" style="color:${isPot(it)?'#e9dfc8':itemColor(it)}">${itemName(it)}<br><span class="sub2">${fmtG(buyPrice(it))} ${tr('aukso','gold')}${rq?` · ${tr('lygis','level')} ${rq}`:''}</span></span><button class="sbtn" data-buy="${i}" data-n="1">${tr('Pirkti','Buy')}</button>${isPot(it)?`<button class="sbtn" data-buy="${i}" data-n="10">×10</button>`:''}</div>`;});
   h+=`</div><div class="hint">${n.shop==='smith'||n.shop==='armor'?tr('Parduodami bronzos, sidabro ir plieno komplektai. Aukštesnius tenka pasigaminti pas meistrą Jurgį, rasti arba gauti už užduotis. ','Bronze, silver and steel sets are sold here. Higher sets must be crafted by Jurgis, found or earned from quests. '):''}${(TOUCH?tr('Parduoti: įjunkite „Parduoti savo daiktus“ arba palaikykite pirštą ant daikto inventoriuje.','To sell: turn on “Sell your items” or press and hold an item in your inventory.'):tr('Parduoti: įjunkite „Parduoti savo daiktus“ arba spauskite dešiniu pelės mygtuku ant daikto inventoriuje.','To sell: turn on “Sell your items” or right-click an item in your inventory.'))}</div>`;
@@ -6475,6 +6526,7 @@ pShop.addEventListener('click',e=>{const id=e.target.id;if(id==='sellBtn'){sellM
   if(id==='gEnd'){guideEnd();return;}
   if(id==='sAccept'){sideAccept(sideOf(shopOpen));openShop(shopOpen);return;}
   if(id==='sTurn'){sideTurnIn(sideOf(shopOpen));return;}
+  const kb2=e.target.closest('[data-cook]');if(kb2){doCook(kb2.dataset.cook);return;}
   const cb=e.target.closest('[data-craft]');if(cb){doCraft(+cb.dataset.craft,cb.dataset.slot);return;}
   const b=e.target.closest('[data-buy]');if(!b)return;const it=shopList[+b.dataset.buy],n=+b.dataset.n,cost=buyPrice(it)*n;
   if(P.gold<cost){log(tr('Neužtenka aukso.','Not enough gold.'),'#ff7070');return;}
