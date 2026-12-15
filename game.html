@@ -795,6 +795,9 @@ function setLang(l){LANG=l;try{localStorage.setItem('sz_lang',l);}catch(e){}appl
 const cv=$i('game');let ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,vignette=null,TLOW=0;
 let GFX_HI=(()=>{try{return localStorage.getItem('sz_gfx')!=='0';}catch(e){return true;}})();let GFX_MID=(()=>{try{const v=localStorage.getItem('sz_gfx');if(v)return v==='2';return TOUCH;/*telefonams be išsaugoto pasirinkimo – iškart lengva grafika (30fps), kad neatsiliktų aukšto dažnio ekranuose*/}catch(e){return TOUCH;}})();
+/* UHD: papildomas pasirinkimas aukštos tankio (devicePixelRatio) ekranams – pašalina 2x raiškos ribą, piešia beveik natūralia ekrano raiška (iki 3x), bet reikalauja daugiau GPU/CPU */
+let GFX_UHD=(()=>{try{return localStorage.getItem('sz_gfx')==='3';}catch(e){return false;}})();
+const SPR_DPR_MAX=()=>GFX_UHD?3:2;
 var LSC=2;
 // "Greita" grafika (GFX_MID) visiškai išjungia canvas shadowBlur švytėjimo efektus – Safari/WebKit
 // juos apdoroja programiškai ir daug lėčiau nei Chrome, todėl net sumažinus raišką jie vis tiek laguoja.
@@ -805,7 +808,7 @@ var LSC=2;
 let VZ=1;
 const SAFARI=(()=>{try{return /^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent);}catch(e){return false;}})();
 function resize(){if(!innerWidth||!innerHeight)return;let fsNow=false;try{fsNow=!!(document.fullscreenElement||document.webkitFullscreenElement);}catch(e){}
-  DPR=Math.min(window.devicePixelRatio||1,TOUCH?1.25:(SAFARI&&fsNow)?1.1:GFX_MID?1:GFX_HI?2:1);LSC=GFX_MID?3:2;VZ=TOUCH?.78:EMBW()?.82:1;W=innerWidth/VZ;H=innerHeight/VZ;if(typeof lightCv!=='undefined'){lightCv.width=Math.ceil(W/LSC);lightCv.height=Math.ceil(H/LSC);}cv.width=Math.round(innerWidth*DPR);cv.height=Math.round(innerHeight*DPR);cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';
+  DPR=Math.min(window.devicePixelRatio||1,TOUCH?1.25:(SAFARI&&fsNow)?1.1:GFX_MID?1:GFX_UHD?3:GFX_HI?2:1);LSC=GFX_MID?3:2;VZ=TOUCH?.78:EMBW()?.82:1;W=innerWidth/VZ;H=innerHeight/VZ;if(typeof lightCv!=='undefined'){lightCv.width=Math.ceil(W/LSC);lightCv.height=Math.ceil(H/LSC);}cv.width=Math.round(innerWidth*DPR);cv.height=Math.round(innerHeight*DPR);cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';
   const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');vignette=g;}
 const lightCv=document.createElement('canvas'),lctx=lightCv.getContext('2d');
 const LSPR=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.45,'rgba(0,0,0,.65)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return c;})();
@@ -1562,7 +1565,7 @@ function drawDungeonMarks(){if(inCELLP()){const[sx,sy]=toScreen(CELL_GATE.x+.5,C
       label('☠ '+tx(dg.name),sx,sy-142,`rgb(${Math.min(255,gl[0]+60)},${Math.min(255,gl[1]+60)},${Math.min(255,gl[2]+60)})`,'bold 15px Almendra,serif');label(tr('Lygis ','Level ')+dg.lvl,sx,sy-126,'#cdbb95','12px "Alegreya",sans-serif');}}}
 const CAVE_C=new Map();
 const CAVE_TH={web:{glow:[170,90,255],eye:'#ff2a2a',eyes:8,deco:'web'},den:{glow:[255,140,40],eye:'#ffd23a',eyes:2,deco:'den'},crypt:{glow:[90,170,255],eye:'#9fe0ff',eyes:2,deco:'crypt'},barrows:{glow:[120,210,255],eye:'#c8f4ff',eyes:2,deco:'barrows'},forge:{glow:[255,70,20],eye:'#ffcf3a',eyes:2,deco:'forge'},raid:{glow:[255,60,10],eye:'#ff3a1a',eyes:2,deco:'raid'}};
-function caveStatic(dg){const key=dg.id+'|'+DPR;let c=CAVE_C.get(key);if(c)return c;const CW=230,CH=190,OX=115,OY=158,TD=Math.min(DPR,1.5);
+function caveStatic(dg){const key=dg.id+'|'+DPR;let c=CAVE_C.get(key);if(c)return c;const CW=230,CH=190,OX=115,OY=158,TD=Math.min(DPR,SPR_DPR_MAX());
   const cv2=document.createElement('canvas');cv2.width=Math.ceil(CW*TD);cv2.height=Math.ceil(CH*TD);const c2=cv2.getContext('2d');c2.setTransform(TD,0,0,TD,OX*TD,OY*TD);
   const sv=ctx;ctx=c2;const R=mulberry32(4242+dg.id.length*97+dg.id.charCodeAt(0)*13),th=CAVE_TH[dg.id]||CAVE_TH.crypt,wc=dg.wall||['#4a4650','#2e2b33','#3a3640'],gl=th.glow;
   const rock=(x,y,rw,rh,light)=>{const n=9,pts=[];for(let k=0;k<n;k++){const a=Math.PI+k/(n-1)*Math.PI,r=.78+R()*.3;pts.push(x+Math.cos(a)*rw*r,y+Math.sin(a)*rh*r);}pts.push(x+rw*.95,y+3,x-rw*.95,y+3);
@@ -2354,8 +2357,8 @@ function drawTorch2(h,cx,cy){const fl=Math.sin(time*9+h*7)*.5+Math.sin(time*23+h
   if(!GFX_HI){shadow(9,4);drawTorchBody(h);const f=Math.sin(time*18+h*10)*2;poly([-5,-42,5,-42,1,-56-f],'#ff8a1a');poly([-3,-42,3,-42,0,-51-f],'#ffe07a');return;}
   shadow(9,4);
   let tc=TORCH_CACHE.get(h);if(!tc){tc={cv:document.createElement('canvas')};TORCH_CACHE.set(h,tc);}
-  const _niv=GFX_MID?24:16,_blit=tc.ready&&((FRAME+(tc.k||(tc.k=1+Math.floor(Math.random()*(_niv-1)))))%_niv)!==0&&tc.dp===Math.min(DPR,1.5);
-  if(!_blit){const dp=tc.dp=Math.min(DPR,1.5),w=Math.ceil(116*dp),h2=Math.ceil(116*dp);if(tc.cv.width!==w||tc.cv.height!==h2){tc.cv.width=w;tc.cv.height=h2;}
+  const _niv=GFX_MID?24:16,_blit=tc.ready&&((FRAME+(tc.k||(tc.k=1+Math.floor(Math.random()*(_niv-1)))))%_niv)!==0&&tc.dp===Math.min(DPR,SPR_DPR_MAX());
+  if(!_blit){const dp=tc.dp=Math.min(DPR,SPR_DPR_MAX()),w=Math.ceil(116*dp),h2=Math.ceil(116*dp);if(tc.cv.width!==w||tc.cv.height!==h2){tc.cv.width=w;tc.cv.height=h2;}
     const k=tc.cv.getContext('2d'),oc=ctx;
     if(!k){drawTorchBody(h);const f=Math.sin(time*18+h*10)*2;poly([-5,-42,5,-42,1,-56-f],'#ff8a1a');poly([-3,-42,3,-42,0,-51-f],'#ffe07a');return;}
     try{k.setTransform(1,0,0,1,0,0);k.clearRect(0,0,w,h2);k.setTransform(dp,0,0,dp,58*dp,108*dp);ctx=k;
@@ -2910,7 +2913,7 @@ function heroKey(walking){const E=P.eq,sig=k=>{const it=E[k];return it?(it.kind[
 
 /* ===== Veikėjų piešimas v2: kontūras, šviesa, veidas ===== */
 const CH2={pcv:document.createElement('canvas'),scv:document.createElement('canvas'),W:150,H:175};CH2.p=CH2.pcv.getContext('2d');CH2.s=CH2.scv.getContext('2d');
-function charBegin(cx,cy){const o={cx,cy,old:ctx,dpr:Math.min(DPR,1.5)};if(!GFX_HI||ctx===MBG.c||(ctx.canvas&&ctx.canvas.id==='hHero')||(ctx===_mainCtx()&&(cx<-90||cx>W+90||cy<-60||cy>H+200))){o.skip=1;return o;}const dp=o.dpr,w=Math.ceil(CH2.W*dp),h=Math.ceil(CH2.H*dp);if(CH2.pcv.width!==w||CH2.pcv.height!==h){CH2.pcv.width=CH2.scv.width=w;CH2.pcv.height=CH2.scv.height=h;}
+function charBegin(cx,cy){const o={cx,cy,old:ctx,dpr:Math.min(DPR,SPR_DPR_MAX())};if(!GFX_HI||ctx===MBG.c||(ctx.canvas&&ctx.canvas.id==='hHero')||(ctx===_mainCtx()&&(cx<-90||cx>W+90||cy<-60||cy>H+200))){o.skip=1;return o;}const dp=o.dpr,w=Math.ceil(CH2.W*dp),h=Math.ceil(CH2.H*dp);if(CH2.pcv.width!==w||CH2.pcv.height!==h){CH2.pcv.width=CH2.scv.width=w;CH2.pcv.height=CH2.scv.height=h;}
   const p=CH2.p;p.setTransform(1,0,0,1,0,0);p.globalAlpha=1;p.globalCompositeOperation='source-over';p.filter='none';p.clearRect(0,0,w,h);p.setTransform(dp,0,0,dp,(CH2.W/2-cx)*dp,(CH2.H-45-cy)*dp);ctx=p;return o;}
 const _mainCtx=()=>cv.getContext('2d');
 function charEnd(o){if(o.skip)return;const p=CH2.p,s=CH2.s,w=CH2.pcv.width,h=CH2.pcv.height;ctx=o.old;
@@ -3293,7 +3296,7 @@ function folkProp(o,A){const p=o.pose,H=A.Hn,sc=o.staffC||'#5a3e24';
   else if(p==='rod'){ctx.strokeStyle='#7a5a34';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(H[0]-2,H[1]+3);ctx.quadraticCurveTo(H[0]+8,H[1]-20,H[0]+18,H[1]-28);ctx.stroke();ctx.strokeStyle='rgba(230,230,230,.6)';ctx.lineWidth=.4;line(H[0]+18,H[1]-28,H[0]+19,H[1]-6+Math.sin(time*1.4));
     ctx.save();ctx.translate(-5,-16);ctx.rotate(1.3);ctx.fillStyle='#7a9aa8';ctx.beginPath();ctx.ellipse(0,0,4.4,1.8,0,0,6.283);ctx.fill();poly([4,0,6.6,-1.8,6.6,1.8],'#6a8a98');circ(-2.6,-.4,.4,'#111');ctx.restore();}
   else if(p==='square'){ctx.fillStyle='#c8a86a';ctx.save();ctx.translate(H[0]+1,H[1]);ctx.rotate(-.2);ctx.fillRect(-1,-10,2,12);ctx.fillRect(-1,-10,9,2);ctx.fillStyle='#5a3a1e';for(let k=0;k<4;k++)ctx.fillRect(.2,-8+k*2.4,.6,.6);ctx.restore();}}
-function folkBlit(n){const D=Math.min(DPR,1.5);if(!n._sk||n._skD!==D||(FRAME+(n._k|0))%10===0){const c=n._sk||(n._sk=document.createElement('canvas'));c.width=120*D;c.height=150*D;const x=c.getContext('2d'),old=ctx;ctx=x;try{x.setTransform(D,0,0,D,60*D,128*D);drawFolk(n);}finally{ctx=old;}n._skD=D;}ctx.drawImage(n._sk,-60,-128,120,150);}
+function folkBlit(n){const D=Math.min(DPR,SPR_DPR_MAX());if(!n._sk||n._skD!==D||(FRAME+(n._k|0))%10===0){const c=n._sk||(n._sk=document.createElement('canvas'));c.width=120*D;c.height=150*D;const x=c.getContext('2d'),old=ctx;ctx=x;try{x.setTransform(D,0,0,D,60*D,128*D);drawFolk(n);}finally{ctx=old;}n._skD=D;}ctx.drawImage(n._sk,-60,-128,120,150);}
 function drawFolk(n,nf){const o=n.spec||folkSpec(n);o._ph=n.x*1.7;const bl=!nf&&(time*.37+n.x)%4.3<.13;
   ctx.save();if(P&&!nf){const dx=(P.x-P.y)-(n.x-n.y);if(dx<-.4)ctx.scale(-1,1);}
   if(o.cloak)folkCloak(o);
@@ -3497,7 +3500,7 @@ function drawSpiderReal(m,kind,a){const q=kind==='squeen',cave=kind==='cspider'|
     if(q){ctx.strokeStyle=C.hair;ctx.lineWidth=.5;for(let k=1;k<4;k++){const t=k/4,x=L.A[0]+(L.K[0]-L.A[0])*t,y=L.A[1]+(L.K[1]-L.A[1])*t;line(x,y,x+(L.sd>0?.8:-.8),y-1.4);const x2=L.K[0]+(L.T[0]-L.K[0])*t,y2=L.K[1]+(L.T[1]-L.K[1])*t;line(x2,y2,x2+.6,y2-1.2);}}};
   for(const L of legs)if(L.sd<0)drawLeg(L);
   const ce=P3(3.2,0,6+bob),cry=q?5:4.4;
-  {const key=kind+'|'+DPR;let sp=SPIDER_SPR.get(key);if(!sp){const W2=50,H2=36,cv2=document.createElement('canvas'),D2=Math.min(DPR,2);cv2.width=Math.ceil(W2*D2);cv2.height=Math.ceil(H2*D2);const c2=cv2.getContext('2d');c2.setTransform(D2,0,0,D2,26*D2,24*D2);const sv=ctx,st=time;ctx=c2;time=0;try{spiderBody(m,kind,q,C,P3,0);}finally{ctx=sv;time=st;}sp={cv:cv2,W2,H2};SPIDER_SPR.set(key,sp);}
+  {const key=kind+'|'+DPR;let sp=SPIDER_SPR.get(key);if(!sp){const W2=50,H2=36,cv2=document.createElement('canvas'),D2=Math.min(DPR,SPR_DPR_MAX());cv2.width=Math.ceil(W2*D2);cv2.height=Math.ceil(H2*D2);const c2=cv2.getContext('2d');c2.setTransform(D2,0,0,D2,26*D2,24*D2);const sv=ctx,st=time;ctx=c2;time=0;try{spiderBody(m,kind,q,C,P3,0);}finally{ctx=sv;time=st;}sp={cv:cv2,W2,H2};SPIDER_SPR.set(key,sp);}
     ctx.drawImage(sp.cv,-26,-24-bob,sp.W2,sp.H2);
     const ab=P3(-7.5,0,7+bob),ce=P3(3.2,0,6+bob),crx=q?6.4:5.6;
     if(cave&&!q){const pu=.4+.3*Math.sin(time*2.5+m.id);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=pu;ctx.strokeStyle='rgba(120,220,255,.9)';ctx.lineWidth=1.1;for(let k=0;k<3;k++){const yy=ab[1]-3.5+k*3.4;ctx.beginPath();ctx.moveTo(ab[0]-6.5,yy+1);ctx.quadraticCurveTo(ab[0],yy-1.6,ab[0]+6.5,yy+1);ctx.stroke();}ctx.restore();}
@@ -3742,7 +3745,7 @@ function mon3Outline(src,TD){const W=src.width,H=src.height,o=document.createEle
 const LO_TINT={lape:'sepia(1) saturate(5) hue-rotate(320deg) brightness(.95)',ragana:'sepia(1) saturate(4) hue-rotate(220deg) brightness(.85)',lokys:'sepia(.6) saturate(1.5) brightness(.55) contrast(1.1)',trolis:'sepia(1) saturate(3) hue-rotate(70deg) brightness(.8)',salamandra:'sepia(1) saturate(5) hue-rotate(340deg) brightness(1.05)',jriteris:'brightness(.35) contrast(1.3) saturate(.4)'};
 function mon3Draw(m,a){const f=MON3[m.t.look||m.type];if(!f||!GFX_HI)return false;const mv=!!m.moving,N=mv?8:6,ph=((a/6.2832)%1+1)%1,fi=Math.floor(ph*N),aq=m.atk>0?Math.min(3,1+Math.floor(m.atk*20)):0,s=mSize(m),sq=Math.max(1,Math.round(s*4)/4);
   const key=(m.t.look||m.type)+'|'+m.type+'|'+(mv?1:0)+'|'+fi+'|'+aq+'|'+sq+'|'+DPR;let c=MON3_C.get(key);
-  if(!c){if(MON3_B>=4)return false;MON3_B++;const TD=Math.min(DPR,1.5)*sq,CW=150,CHh=130,OX=75,OY=112;const cv=document.createElement('canvas');cv.width=Math.ceil(CW*TD);cv.height=Math.ceil(CHh*TD);const c2=cv.getContext('2d');c2.setTransform(TD,0,0,TD,OX*TD,OY*TD);
+  if(!c){if(MON3_B>=4)return false;MON3_B++;const TD=Math.min(DPR,SPR_DPR_MAX())*sq,CW=150,CHh=130,OX=75,OY=112;const cv=document.createElement('canvas');cv.width=Math.ceil(CW*TD);cv.height=Math.ceil(CHh*TD);const c2=cv.getContext('2d');c2.setTransform(TD,0,0,TD,OX*TD,OY*TD);
     if(m.t.hue&&('filter' in c2))c2.filter=`hue-rotate(${m.t.hue}deg) saturate(1.15)`;const sv=ctx;ctx=c2;try{f(fi/N*6.2832,Math.sin(fi/N*6.2832),mv,aq/20,m);}catch(e){ctx=sv;return false;}ctx=sv;c={cv:mon3Outline(cv,TD),w:CW,h:CHh,ox:OX,oy:OY};MON3_C.set(key,c);if(MON3_C.size>400){const k0=MON3_C.keys().next().value;MON3_C.delete(k0);}}
   else{MON3_C.delete(key);MON3_C.set(key,c);}
   ctx.drawImage(c.cv,-c.ox,-c.oy,c.w,c.h);return true;}
@@ -4363,7 +4366,7 @@ function groundDecor(x0,y0){const ow=!(inZN(x0+6,y0+6));
     else if(!objs[i]&&h2<.05&&z<.7){gPebble(sx+(R()-.5)*16,sy+(R()-.5)*6,1.6+R(),'#8a8680');}}}
 /* tvoros */
 const FENCE_SPR=new Map();
-function fenceSprite(x,y){const key=x+','+y+'|'+DPR;let c=FENCE_SPR.get(key);if(c)return c;const D=Math.min(DPR,2),Wd=68,Hd=64,OX=34,OY=44;const cv=document.createElement('canvas');cv.width=Math.ceil(Wd*D);cv.height=Math.ceil(Hd*D);const cx2=cv.getContext('2d');cx2.setTransform(D,0,0,D,OX*D,OY*D);const old=ctx;ctx=cx2;
+function fenceSprite(x,y){const key=x+','+y+'|'+DPR;let c=FENCE_SPR.get(key);if(c)return c;const D=Math.min(DPR,SPR_DPR_MAX()),Wd=68,Hd=64,OX=34,OY=44;const cv=document.createElement('canvas');cv.width=Math.ceil(Wd*D);cv.height=Math.ceil(Hd*D);const cx2=cv.getContext('2d');cx2.setTransform(D,0,0,D,OX*D,OY*D);const old=ctx;ctx=cx2;
   try{const alongX=(y===3||y===21);const p1=alongX?[-TW/4,-TH/4]:[TW/4,-TH/4],p2=alongX?[TW/4,TH/4]:[-TW/4,TH/4];
     const rail=(yo,w,c1,c2)=>{ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=w+1.6;line(p1[0],p1[1]-yo+1,p2[0],p2[1]-yo+1);ctx.strokeStyle=c1;ctx.lineWidth=w;line(p1[0],p1[1]-yo,p2[0],p2[1]-yo);ctx.strokeStyle=c2;ctx.lineWidth=1;line(p1[0],p1[1]-yo-w*.32,p2[0],p2[1]-yo-w*.32);};
     ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.moveTo(p1[0],p1[1]+1);ctx.lineTo(p2[0],p2[1]+1);ctx.lineTo(p2[0]+4,p2[1]+3);ctx.lineTo(p1[0]+4,p1[1]+3);ctx.closePath();ctx.fill();
@@ -4415,7 +4418,7 @@ function dunFloorDecor(x0,y0){for(let y=y0-1;y<y0+GCH+1;y++)for(let x=x0-1;x<x0+
     else if(k==='amber'){if(R()<.12){const px=cx+(R()-.5)*16,py=cy+(R()-.5)*6;for(let j=0;j<3;j++){const h=4+R()*6,w=1.6+R();ctx.fillStyle=j%2?'#e8a030':'#c87a20';ctx.beginPath();ctx.moveTo(px+j*3-w,py);ctx.lineTo(px+j*3,py-h);ctx.lineTo(px+j*3+w,py);ctx.closePath();ctx.fill();}ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,170,60,.15)';ctx.beginPath();ctx.ellipse(px+3,py-2,10,5,0,0,6.283);ctx.fill();ctx.restore();}}
     if(R()<.035&&k!=='lava'){ctx.strokeStyle='#d8d0bc';ctx.lineWidth=1.3;ctx.lineCap='round';const px=cx+(R()-.5)*18,py=cy+(R()-.5)*7,a=R()*3;line(px,py,px+Math.cos(a)*6,py+Math.sin(a)*2.5);ctx.lineCap='butt';}}}
 const WALL_SPR=new Map();
-function wallSprite(dg,v){const key=(dg?dg.id:'_')+v+'|'+DPR;let c=WALL_SPR.get(key);if(c)return c;const D=Math.min(DPR,1.5),h=44,Wd=TW+4,Hd=h+TH+10,cv=document.createElement('canvas');cv.width=Math.ceil(Wd*D);cv.height=Math.ceil(Hd*D);const x=cv.getContext('2d');x.setTransform(D,0,0,D,Wd/2*D,(h+TH/2+6)*D);
+function wallSprite(dg,v){const key=(dg?dg.id:'_')+v+'|'+DPR;let c=WALL_SPR.get(key);if(c)return c;const D=Math.min(DPR,SPR_DPR_MAX()),h=44,Wd=TW+4,Hd=h+TH+10,cv=document.createElement('canvas');cv.width=Math.ceil(Wd*D);cv.height=Math.ceil(Hd*D);const x=cv.getContext('2d');x.setTransform(D,0,0,D,Wd/2*D,(h+TH/2+6)*D);
   const old=ctx;ctx=x;try{const col=dg?dg.wall:['#4a4650','#2e2b33','#3a3640'],k=dunKind(dg),R=mulberry32(1234+v*977+(dg?dg.id.length*31:0));
     const L=[[-TW/2,-h],[0,TH/2-h],[0,TH/2],[-TW/2,0]],Rt=[[0,TH/2-h],[TW/2,-h],[TW/2,0],[0,TH/2]],T=[[0,-TH/2-h],[TW/2,-h],[0,TH/2-h],[-TW/2,-h]];
     const face=(pts,base,dark,dir)=>{ctx.save();ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(const p of pts)ctx.lineTo(p[0],p[1]);ctx.closePath();const g=ctx.createLinearGradient(0,-h,0,TH/2);g.addColorStop(0,fsh(base,.06));g.addColorStop(1,fsh(base,-.35));ctx.fillStyle=g;ctx.fill();ctx.clip();
@@ -6772,7 +6775,8 @@ function renderSnd(){const el=$i('panelSnd');const sl=(k,lbl)=>`<div class="row"
   <div class="row"><span>☀️ ${tr('Ryškumas','Brightness')}</span><div class="opts">${br}</div></div>
   <div class="row" style="flex-wrap:wrap"><span>🔠 ${tr('HUD dydis','HUD size')}</span><div class="opts">${hs}</div></div>
   <div class="row"><span>❤️ ${tr('Juostos virš veikėjo','Bars above hero')}</span><div class="opts">${on(!HPBAR,tr('Išjungta','Off'),'data-hpb="0"')}${on(HPBAR,tr('Įjungta','On'),'data-hpb="1"')}</div></div>
-  <div class="row"><span>🎨 ${tr('Grafika','Graphics')}</span><div class="opts">${on(!GFX_HI,tr('Žema','Low'),'data-gfx="0"')}${on(GFX_MID,tr('Vidutinė','Medium'),'data-gfx="2"')}${on(GFX_HI&&!GFX_MID,tr('Aukšta','High'),'data-gfx="1"')}</div></div>
+  <div class="row"><span>🎨 ${tr('Grafika','Graphics')}</span><div class="opts">${on(!GFX_HI,tr('Žema','Low'),'data-gfx="0"')}${on(GFX_MID,tr('Vidutinė','Medium'),'data-gfx="2"')}${on(GFX_HI&&!GFX_MID&&!GFX_UHD,tr('Aukšta','High'),'data-gfx="1"')}${on(GFX_UHD,'UHD','data-gfx="3"')}</div></div>
+  ${GFX_UHD?`<div class="sub2" style="margin:-6px 0 8px;color:#f0d48a">ℹ️ ${tr('UHD piešia beveik natūralia ekrano raiška – aštriausia, bet sunkiausia nustatymai. Jei pastebėsite trūkčiojimą, grįžkite prie „Aukšta“.','UHD renders at near-native screen resolution – sharpest, but heaviest setting. If you notice stutter, switch back to "High".')}</div>`:''}
   ${TOUCH?`<div class="row" style="flex-wrap:wrap"><span>🎮 ${tr('Įgūdžių mygtukai','Skill buttons')}</span>${tLayHTML()}</div>`:''}
   ${TOUCH?`<div class="row"><span>🕹️ ${tr('Judėjimas','Movement')}</span><div class="opts">${on(CTRL_MODE!=='joy',tr('Prisilietimas','Tap to move'),'data-ctrl="tap"')}${on(CTRL_MODE==='joy',tr('Vairalazdė','Joystick'),'data-ctrl="joy"')}</div></div>`:''}
   <div class="row"><span>⛶ ${tr('Visas ekranas','Fullscreen')}</span><div class="opts">${on(fs,fs?tr('Išjungti','Exit'):tr('Įjungti','Enter'),'data-fs="1"')}</div></div>
@@ -7093,8 +7097,8 @@ if(!DISCORD_URL)document.querySelectorAll('.dsc').forEach(b=>b.remove());if(!FB_
 // Ryškumas (nustatymas): 100–160 %, saugomas naršyklėje
 const BRIGHT_LV=[1,1.15,1.3,1.45,1.6];let BRIGHT=1;try{BRIGHT=+localStorage.getItem('sz_bright')||1;}catch(e){}
 function applyBright(){const cv=document.querySelector('canvas#game')||document.querySelector('canvas');if(cv)cv.style.filter=BRIGHT>1.001?`brightness(${BRIGHT})`:'';}
-function setGfx(v){GFX_HI=v!=='0';GFX_MID=v==='2';try{localStorage.setItem('sz_gfx',v);}catch(e){}try{gcInvalidate();resize();}catch(e){}const t='🎨 '+tr('Grafika','Graphics')+': '+(GFX_MID?tr('graži, lengva','pretty, light'):GFX_HI?tr('graži','pretty'):tr('greita','fast'));if(P){try{floatText(P.x,P.y,t,'#ffe08a',16);if(GFX_MID)log(tr('Graži, lengva grafika: tie patys gražūs veikėjai, bet mažesnė raiška, paprastesnis apšvietimas ir 30 kadrų per sekundę – tinka senesniems kompiuteriams.','Pretty, light graphics: the same nice characters, but lower resolution, simpler lighting and 30 FPS – good for older computers.'),'#ffe08a');}catch(e){}}}
-function toggleGfx(){GFX_MID=false;GFX_HI=!GFX_HI;try{localStorage.setItem('sz_gfx',GFX_HI?'1':'0');}catch(e){}try{gcInvalidate();resize();}catch(e){}const t='🎨 '+tr('Grafika','Graphics')+': '+(GFX_HI?tr('aukšta','high'):tr('greita','fast'));if(P){try{floatText(P.x,P.y,t,'#ffe08a',16);log(t+(GFX_HI?'':tr(' – paprastesni medžiai, žolė ir veikėjai, daugiau FPS',' – simpler trees, grass and characters, more FPS')),'#ffe08a');}catch(e){}}else{const b=$i('mGfx');if(b){b.textContent=t;setTimeout(()=>{b.textContent='🎨';},1800);}}}
+function setGfx(v){GFX_HI=v!=='0';GFX_MID=v==='2';GFX_UHD=v==='3';try{localStorage.setItem('sz_gfx',v);}catch(e){}try{gcInvalidate();resize();}catch(e){}const t='🎨 '+tr('Grafika','Graphics')+': '+(GFX_MID?tr('graži, lengva','pretty, light'):GFX_UHD?'UHD':GFX_HI?tr('graži','pretty'):tr('greita','fast'));if(P){try{floatText(P.x,P.y,t,'#ffe08a',16);if(GFX_MID)log(tr('Graži, lengva grafika: tie patys gražūs veikėjai, bet mažesnė raiška, paprastesnis apšvietimas ir 30 kadrų per sekundę – tinka senesniems kompiuteriams.','Pretty, light graphics: the same nice characters, but lower resolution, simpler lighting and 30 FPS – good for older computers.'),'#ffe08a');else if(GFX_UHD)log(tr('UHD grafika: piešiama beveik natūralia ekrano raiška – aštriausia, bet sunkiausia procesoriui/vaizdo plokštei.','UHD graphics: rendered at near-native screen resolution – sharpest, but heaviest on CPU/GPU.'),'#ffe08a');}catch(e){}}}
+function toggleGfx(){GFX_MID=false;GFX_UHD=false;GFX_HI=!GFX_HI;try{localStorage.setItem('sz_gfx',GFX_HI?'1':'0');}catch(e){}try{gcInvalidate();resize();}catch(e){}const t='🎨 '+tr('Grafika','Graphics')+': '+(GFX_HI?tr('aukšta','high'):tr('greita','fast'));if(P){try{floatText(P.x,P.y,t,'#ffe08a',16);log(t+(GFX_HI?'':tr(' – paprastesni medžiai, žolė ir veikėjai, daugiau FPS',' – simpler trees, grass and characters, more FPS')),'#ffe08a');}catch(e){}}else{const b=$i('mGfx');if(b){b.textContent=t;setTimeout(()=>{b.textContent='🎨';},1800);}}}
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#bGfx,#mGfx');if(t)toggleGfx();if(e.target&&e.target.closest&&e.target.closest('#mFs'))toggleFs();});
 function cycleBright(){const i=BRIGHT_LV.findIndex(v=>Math.abs(v-BRIGHT)<.01);BRIGHT=BRIGHT_LV[(i+1)%BRIGHT_LV.length];try{localStorage.setItem('sz_bright',String(BRIGHT));}catch(e){}applyBright();
   const t=tr('Ryškumas','Brightness')+': '+Math.round(BRIGHT*100)+'%';if(P){try{floatText(P.x,P.y,'☀️ '+Math.round(BRIGHT*100)+'%','#ffe08a',16);log('☀️ '+t,'#ffe08a');}catch(e){}}else{const b=$i('mBright');if(b){b.textContent='☀️ '+Math.round(BRIGHT*100)+'%';setTimeout(()=>{b.textContent='☀️';},1500);}}}
