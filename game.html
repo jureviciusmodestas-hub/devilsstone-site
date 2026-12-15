@@ -5202,16 +5202,18 @@ function genGNodesFree(seed){const R=mulberry32(seed),out=[];
 /* Žuvis: ne fiksuoti 18 taškų, o bet kuris pakrantės laukelis šalia žaidėjo – žvejoti galima bet kuriame tvenkinyje. */
 const FISH_SPOTS_PER_POND=2;
 function fishTileOK(x,y){if(!walkable(x,y)||inTown(x,y))return false;
+  if(NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<1.8))return false;
   return[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>inb(x+dx,y+dy)&&tiles[I(x+dx,y+dy)]===T_WATER);}
 /* Kiekvienam tvenkiniui ("pond") iš anksto deterministiškai parenkama tik FISH_SPOTS_PER_POND žvejybos vietų,
    kad prie vieno tvenkinio nesimatytų dešimčių lokatorių. Tvenkinys randamas užtvindant (flood-fill) besiliečiančius
-   T_WATER laukelius; rezultatas talpinamas FISH_POND_CACHE kiekvienam to tvenkinio vandens laukeliui, kad
-   pakartotinai nereikėtų skaičiuoti iš naujo. */
+   T_WATER laukelius (8 kryptimis, kad įstrižai besiliečiantys to paties tvenkinio "įlankos" susijungtų į vieną);
+   rezultatas talpinamas FISH_POND_CACHE kiekvienam to tvenkinio vandens laukeliui, kad pakartotinai nereikėtų
+   skaičiuoti iš naujo. */
 const FISH_POND_CACHE=new Map();
 function fishPondInfo(wx,wy){const k0=wx+'_'+wy,hit=FISH_POND_CACHE.get(k0);if(hit)return hit;
   const seen=new Set([k0]),stack=[[wx,wy]],water=[[wx,wy]];let guard=0;
   while(stack.length&&guard++<6000){const[cx,cy]=stack.pop();
-    for(const[dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy,k=nx+'_'+ny;
+    for(const[dx,dy] of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=cx+dx,ny=cy+dy,k=nx+'_'+ny;
       if(seen.has(k)||!inb(nx,ny)||tiles[I(nx,ny)]!==T_WATER)continue;seen.add(k);stack.push([nx,ny]);water.push([nx,ny]);}}
   const shoreSeen=new Set(),shore=[];
   for(const[wx2,wy2] of water)for(const[dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]]){const sx=wx2+dx,sy=wy2+dy,sk=sx+'_'+sy;
