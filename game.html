@@ -2392,7 +2392,24 @@ function drawObj(o,x,y,cx,cy,alpha){const h=hash(x,y),z=farT(x,y);ctx.save();ctx
   else if(o===O_BARREL){shadow(10,4);const g=ctx.createLinearGradient(-9,0,9,0);g.addColorStop(0,'#5a3a1e');g.addColorStop(.5,'#9a6a3a');g.addColorStop(1,'#5a3a1e');ctx.fillStyle=g;ctx.fillRect(-9,-22,18,22);
     ell(0,-22,9,4,'#7a5430');ctx.fillStyle='#3a3a3a';ctx.fillRect(-9,-18,18,2);ctx.fillRect(-9,-6,18,2);}
   ctx.restore();}
-function facePoly(p0,p1,t0,t1,h0,h1,col){const a=lerp(p0,p1,t0),c=lerp(p0,p1,t1);poly([a[0],a[1]-h0,c[0],c[1]-h0,c[0],c[1]-h1,a[0],a[1]-h1],col);}
+/* Nukirsto medžio kelmas + guolintis per pusę suskeltas kamienas – rodoma kol medžio rinkimo taškas laukia atsinaujinimo */
+function drawFelledTree(x,y,cx,cy){const h=hash(x,y);ctx.save();ctx.translate(cx,cy);shadow(22,8);
+  ctx.fillStyle='#3a2416';ctx.beginPath();ctx.ellipse(-4,-1,6,4,0,0,6.283);ctx.fill();
+  ctx.fillStyle='#5a3a20';ctx.beginPath();ctx.ellipse(-4,-1,4.3,2.8,0,0,6.283);ctx.fill();
+  const dir=h<.5?1:-1,len=22+h*6;ctx.save();ctx.rotate(dir*.07);
+  const g=ctx.createLinearGradient(0,-6,dir*len,-6);g.addColorStop(0,'#4a2e18');g.addColorStop(1,'#2e1c0e');ctx.fillStyle=g;
+  ctx.beginPath();ctx.moveTo(dir*2,-9);ctx.lineTo(dir*len,-7);ctx.lineTo(dir*len,-2);ctx.lineTo(dir*2,1);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=.8;for(let k=1;k<4;k++){const t=k/4;line(dir*2+dir*(len-2)*t,-8+t*.5,dir*2+dir*(len-2)*t,0);}
+  ctx.fillStyle='#8a6a3a';ctx.beginPath();ctx.ellipse(dir*len,-4.5,2.6,2.6,0,0,6.283);ctx.fill();ctx.fillStyle='#6a4a26';ctx.beginPath();ctx.ellipse(dir*len,-4.5,1.6,1.6,0,0,6.283);ctx.fill();ctx.restore();
+  ctx.fillStyle='#2e3a1e';for(let k=0;k<5;k++){const a=k/5*6.283+h*3,r=7+hash(x+k,y)*5;poly([Math.cos(a)*r,-2+Math.sin(a)*r*.4,Math.cos(a+.3)*r*.6,-3+Math.sin(a+.3)*r*.3,Math.cos(a-.3)*r*.7,-1+Math.sin(a-.3)*r*.3],'#2e4a24');}
+  ctx.restore();}
+/* Suskaldytas akmuo – likusi akmenų krūvelė, rodoma kol akmens rinkimo taškas laukia atsinaujinimo */
+function drawRubble(x,y,cx,cy){const h=hash(x,y);ctx.save();ctx.translate(cx,cy);shadow(16,6);
+  const R=mulberry32(Math.floor((x*7919+y*104729))>>>0);
+  for(let k=0;k<7;k++){const a=k/7*6.283+h,r=2+R()*6,ox=Math.cos(a)*r,oy=Math.sin(a)*r*.45;const s=2.4+R()*2.6;
+    ctx.fillStyle=k%2?'#6e6a66':'#54504c';poly([ox-s,oy,ox-s*.3,oy-s*.8,ox+s*.8,oy-s*.3,ox+s,oy+s*.3,ox,oy+s*.7],ctx.fillStyle);}
+  ctx.fillStyle='rgba(180,176,170,.3)';ctx.beginPath();ctx.ellipse(-2,-3,3,1.4,0,0,6.283);ctx.fill();
+  ctx.restore();}
 function bldScreen(b){return{A:toScreen(b.x,b.y),B:toScreen(b.x+b.w,b.y),C:toScreen(b.x+b.w,b.y+b.d),D:toScreen(b.x,b.y+b.d)};}
 /* ===== NAMAI v2: detalesnis piešimas su talpykla ===== */
 const HCACHE=new Map();
@@ -4149,6 +4166,9 @@ function drawEffects(){for(let _ei=effects.length-1;_ei>=0;_ei--){const e=effect
   else if(e.type==='fbolt'){const[ax,ay]=toScreen(e.x0,e.y0),[bx,by]=toScreen(e.x,e.y);const f=Math.min(1,k),px=ax+(bx-ax)*f,py=ay+(by-ay)*f-60*Math.sin(f*Math.PI)-30*(1-f);ctx.globalCompositeOperation='lighter';ctx.shadowColor='#ff7a1a';ctx.shadowBlur=20;circ(px,py,10,'#ff5a1a');circ(px,py,5,'#ffe0a0');for(let j=1;j<4;j++){const ff=Math.max(0,f-j*.06);circ(ax+(bx-ax)*ff,ay+(by-ay)*ff-60*Math.sin(ff*Math.PI)-30*(1-ff),7-j*1.6,'rgba(255,110,30,.5)');}}
   else if(e.type==='totemfire'){const rr=e.r*TW/2*.75*(.4+.6*k);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-k)*.7;ctx.fillStyle='rgba(255,110,30,.35)';ctx.beginPath();ctx.ellipse(sx,sy,rr,rr/2,0,0,6.283);ctx.fill();ctx.strokeStyle='#ffb04a';ctx.lineWidth=2.5;ctx.stroke();}
   else if(e.type==='click'){ctx.globalAlpha=1-k;ctx.strokeStyle='#ffd86a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sx,sy,12*(1-k)+3,6*(1-k)+1.5,0,0,6.283);ctx.stroke();}
+  else if(e.type==='fishjump'){const arc=Math.sin(Math.min(1,k)*Math.PI),jy=sy-arc*30;
+    if(k<.1||k>.88){ctx.globalAlpha=(k<.1?1-k/.1:1-(k-.88)/.12)*.6;ctx.strokeStyle='#cfe8ff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sx,sy,9+arc*3,4,0,0,6.283);ctx.stroke();}
+    ctx.globalAlpha=1;ctx.save();ctx.translate(sx,jy);ctx.rotate((e.dir||1)*arc*.6);ctx.font='20px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🐟',0,0);ctx.restore();}
   ctx.restore();}catch(err){effects.splice(_ei,1);try{ctx.restore();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}catch(_){}}}}
 function drawProjectiles(){for(const p of projectiles){drawProjTrail(p);const[sx,sy]=toScreen(p.x,p.y);ctx.save();ctx.translate(sx,sy-26);
   if(p.kind==='arrow'){ctx.rotate(p.a);if(p.big){ctx.shadowColor='#ffd86a';ctx.shadowBlur=12;ctx.scale(1.4,1.4);}ctx.strokeStyle='#d8c08a';ctx.lineWidth=2;line(-10,0,8,0);poly([8,-3,13,0,8,3],'#ddd');}
@@ -4456,7 +4476,10 @@ function render(){FRAME++,MON3_B=0;
     if(e.o===O_DSTONE){const[cx,cy]=toScreen(e.x+.5,e.y+.5);drawObj(e.o,e.x,e.y,cx,cy,1);}
     else if(e.o===O_WALL){const[cx,cy]=toScreen(e.x+.5,e.y+.5);if(cx<-80||cx>W+80||cy<-20||cy>H+140)continue;let al=1;if(P&&e.d>P.x+P.y&&Math.abs(cx-psx)<70&&cy>psy-10&&cy-psy<80)al=.3;drawWall(cx,cy,al,dunAt(e.x,e.y),e.x,e.y);}
     else if(e.o===O_CAVE){const[cx,cy]=toScreen(e.x+.5,e.y+.5);if(cx<-140||cx>W+140||cy<-40||cy>H+200)continue;const dg=DUNGEONS.find(d=>d.cave&&d.cave.x===e.x&&d.cave.y===e.y);ctx.save();ctx.translate(cx,cy);drawCave(dg);ctx.restore();}
-    else if(e.o){const[cx,cy]=toScreen(e.x+.5,e.y+.5);if(cx<-80||cx>W+80||cy<-20||cy>H+140)continue;let al=1;if(P&&e.o===O_TREE&&e.d>P.x+P.y&&Math.abs(cx-psx)<40&&cy>psy&&cy-psy<70)al=.4;drawObj(e.o,e.x,e.y,cx,cy,al);}
+    else if(e.o){const[cx,cy]=toScreen(e.x+.5,e.y+.5);if(cx<-80||cx>W+80||cy<-20||cy>H+140)continue;let al=1;if(P&&e.o===O_TREE&&e.d>P.x+P.y&&Math.abs(cx-psx)<40&&cy>psy&&cy-psy<70)al=.4;
+    if(e.o===O_TREE&&gnodeBrokenAt('wood',e.x,e.y)){drawFelledTree(e.x,e.y,cx,cy);continue;}
+    if(e.o===O_ROCK&&gnodeBrokenAt('stone',e.x,e.y)){drawRubble(e.x,e.y,cx,cy);continue;}
+    drawObj(e.o,e.x,e.y,cx,cy,al);}
     else if(e.b){let al=1;if(P&&P.x+P.y<e.d){const q=bldScreen(e.b);if(psx>q.D[0]&&psx<q.B[0]&&psy<q.C[1]+10&&psy>q.A[1]-e.b.h-60)al=.4;}drawBuilding(e.b,al);}
     else if(e.m){const[cx,cy]=toScreen(e.m.x,e.m.y);if(cx<-80||cx>W+80||cy<-40||cy>H+120)continue;drawMonster(e.m,cx,cy);}
     else if(e.al){const[cx,cy]=toScreen(e.al.x,e.al.y);drawAlly(e.al,cx,cy);}
@@ -5180,6 +5203,10 @@ function nodeAt(type,i){if(type==='fish'){const p=(''+i).split('_'),x=+p[0],y=+p
     return{x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt,dur:tier.dur};}
   return GNODES[type]&&GNODES[type][i];}
 const GNODES={wood:genGNodesObj(810401,O_TREE),stone:genGNodesObj(810402,O_ROCK),herb:genGNodesFree(810404)};
+/* Tam, kad medis po nukirtimo atrodytų nuverstas, o akmuo – suskaldytas, kol laukia atsinaujinimo */
+const GNODE_POS={wood:new Map(),stone:new Map()};
+for(const _t of['wood','stone'])GNODES[_t].forEach((nd,i)=>GNODE_POS[_t].set(Math.floor(nd.x)+'_'+Math.floor(nd.y),i));
+function gnodeBrokenAt(type,x,y){const m=GNODE_POS[type];if(!m)return false;const i=m.get(x+'_'+y);return i!==undefined&&!nodeReady(type,i);}
 function nodeReady(type,i){const k=type+'_'+i,t=P.nodeCd&&P.nodeCd[k];return!t||Date.now()-t>=GNODE_RESP*1000;}
 function nodeVisible(type,i){if(!P||P.toolOn!==type||layerOf(P.x,P.y)!=='w')return false;const nd=nodeAt(type,i);if(!nd)return false;if(P.craft[type].lvl<nd.req)return false;return nodeReady(type,i);}
 function startHarvest(type,i){if(!nodeVisible(type,i))return;const nd=nodeAt(type,i);if(!nd)return;const tt=toolTier(type)||1,spd=(TOOL_TIERS[tt-1]||TOOL_TIERS[0]).spd;P.harvest={type,i,t:0,dur:(nd.dur||2.5)*spd};}
@@ -5188,11 +5215,13 @@ function updateHarvest(dt){const h=P&&P.harvest;if(!h)return;
   h.t+=dt;if(h.t>=h.dur){finishHarvest(h.type,h.i);P.harvest=null;}}
 function finishHarvest(type,i){const nd=nodeAt(type,i);if(!nd)return;const info=CRAFT_INFO[type];
   P.nodeCd[type+'_'+i]=Date.now();addMat(info.matKey,nd.amt);gainCraftXp(type,nd.xp);sideHarvest(type);
+  if(type==='fish')effects.push({type:'fishjump',x:nd.x,y:nd.y,t:0,dur:.7,dir:Math.random()<.5?1:-1});
   floatText(nd.x,nd.y,'+'+nd.amt+' '+MATS[info.matKey].ico,'#d8b07a',14);sfx('pickup');save();}
 function drawGNodes(){if(!P||layerOf(P.x,P.y)!=='w'||!P.toolOn)return;const type=P.toolOn,info=CRAFT_INFO[type];
   const arr=type==='fish'?fishSpotsNearPlayer():(GNODES[type]||[]);
   arr.forEach((nd,idx)=>{const i=type==='fish'?nd.i:idx;const d=dist(P.x,P.y,nd.x,nd.y);if(d>16)return;const[sx,sy]=toScreen(nd.x,nd.y);if(sx<-40||sx>W+40||sy<-60||sy>H+40)return;
     const locked=P.craft[type].lvl<nd.req,cd=!locked&&!nodeReady(type,i),pu=.6+.4*Math.sin(time*3+idx);
+    if(type==='herb'&&cd){ctx.save();ctx.fillStyle='rgba(20,14,8,.55)';ctx.beginPath();ctx.ellipse(sx,sy,8,3.4,0,0,6.283);ctx.fill();ctx.fillStyle='rgba(60,42,24,.4)';ctx.beginPath();ctx.ellipse(sx,sy-1,5,2,0,0,6.283);ctx.fill();ctx.restore();return;}
     ctx.save();ctx.globalAlpha=locked||cd?.4:1;ctx.font='22px sans-serif';ctx.textAlign='center';
     if(!locked&&!cd){ctx.shadowColor='#ffd86a';ctx.shadowBlur=10*pu;addLight(sx,sy-14,44,.4);}
     ctx.fillText(info.ico,sx,sy-26);ctx.restore();
