@@ -204,7 +204,10 @@ canvas.bshake{animation:bshake .6s linear}@keyframes bshake{0%,100%{transform:tr
 .panel{position:fixed;background:var(--panel);border:2px solid var(--gold);border-radius:10px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.8);z-index:6}
 .panel h2{font-family:Almendra,serif;font-size:16px;margin:0 0 8px;color:var(--gold2);display:flex;justify-content:space-between;align-items:center;gap:10px}
 .x{cursor:pointer;color:var(--gold);background:none;border:none;font-size:20px;line-height:1}
-#panelChar{left:16px;top:16px;width:290px;max-height:calc(100vh - 32px);overflow-y:auto}
+#panelChar{left:16px;top:16px;width:290px}
+#panelChar .charScroll{max-height:calc(100vh - 32px);overflow-y:auto}
+#panelChar .craftSide{position:absolute;left:100%;top:0;margin-left:10px;width:132px;display:flex;flex-direction:column;gap:6px}
+body.vert #panelChar .craftSide{position:static;margin-left:0;margin-top:10px;flex-direction:row;flex-wrap:wrap;width:auto}
 #panelInv{right:16px;top:150px;width:340px}
 #panelInv .mbag{position:absolute;right:calc(100% + 8px);top:0;width:196px;max-height:100%;overflow-y:auto;background:linear-gradient(180deg,#33231a,#24180f);border:3px solid var(--woodB,#5a3c1e);border-radius:5px;padding:8px 9px;box-shadow:0 10px 30px rgba(0,0,0,.7);box-sizing:border-box}
 #panelMb{width:186px;overflow-y:auto;overflow-x:hidden;padding:8px 9px;z-index:7}#panelMb .mbag{position:static;width:auto;border:0;box-shadow:none;padding:0;background:none}#panelMb .mbgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}#panelMb .mbh{font-family:"Cinzel",serif;color:#ffd86a;font-size:14px;margin-bottom:6px}
@@ -6320,7 +6323,7 @@ function refreshChar(){if(!P||pChar.classList.contains('hidden'))return;const s=
       ${prioRow(k)}<div class="sr-fx">${tr('Kas 10 taškų','Every 10 points')}: ${fx.join(' · ')}</div></div>`;};
   const w=P.eq.weapon,armDef=SLOTS.filter(k=>P.eq[k]&&!['weapon','ring1','ring2','amulet'].includes(k)).reduce((a,k)=>a+itemPower(P.eq[k]),0);
   const line=(l,v,sub)=>`<div class="sr-line"><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
-  pChar.innerHTML=`<h2><span id="rename" style="cursor:pointer" title="${tr('Pakeisti vardą','Rename')}">${P.name} <span style="font-size:13px;opacity:.7">✏️</span></span> <button class="x" data-close="panelChar">×</button></h2>
+  pChar.innerHTML=`<div class="charScroll"><h2><span id="rename" style="cursor:pointer" title="${tr('Pakeisti vardą','Rename')}">${P.name} <span style="font-size:13px;opacity:.7">✏️</span></span> <button class="x" data-close="panelChar">×</button></h2>
   <div class="sub2">${tx(CLASSES[P.cls].name)} · ${tr('lygis','level')} ${P.lvl} · ${tr('laisvi taškai','free points')}: <b style="color:#f0d48a">${P.pts}</b>${P.pts?` <span style="opacity:.75">(Shift + ${tr('paspaudimas','click')} = +10)</span>`:''} <button class="sbtn" id="statReset" style="padding:1px 8px;font-size:12px;margin-left:6px">↺ ${tr('Perskirstyti','Reset')} · 10 000</button></div>
 
   ${row('str','Jėga','Strength','💪')}${row('agi','Vikrumas','Agility','🏹')}${row('vit','Gyvybingumas','Vitality','❤️')}${row('ene','Intelektas','Intelligence','✨')}
@@ -6331,8 +6334,8 @@ function refreshChar(){if(!P||pChar.classList.contains('hidden'))return;const s=
   ${line('⚡ '+tr('Atakos greitis','Attack speed'),(1/s.atkCd).toFixed(2)+' '+tr('smūgio/s','hits/s'),s.zb&&s.zb.spd?tr('Užmaršties šarvai','Oblivion armor')+' +'+Math.round(s.zb.spd*100)+'%':'')}${s.zb&&s.zb.dmg?line('✦ '+tr('Užmaršties rinkinys','Oblivion set'),'+'+Math.round(s.zb.dmg*100)+'% '+tr('žalos','damage')):''}
   ${line('🎯 '+tr('Kritinis smūgis','Critical hit'),Math.round(s.crit*100)+'%',tr('žala','damage')+' ×'+(+s.critMul.toFixed(2)))}
   </div>
-  <div style="margin-top:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:3px">${CRAFT_KEYS.map(craftRow).join('')}</div>
-  ${ngInfo()}`;}
+  ${ngInfo()}</div>
+  <div class="craftSide">${CRAFT_KEYS.map(craftRow).join('')}</div>`;}
 function craftRow(k){const info=CRAFT_INFO[k],c=P.craft[k],max=c.lvl>=CRAFT_MAXLV,need=max?1:craftNeed(c.lvl),pct=max?100:Math.floor(100*c.xp/need),bon=craftBonusPct(k,c.lvl).toFixed(1);
   return`<div class="statrow2" style="padding:4px 2px;text-align:center" title="${esc(craftTip(k))}"><div style="font-size:15px">${info.ico}</div><div class="sr-v" style="font-size:10.5px;white-space:nowrap">${tr('lyg.','lvl')} ${c.lvl}${max?' (MAX)':''}</div><div style="font-size:9px;color:#9cff9c;white-space:nowrap">${info.bonIco} +${bon}%</div><div style="height:5px;background:#1a1410;border-radius:3px;overflow:hidden;margin-top:2px"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#6a8a3a,#9cff6a)"></div></div></div>`;}
 function cellHTML(it){if(!it)return'';if(isScroll(it)&&(it.n||1)>1)return iconImg(it)+`<span class="pl" style="color:#e8d8b0">×${it.n}</span>`;if(it.kind==='mat')return iconImg(it)+`<span class="pl" style="color:#e8d8b0">×${it.n}</span>`;if(it.kind==='qitem')return iconImg(it)+`<span class="pl" style="color:#ffcf9a">×${it.n}</span>`;return iconImg(it)+(it.plus?`<span class="pl" style="color:${plusColor(it.plus)}">+${it.plus}</span>`:'');}
