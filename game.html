@@ -5147,7 +5147,7 @@ function gainCraftXp(key,n){if(!P||!P.craft||!P.craft[key])return;const c=P.craf
 
 /* --- Rinkimo taškai (medžiai / akmenys / tvenkinių pakrantės / augalai) --- */
 const GNODE_TIERS=[{req:1,rMin:14,rMax:55,xp:8,amt:1,dur:5},{req:15,rMin:55,rMax:110,xp:16,amt:2,dur:2.5},{req:30,rMin:110,rMax:200,xp:28,amt:3,dur:1}];
-const GNODE_RESP=30,GNODE_PER_TIER=6;
+const GNODE_RESP=150,GNODE_PER_TIER=6;
 function genGNodesObj(seed,objConst){const R=mulberry32(seed),out=[];
   for(const tier of GNODE_TIERS){let got=0,tries=0;while(got<GNODE_PER_TIER&&tries<50000){tries++;
     const x=Math.floor(R()*WORLD),y=Math.floor(R()*WORLD);if(!inb(x,y)||objs[I(x,y)]!==objConst)continue;
