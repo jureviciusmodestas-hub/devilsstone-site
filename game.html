@@ -5236,9 +5236,15 @@ function gainCraftXp(key,n){if(!P||!P.craft||!P.craft[key])return;const c=P.craf
 /* --- Rinkimo taškai (medžiai / akmenys / tvenkinių pakrantės / augalai) --- */
 const GNODE_TIERS=[{req:1,rMin:14,rMax:55,xp:8,amt:1,dur:5},{req:15,rMin:55,rMax:110,xp:16,amt:2,dur:2.5},{req:30,rMin:110,rMax:200,xp:28,amt:3,dur:1}];
 const GNODE_RESP=150,GNODE_PER_TIER=6;
+/* Medis/akmuo stovi ant NEpraeinamo laukelio (jį kertam/skaldom stovėdami šalia), tad renkant tašką
+   būtina patikrinti, ar bent vienas iš 8 kaimyninių laukelių yra praeinamas – kitaip žaidėjas niekaip
+   negali prieiti pakankamai arti (findPath() tokiu atveju grąžina tuščią kelią), ir taškas lieka
+   amžinai nepasiekiamas (gali nutikti tankiame medžių/akmenų sambryje). */
+function hasWalkableNeighbor(x,y){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;if(walkable(x+dx,y+dy))return true;}return false;}
 function genGNodesObj(seed,objConst){const R=mulberry32(seed),out=[];
   for(const tier of GNODE_TIERS){let got=0,tries=0;while(got<GNODE_PER_TIER&&tries<50000){tries++;
     const x=Math.floor(R()*WORLD),y=Math.floor(R()*WORLD);if(!inb(x,y)||objs[I(x,y)]!==objConst)continue;
+    if(!hasWalkableNeighbor(x,y))continue;
     const d=dist(x+.5,y+.5,TOWN.x,TOWN.y);if(d<tier.rMin||d>=tier.rMax)continue;
     if(out.some(p=>dist(p.x,p.y,x+.5,y+.5)<6))continue;
     out.push({x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt,dur:tier.dur});got++;}}
