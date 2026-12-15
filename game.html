@@ -5199,14 +5199,36 @@ function genGNodesFree(seed){const R=mulberry32(seed),out=[];
     out.push({x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt,dur:tier.dur});got++;}}
   return out;}
 /* Žuvis: ne fiksuoti 18 taškų, o bet kuris pakrantės laukelis šalia žaidėjo – žvejoti galima bet kuriame tvenkinyje. */
+const FISH_SPOTS_PER_POND=2;
 function fishTileOK(x,y){if(!walkable(x,y)||inTown(x,y))return false;
   return[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>inb(x+dx,y+dy)&&tiles[I(x+dx,y+dy)]===T_WATER);}
+/* Kiekvienam tvenkiniui ("pond") iš anksto deterministiškai parenkama tik FISH_SPOTS_PER_POND žvejybos vietų,
+   kad prie vieno tvenkinio nesimatytų dešimčių lokatorių. Tvenkinys randamas užtvindant (flood-fill) besiliečiančius
+   T_WATER laukelius; rezultatas talpinamas FISH_POND_CACHE kiekvienam to tvenkinio vandens laukeliui, kad
+   pakartotinai nereikėtų skaičiuoti iš naujo. */
+const FISH_POND_CACHE=new Map();
+function fishPondInfo(wx,wy){const k0=wx+'_'+wy,hit=FISH_POND_CACHE.get(k0);if(hit)return hit;
+  const seen=new Set([k0]),stack=[[wx,wy]],water=[[wx,wy]];let guard=0;
+  while(stack.length&&guard++<6000){const[cx,cy]=stack.pop();
+    for(const[dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy,k=nx+'_'+ny;
+      if(seen.has(k)||!inb(nx,ny)||tiles[I(nx,ny)]!==T_WATER)continue;seen.add(k);stack.push([nx,ny]);water.push([nx,ny]);}}
+  const shoreSeen=new Set(),shore=[];
+  for(const[wx2,wy2] of water)for(const[dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]]){const sx=wx2+dx,sy=wy2+dy,sk=sx+'_'+sy;
+    if(shoreSeen.has(sk)||!fishTileOK(sx,sy))continue;shoreSeen.add(sk);shore.push([sx,sy,sk]);}
+  shore.sort((a,b)=>hash(a[0],a[1])-hash(b[0],b[1]));
+  const chosen=new Set(shore.slice(0,FISH_SPOTS_PER_POND).map(s=>s[2])),info={chosen};
+  for(const[wx2,wy2] of water)FISH_POND_CACHE.set(wx2+'_'+wy2,info);
+  return info;}
+function fishSpotSelected(x,y){if(!fishTileOK(x,y))return false;
+  for(const[dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]]){const wx=x+dx,wy=y+dy;
+    if(inb(wx,wy)&&tiles[I(wx,wy)]===T_WATER&&fishPondInfo(wx,wy).chosen.has(x+'_'+y))return true;}
+  return false;}
 function fishTierAt(x,y){const d=dist(x+.5,y+.5,TOWN.x,TOWN.y);let tier=GNODE_TIERS[0];for(const t of GNODE_TIERS)if(d>=t.rMin)tier=t;return tier;}
 function fishSpotsNearPlayer(){const out=[];if(!P||layerOf(P.x,P.y)!=='w')return out;const px=Math.floor(P.x),py=Math.floor(P.y);
-  for(let y=py-16;y<=py+16;y++)for(let x=px-16;x<=px+16;x++){if(!fishTileOK(x,y))continue;const tier=fishTierAt(x,y);
+  for(let y=py-16;y<=py+16;y++)for(let x=px-16;x<=px+16;x++){if(!fishSpotSelected(x,y))continue;const tier=fishTierAt(x,y);
     out.push({i:x+'_'+y,x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt,dur:tier.dur});}
   return out;}
-function nodeAt(type,i){if(type==='fish'){const p=(''+i).split('_'),x=+p[0],y=+p[1];if(!fishTileOK(x,y))return null;const tier=fishTierAt(x,y);
+function nodeAt(type,i){if(type==='fish'){const p=(''+i).split('_'),x=+p[0],y=+p[1];if(!fishSpotSelected(x,y))return null;const tier=fishTierAt(x,y);
     return{x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt,dur:tier.dur};}
   return GNODES[type]&&GNODES[type][i];}
 const GNODES={wood:genGNodesObj(810401,O_TREE),stone:genGNodesObj(810402,O_ROCK),herb:genGNodesFree(810404)};
