@@ -1532,6 +1532,11 @@ const LEG_ZONE_NAME={name:['Prie Žalčių ežero','By the Serpent Lake']};
   const R=mulberry32(753951);
   for(let k=0;k<14;k++){const a=R()*6.283,r=6+R()*1.6,x=Math.floor(LEG_NPCPOS.x+Math.cos(a)*r),y=Math.floor(LEG_NPCPOS.y+Math.sin(a)*r);
     if(inLEG(x,y)&&tiles[I(x,y)]!==T_WATER&&dist(x+.5,y+.5,LEG_NPCPOS.x,LEG_NPCPOS.y)>2.2&&dist(x+.5,y+.5,LEG_START.x,LEG_START.y)>1.6)objs[I(x,y)]=O_TREE;}
+  /* Pataisymas: už zonos ribų yra tuščia (T_VOID) erdvė, kuri be apvado atrodo kaip juoda tuštuma visur aplink.
+     Apsodiname storą (2 laukelių) medžių sieną per visą perimetrą, kad kamera visada matytų mišką, o ne tuštumą. */
+  for(let y=LEGY;y<LEGY+LEGH;y++)for(let x=LEGX;x<LEGX+LEGW;x++){
+    const edge=Math.min(x-LEGX,y-LEGY,LEGX+LEGW-1-x,LEGY+LEGH-1-y);
+    if(edge<2&&tiles[I(x,y)]!==T_WATER&&dist(x+.5,y+.5,LEG_GATE.x,LEG_GATE.y)>1.8&&dist(x+.5,y+.5,LEG_START.x,LEG_START.y)>1.8)objs[I(x,y)]=O_TREE;}
   /* Pataisymas: žemelapio bazinis fonas skaičiuoja spalvą pagal atstumą nuo kaimo (farT), o ši zona yra labai toli,
      todėl be šio perrašymo ji būtų nupiešta beveik juoda. Perskaičiuojame spalvą šiai zonai taip, lyg ji būtų arti kaimo (z=0). */
   for(let y=LEGY;y<LEGY+LEGH;y++)for(let x=LEGX;x<LEGX+LEGW;x++){const i=I(x,y);if(tiles[i]!==T_GRASS)continue;const h=hash(x,y),vn=vnoise(x*.085,y*.085)-.5;TCOL[i]=`hsl(${100+h*14-vn*14},${36+h*8+vn*6}%,${23+h*6+vn*9}%)`;}
