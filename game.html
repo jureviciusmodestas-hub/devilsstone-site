@@ -913,10 +913,10 @@ const GD_LAIR={name:['Pavargusio Dievo sostas',"Throne of the Weary God"],gd:4,l
 const gdBand=(x,y)=>{const d=dist(x,y,GD_ENT.x,GD_ENT.y);return d<15?0:d<55?1:d<95?2:d<135?3:4;};
 function gdZone(x,y){if(dist(x,y,GD_BOSS.x,GD_BOSS.y)<13)return GD_LAIR;return GDZONES[gdBand(x,y)];}
 function anZone(x,y){if(dist(x,y,AN_BOSS.x,AN_BOSS.y)<12)return AN_LAIR;const d=dist(x,y,AN_ENT.x,AN_ENT.y);let z=ANZONES[0];for(const q of ANZONES)if(d>=q.d)z=q;return z;}
-function isSafeZone(x,y){if(inCELL(x,y))return true;if(inAN(x,y))return dist(x,y,AN_ENT.x,AN_ENT.y)<4;if(inLR(x,y))return true;if(inPZ(x,y))return pzSafe(x,y);return inTown(x,y)||onTrail(x,y)||zoneAt(x,y).m==='spider'||(zoneAt(x,y)===ARENA_Z&&!inArena(x,y));}
+function isSafeZone(x,y){let _inLeg=false;try{_inLeg=inLEG(x,y);}catch(e){}if(_inLeg)return true;if(inCELL(x,y))return true;if(inAN(x,y))return dist(x,y,AN_ENT.x,AN_ENT.y)<4;if(inLR(x,y))return true;if(inPZ(x,y))return pzSafe(x,y);return inTown(x,y)||onTrail(x,y)||zoneAt(x,y).m==='spider'||(zoneAt(x,y)===ARENA_Z&&!inArena(x,y));}
 function canPvp(a,b){return a.lvl>=PVP_LVL&&b.lvl>=PVP_LVL&&!isSafeZone(a.x,a.y)&&!isSafeZone(b.x,b.y);}
 const ARENA_Z={name:['Arena','Arena']};
-function zoneAt(x,y){if(inCELL(x,y))return CELL_Z;if(inGD(x,y))return gdZone(x,y);if(inZN(x,y))return znZone(x,y);if(inAN(x,y))return anZone(x,y);if(inLR(x,y))return LR_Z;if(inPZ(x,y))return PZ_Z;if(inRealm(x,y))return realmZone(x,y);if(dist(x,y,AC.x,AC.y)<7)return ARENA_Z;if(x>=WORLD){const dg=dunAt(x,y);return dg?dg.zone:THRONE;}if(nearHut(x,y))return HUT_Z;if(inTown(x,y))return ZONES[0];if(onTrail(x,y))return TRAIL;if(dist(x,y,BOSS_POS.x,BOSS_POS.y)<8)return THRONE;const d=dist(x,y,TOWN.x,TOWN.y);let z=ZONES[1];for(const q of ZONES)if(q.m&&d>=q.d)z=q;return z;}
+function zoneAt(x,y){let _inLeg=false;try{_inLeg=inLEG(x,y);}catch(e){}if(_inLeg)return LEG_ZONE_NAME;if(inCELL(x,y))return CELL_Z;if(inGD(x,y))return gdZone(x,y);if(inZN(x,y))return znZone(x,y);if(inAN(x,y))return anZone(x,y);if(inLR(x,y))return LR_Z;if(inPZ(x,y))return PZ_Z;if(inRealm(x,y))return realmZone(x,y);if(dist(x,y,AC.x,AC.y)<7)return ARENA_Z;if(x>=WORLD){const dg=dunAt(x,y);return dg?dg.zone:THRONE;}if(nearHut(x,y))return HUT_Z;if(inTown(x,y))return ZONES[0];if(onTrail(x,y))return TRAIL;if(dist(x,y,BOSS_POS.x,BOSS_POS.y)<8)return THRONE;const d=dist(x,y,TOWN.x,TOWN.y);let z=ZONES[1];for(const q of ZONES)if(q.m&&d>=q.d)z=q;return z;}
 // kaimelio pastatai
 const BUILDINGS=[
   {x:27,y:7,w:3,d:2,h:52,roof:'#6e665c',roofD:'#4a443c',v2:true,chim:true,log:true,lt:1,shut:'#2e5a8a'},
@@ -1525,12 +1525,16 @@ const LEG_POND={x:LEGX+8,y:LEGY+4};
 const LEG_NPCPOS={x:LEGX+8,y:LEGY+9};
 const LEG_START={x:LEGX+8,y:LEGY+13.4};
 const LEG_GATE={x:LEGX+8,y:LEGY+14.2};
+const LEG_ZONE_NAME={name:['Prie Žalčių ežero','By the Serpent Lake']};
 (function genLegZone(){
   for(let y=LEGY;y<LEGY+LEGH;y++)for(let x=LEGX;x<LEGX+LEGW;x++){tiles[I(x,y)]=T_GRASS;objs[I(x,y)]=0;}
   for(let y=LEGY;y<LEGY+9;y++)for(let x=LEGX;x<LEGX+LEGW;x++){if(dist(x+.5,y+.5,LEG_POND.x,LEG_POND.y)<3.7)tiles[I(x,y)]=T_WATER;}
   const R=mulberry32(753951);
   for(let k=0;k<14;k++){const a=R()*6.283,r=6+R()*1.6,x=Math.floor(LEG_NPCPOS.x+Math.cos(a)*r),y=Math.floor(LEG_NPCPOS.y+Math.sin(a)*r);
     if(inLEG(x,y)&&tiles[I(x,y)]!==T_WATER&&dist(x+.5,y+.5,LEG_NPCPOS.x,LEG_NPCPOS.y)>2.2&&dist(x+.5,y+.5,LEG_START.x,LEG_START.y)>1.6)objs[I(x,y)]=O_TREE;}
+  /* Pataisymas: žemelapio bazinis fonas skaičiuoja spalvą pagal atstumą nuo kaimo (farT), o ši zona yra labai toli,
+     todėl be šio perrašymo ji būtų nupiešta beveik juoda. Perskaičiuojame spalvą šiai zonai taip, lyg ji būtų arti kaimo (z=0). */
+  for(let y=LEGY;y<LEGY+LEGH;y++)for(let x=LEGX;x<LEGX+LEGW;x++){const i=I(x,y);if(tiles[i]!==T_GRASS)continue;const h=hash(x,y),vn=vnoise(x*.085,y*.085)-.5;TCOL[i]=`hsl(${100+h*14-vn*14},${36+h*8+vn*6}%,${23+h*6+vn*9}%)`;}
 })();
 /* Pasaulyje – įėjimo taškas netoli Girininko trobelės (surandamas per findSpot, kad nepersidengtų su kaimo pastatais) */
 const LEG_ENTRANCE=(()=>{const noWaterNear=(x,y,r)=>{for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const xx=x+dx,yy=y+dy;if(inb(xx,yy)&&tiles[I(xx,yy)]===T_WATER)return false;}return true;};
