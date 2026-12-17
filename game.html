@@ -2357,6 +2357,17 @@ function grassDeco(sx,sy,x,y,h){if(!GFX_HI)return;ctx.drawImage(grassTex(Math.fl
   if(h>.72){const n=h>.88?5:4,bx=sx+(h-.75)*70,by=sy+TH/2+4,wv=Math.sin(time*1.6+x*.7+y*.4)*1.3;
     for(let k=0;k<n;k++){const ox=(k-(n-1)/2)*2.2,hh=5+((k*7+Math.floor(h*50))%5);ctx.strokeStyle=k%2?'rgba(0,0,0,.22)':'rgba(255,255,200,.20)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(bx+ox,by);ctx.quadraticCurveTo(bx+ox+wv*.5,by-hh*.6,bx+ox+wv+(k-(n-1)/2)*.8,by-hh);ctx.stroke();}}
   if(h>.955){const fx=sx+(h-.97)*300,fy=sy+TH/2;ctx.strokeStyle='rgba(30,70,20,.6)';ctx.lineWidth=1;line(fx,fy+3,fx,fy-3);circ(fx,fy-4,2,['#ffe066','#ff8ab0','#ffffff','#b48cff'][Math.floor(h*1000)%4]);circ(fx,fy-4,.8,'#ffcf3a');}}
+const GROUND_TEX={};
+function groundTex(kind,v){const key=kind*8+v;const e=GROUND_TEX[key];if(e&&e.dpr===DPR)return e.cv;
+  const cv2=document.createElement('canvas');cv2.width=Math.ceil(TW*DPR);cv2.height=Math.ceil(TH*DPR);const c2=cv2.getContext('2d');c2.setTransform(DPR,0,0,DPR,0,0);
+  const R=mulberry32(5000+kind*977+v*31),inD=(x,y)=>Math.abs(x-TW/2)/(TW/2)+Math.abs(y-TH/2)/(TH/2)<=1.1;
+  if(kind===1){for(let k=0;k<16;k++){const x=R()*TW,y=R()*TH;if(!inD(x,y))continue;c2.fillStyle=R()<.5?'rgba(0,0,0,.14)':'rgba(255,238,205,.11)';c2.beginPath();c2.ellipse(x,y,.8+R()*1.3,.5+R()*.9,R()*3.14,0,6.283);c2.fill();}
+    for(let k=0;k<2;k++){let x=TW*.25+R()*TW*.5,y=TH*.2+R()*TH*.3;c2.strokeStyle='rgba(0,0,0,.12)';c2.lineWidth=.7;c2.beginPath();c2.moveTo(x,y);for(let s=0;s<3;s++){x+=(R()-.5)*6.5;y+=(R()-.5)*3;if(inD(x,y))c2.lineTo(x,y);}c2.stroke();}}
+  else if(kind===2){for(let k=0;k<24;k++){const x=R()*TW,y=R()*TH;if(!inD(x,y))continue;c2.fillStyle=R()<.5?'rgba(255,248,225,.16)':'rgba(120,88,38,.08)';c2.beginPath();c2.arc(x,y,.5+R()*.7,0,6.283);c2.fill();}}
+  else{for(let k=0;k<9;k++){const x=R()*TW,y=R()*TH;if(!inD(x,y))continue;c2.fillStyle=R()<.5?'rgba(0,0,0,.11)':'rgba(255,255,255,.08)';c2.beginPath();c2.ellipse(x,y,2+R()*2.3,1+R()*1.3,R()*3.14,0,6.283);c2.fill();}
+    let x=TW*.3+R()*TW*.2,y=TH*.22;c2.strokeStyle='rgba(0,0,0,.16)';c2.lineWidth=.7;c2.beginPath();c2.moveTo(x,y);for(let s=0;s<3;s++){x+=(R()-.3)*6;y+=2+R()*3.4;if(inD(x,y))c2.lineTo(x,y);}c2.stroke();}
+  GROUND_TEX[key]={cv:cv2,dpr:DPR};return cv2;}
+function groundTexDeco(sx,sy,x,y,t){if(!GFX_HI)return;const kind=t===T_DIRT?1:t===T_SAND?2:3;ctx.drawImage(groundTex(kind,Math.floor(hash(x,y)*4)),sx-TW/2,sy,TW,TH);}
 
 const WQ=[];
 function drawWaterPass(){if(!WQ.length)return;const n=WQ.length;
@@ -4560,7 +4571,8 @@ function gcBuild(cx,cy){const dpr=gcDpr(),x0=cx*GCH,y0=cy*GCH,OX=(x0-(y0+GCH-1))
       for(let y=y0-2;y<y0+GCH+2;y++)for(let x=x0-2;x<x0+GCH+2;x++){if(!gcOK(x,y))continue;const i=I(x,y),t=tiles[i];if(t===T_VOID||t===T_WATER||t===T_STONE)continue;const col=TCOL[i];if(!col)continue;
         const cx2=(x-y)*TW/2,cy2=(x+y)*TH/2+TH/2,hh=hash(x+11,y+5);ctx.globalAlpha=.5;ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(cx2+(hh-.5)*10,cy2+(hash(x,y+3)-.5)*5,TW*.62,TH*.62,0,0,6.283);ctx.fill();}
       ctx.globalAlpha=1;const RN=mulberry32(cx*977+cy*131);for(let k=0;k<10;k++){const px=L0[0]+RN()*(R0[0]-L0[0]),py=T0[1]+RN()*(B0[1]-T0[1]),r=40+RN()*90,dk=RN()<.5;const g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,dk?'rgba(0,10,0,.10)':'rgba(255,255,200,.06)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.save();ctx.translate(px,py);ctx.scale(1,.5);ctx.translate(-px,-py);ctx.fillRect(px-r,py-r,r*2,r*2);ctx.restore();}
-      for(let y=y0;y<y0+GCH;y++)for(let x=x0;x<x0+GCH;x++){if(!gcOK(x,y))continue;const i=I(x,y);if(tiles[i]===T_GRASS){const sT=time;time=0;try{grassDeco((x-y)*TW/2,(x+y)*TH/2,x,y,hash(x,y));}finally{time=sT;}}}
+      for(let y=y0;y<y0+GCH;y++)for(let x=x0;x<x0+GCH;x++){if(!gcOK(x,y))continue;const i=I(x,y);if(tiles[i]===T_GRASS){const sT=time;time=0;try{grassDeco((x-y)*TW/2,(x+y)*TH/2,x,y,hash(x,y));}finally{time=sT;}}
+        else if(tiles[i]===T_DIRT||tiles[i]===T_SAND||tiles[i]===T_STONE){try{groundTexDeco((x-y)*TW/2,(x+y)*TH/2,x,y,tiles[i]);}catch(e){}}}
       try{groundDecor(x0,y0);}catch(e){}
       if(x0+GCH>=WORLD)try{dunFloorDecor(x0,y0);}catch(e){}
       ctx.restore();}}
