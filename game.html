@@ -930,6 +930,13 @@ const BUILDINGS=[
   {x:73,y:72,w:3,d:2,h:50,roof:'#6a5a2a',roofD:'#4a3e1a',v2:true,thatch:true,chim:true,log:true,herb:true,sign:'🧪'},
 ];
 const TCOL=new Array(MAP*MAP),SHORE=new Uint8Array(MAP*MAP),WDEP=new Uint8Array(MAP*MAP);
+/* LEGX/LEGY/LEGW/LEGH ir inLEG perkelti čia (iš ~1521 eil.), nes farT() juos naudoja per gen() pasaulio
+   generavimą žemiau – anksčiau tai buvo apibrėžta TIK po gen() iškvietimo, todėl kiekvienas farT() skambutis
+   (409 600 kartų, kartą kiekvienam MAP*MAP langeliui) mesdavo "Cannot access 'inLEG' before initialization"
+   klaidą, kurią tyliai pagaudavo try/catch viduje – būtent tai ir lėtindavo pagrindinio meniu pasirodymą
+   2-3 sekundėm po šio atnaujinimo. */
+const LEGX=40,LEGY=500,LEGW=16,LEGH=16;
+const inLEG=(x,y)=>x>=LEGX&&x<LEGX+LEGW&&y>=LEGY&&y<LEGY+LEGH;
 (function gen(){
   const R=mulberry32(20261115);
   for(let k=0;k<75;k++){const cx=8+R()*(WORLD-16),cy=8+R()*(WORLD-16),r=2+R()*5.5;
@@ -1518,8 +1525,6 @@ function dunStyle(dg,R,ox,oy,D,carve,rooms){const st=dg.style,open=(x,y)=>x>ox&&
 /* ===== Legendinė misija: „Eglė – Žalčių karalienė" =====
    Maža, atskira kišeninė zona (kaip CELL), toli nuo likusio žemėlapio (x:40-56,y:500-516),
    kad niekaip nepersidengtų su REALM/PZ/LR/CELL/ZN/AN/GD/DUNGEONS zonomis ir neliestų likusio žaidimo. */
-const LEGX=40,LEGY=500,LEGW=16,LEGH=16;
-const inLEG=(x,y)=>x>=LEGX&&x<LEGX+LEGW&&y>=LEGY&&y<LEGY+LEGH;
 const inLEGP=()=>!!(P&&inLEG(P.x,P.y));
 const LEG_POND={x:LEGX+8,y:LEGY+4};
 const LEG_NPCPOS={x:LEGX+8,y:LEGY+9};
