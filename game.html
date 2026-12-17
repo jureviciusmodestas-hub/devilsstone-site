@@ -4682,6 +4682,7 @@ function render(){FRAME++,MON3_B=0;
 
 /* ================= MINIŽEMĖLAPIS ================= */
 const MMS=99/WORLD,MMV=108/(2*WORLD);const mmx=(x,y)=>(x-y)*MMS+100,mmy=(x,y)=>(x+y)*MMV+1;
+let MINI_SKIP_BASE=false;
 const mini=$i('mini');let mctx=mini.getContext('2d');const mbase=document.createElement('canvas');mbase.width=200;mbase.height=110;
 (function(){const c=mbase.getContext('2d');for(let y=0;y<WORLD;y++)for(let x=0;x<WORLD;x++){const i=I(x,y);let col=TCOL[i]||'#2e5f8a';const o=objs[i];
   if(o===O_TREE)col='#16301a';else if(o===O_ROCK)col='#5a5652';else if(o===O_BLD)col='#a06a3a';else if(o===O_FENCE)col='#6b4a2a';
@@ -4719,7 +4720,7 @@ function drawMiniGD(){mctx.clearRect(0,0,200,110);mctx.fillStyle='#120a05';mctx.
   mctx.fillStyle='#9fd8ff';mctx.fillRect(gmx(GATES.gdBack.x,GATES.gdBack.y)-2,gmy(GATES.gdBack.x,GATES.gdBack.y)-2,4,4);drawGoalMini(gmx,gmy);drawMiniPlayer(gmx(P.x,P.y),gmy(P.x,P.y));}
 function drawMini(){mini.style.display=(inDun()||inPZP()||inLRP())?'none':'block';if(inZNP()){drawMiniZN();}else if(inANP()){drawMiniAN();}else if(inGDP()){drawMiniGD();}else if(inRealmP()){drawMiniRealm();}else{
   const z=MINIZ?MZ:1,ox=MINIZ?mmx(P.x,P.y)*MZ-100:0,oy=MINIZ?mmy(P.x,P.y)*MZ-55:0,fx=(x,y)=>mmx(x,y)*z-ox,fy=(x,y)=>mmy(x,y)*z-oy,k=MINIZ?1.6:1;
-  mctx.clearRect(0,0,200,110);mctx.fillStyle='#0b0907';mctx.fillRect(0,0,200,110);if(MINIZ)mctx.drawImage(mbaseZ,-ox,-oy);else mctx.drawImage(mbase,0,0);
+  if(!MINI_SKIP_BASE){mctx.clearRect(0,0,200,110);mctx.fillStyle='#0b0907';mctx.fillRect(0,0,200,110);if(MINIZ)mctx.drawImage(mbaseZ,-ox,-oy);else mctx.drawImage(mbase,0,0);}
   const sq=(x,y,r,col,ol)=>{mctx.fillStyle=ol||'#000';mctx.fillRect(x-r-1,y-r-1,2*r+2,2*r+2);mctx.fillStyle=col;mctx.fillRect(x-r,y-r,2*r,2*r);};
   const txt=(t,x,y,col)=>{mctx.font='bold 9px "Alegreya",sans-serif';mctx.textAlign='center';mctx.lineWidth=3;mctx.strokeStyle='rgba(0,0,0,.85)';mctx.strokeText(t,x,y);mctx.fillStyle=col;mctx.fillText(t,x,y);};
   // kaimas
@@ -4739,8 +4740,9 @@ function toggleFullMap(){if(!P)return;const p=$i('panelMap');if(!p.classList.con
 function drawFullMap(){const c=$i('fullmap'),fx=c.getContext('2d'),K=c.width/200;
   fx.setTransform(1,0,0,1,0,0);fx.imageSmoothingEnabled=false;fx.fillStyle='#07060a';fx.fillRect(0,0,c.width,c.height);
   fx.save();fx.scale(K,K);
-  const prevCtx=mctx,prevZ=MINIZ;mctx=fx;MINIZ=false;
-  try{drawMini();}finally{mctx=prevCtx;MINIZ=prevZ;}
+  try{fx.imageSmoothingEnabled=true;if('imageSmoothingQuality'in fx)fx.imageSmoothingQuality='high';fx.drawImage(mbaseZ,0,0,mbaseZ.width,mbaseZ.height,0,0,200,110);}catch(e){}finally{fx.imageSmoothingEnabled=false;}
+  const prevCtx=mctx,prevZ=MINIZ;mctx=fx;MINIZ=false;MINI_SKIP_BASE=true;
+  try{drawMini();}finally{mctx=prevCtx;MINIZ=prevZ;MINI_SKIP_BASE=false;}
   fx.restore();
   const zn=inZNP()?tr('Užmaršties žemės','Lands of Oblivion'):inANP()?tr('Anapilis','Anapilis'):inGDP()?tr('Dievų zona','Realm of the Gods'):inRealmP()?tr('Dausos','Dausos'):tr('Pasaulis','The World');
   $i('mapTitle').textContent=zn;}
