@@ -1839,7 +1839,7 @@ function findPath(sx,sy,tx_,ty_){const wet=!!(P&&sx===P.x&&sy===P.y&&!P.dead),wa
 const ground=[],projectiles=[],effects=[],floats=[],sparks=[];
 let sellMode=false,selScroll=null,shopOpen=null,shopList=[],lastZone='',hover=null;
 const mouse={sx:0,sy:0,wx:0,wy:0,down:false,hold:false};
-let camX=0,camY=0;
+let camX=0,camY=0,CAMT=0,CAMINIT=false;
 function proj(x,y){return[(x-y)*TW/2,(x+y)*TH/2];}
 function toScreen(x,y){return[(x-y)*TW/2-camX+W/2,(x+y)*TH/2-camY+H/2];}
 function toWorld(sx,sy){const ax=(sx-W/2+camX)/(TW/2),ay=(sy-H/2+camY)/(TH/2);return[(ax+ay)/2,(ay-ax)/2];}
@@ -2065,6 +2065,7 @@ function update(dt){
   for(let i=effects.length-1;i>=0;i--){effects[i].t+=dt;if(effects[i].t>effects[i].dur)effects.splice(i,1);}
   for(let i=floats.length-1;i>=0;i--){floats[i].t+=dt;if(floats[i].t>floats[i].dur)floats.splice(i,1);}
   for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.life-=dt;if(s.life<=0){sparks.splice(i,1);continue;}s.ox+=s.vx*dt;s.oy+=s.vy*dt;s.vy+=s.g*dt;}
+  if(sparks.length>500)sparks.splice(0,sparks.length-500);
   for(let i=ground.length-1;i>=0;i--){const g=ground[i];g.t+=dt;if(g.t>120&&!g.perm){ground.splice(i,1);continue;}if(P&&!P.dead&&g.t>(g.item.kind==='gold'?.25:.45)&&!(g.apT>time)&&dist(g.x,g.y,P.x,P.y)<.85){g.apT=time+6;if(P.target&&P.target.g===g)P.target=null;pickup(g);}}
   updateCat(dt);updateDog(dt);updateFolk(dt);updateGDFolk(dt);updateAllies(dt);updateRecall(dt);netTick(dt);partyTick(dt);slibTick(dt);appleTick(dt);updateLetters();updateFeatures(dt);updateHarvest(dt);
   const z=tx(zoneAt(P.x,P.y).name);if(z!==lastZone){if(lastZone)banner(z);lastZone=z;}}
@@ -4576,7 +4577,12 @@ function DPUSH(d){let o;if(DN<DRAWPOOL.length)o=DRAWPOOL[DN];else{o={};DRAWPOOL.
   o.d=d;o.o=o.x=o.y=o.dec=o.b=o.m=o.n=o.c=o.q=o.p=o.al=o.turt=undefined;return o;}
 function render(){FRAME++,MON3_B=0;
   ctx.setTransform(DPR*VZ,0,0,DPR*VZ,0,0);ctx.fillStyle=P&&(inRealmP()||inANP())?'#05041a':'#05060a';ctx.fillRect(0,0,W,H);if(P&&(inRealmP()||inANP()))drawStars();
-  if(P){[camX,camY]=proj(P.x,P.y);camY-=30;if(SHK>0){camX+=(Math.random()-.5)*SHK*2;camY+=(Math.random()-.5)*SHK*2;SHK=SHK>.3?SHK*.82:0;}}else{time+=1/60;const[a,b]=proj(TOWN.x+Math.sin(time*.1)*3,TOWN.y+Math.cos(time*.1)*3);camX=a;camY=b;}
+  const _camNow=performance.now(),_camDt=CAMT?Math.min(.1,(_camNow-CAMT)/1000):0;CAMT=_camNow;
+  if(P){const[tcx,tcy]=proj(P.x,P.y),tgY=tcy-30,dcx=tcx-camX,dcy=tgY-camY;
+    if(!CAMINIT||_camDt<=0||dcx*dcx+dcy*dcy>160000){camX=tcx;camY=tgY;CAMINIT=true;}
+    else{const k=1-Math.exp(-10*_camDt);camX+=dcx*k;camY+=dcy*k;}
+    if(SHK>0){camX+=(Math.random()-.5)*SHK*2;camY+=(Math.random()-.5)*SHK*2;SHK=SHK>.3?SHK*.82:0;}}
+  else{CAMINIT=false;time+=1/60;const[a,b]=proj(TOWN.x+Math.sin(time*.1)*3,TOWN.y+Math.cos(time*.1)*3);camX=a;camY=b;}
   const cs=[toWorld(0,0),toWorld(W,0),toWorld(0,H+200),toWorld(W,H+200)];
   const x0=clamp(Math.floor(Math.min(...cs.map(c=>c[0])))-2,0,MAP-1),x1=clamp(Math.ceil(Math.max(...cs.map(c=>c[0])))+2,0,MAP-1);
   const y0=clamp(Math.floor(Math.min(...cs.map(c=>c[1])))-2,0,MAP-1),y1=clamp(Math.ceil(Math.max(...cs.map(c=>c[1])))+2,0,MAP-1);
