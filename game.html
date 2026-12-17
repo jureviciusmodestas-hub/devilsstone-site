@@ -1871,7 +1871,7 @@ function hitMonster(m,d){if(m.pl){pvpHit(m,d);return;}if(m.dead)return;if(PARTY.
   for(let i=0;i<4;i++)sparks.push({wx:m.x,wy:m.y,ox:0,oy:-18*mSize(m),vx:(rnd()-.5)*90,vy:-rnd()*80,life:.35,max:.35,col:'#ffdca0',g:200});
   if(m.t.boss&&m.type!=='slibinas'&&!m.dead){try{bossTick(m,0);}catch(e){}}/*Prieš galimą mirtį – leidžia bosui "pamatyti" savo HP ribas (pvz. šauksmą <50%) net jei vienas smūgis jį iškart pribaigia, kad gebėjimas nebūtų praleistas.*/
   if(m.hp<=0)killMonster(m);}
-function killMonster(m){if(m.dummy){m.hp=m.maxHp;m.dead=false;return;}if(m.arena){m.hp=0;sfx('die');endDuel(true);return;}sfx(m.t.boss?'bossdie':'die');fxDeath(m);for(let i=0;i<14;i++)sparks.push({wx:m.x,wy:m.y,ox:(rnd()-.5)*24,oy:-10-rnd()*20,vx:(rnd()-.5)*30,vy:-20-rnd()*40,life:.9,max:.9,col:m.rare?'#ff6a1a':m.elite?'#ffcf4a':m.t.boss?'#c060ff':'#8a7a9a',g:-8,soft:true});m.dead=true;m.deadT=0;m.burnT=0;m.burnD=0;m._bA=0;m.slowT=0;m.respawnT=(!m.t.boss&&dunAt(m.sx,m.sy))?180:(m.t.respawn||30);m.hp=0;
+function killMonster(m){if(m.dummy){m.hp=m.maxHp;m.dead=false;return;}if(m.arena){m.hp=0;sfx('die');endDuel(true);return;}sfx(m.t.boss?'bossdie':'die');fxHitstop(m.t.boss?.08:m.elite||m.rare?.06:.035);fxDeath(m);for(let i=0;i<14;i++)sparks.push({wx:m.x,wy:m.y,ox:(rnd()-.5)*24,oy:-10-rnd()*20,vx:(rnd()-.5)*30,vy:-20-rnd()*40,life:.9,max:.9,col:m.rare?'#ff6a1a':m.elite?'#ffcf4a':m.t.boss?'#c060ff':'#8a7a9a',g:-8,soft:true});m.dead=true;m.deadT=0;m.burnT=0;m.burnD=0;m._bA=0;m.slowT=0;m.respawnT=(!m.t.boss&&dunAt(m.sx,m.sy))?180:(m.t.respawn||30);m.hp=0;
   {const _mi=monsters.indexOf(m);if(P&&_mi>=0&&_mi<BASE_N){if(!P.mk)P.mk={};P.mk[_mi]=Date.now()+m.respawnT*1000;if(m.elite){const W=eliteWin();if(!P.ek||P.ek.w!==W)P.ek={w:W,l:[]};if(!P.ek.l.includes(_mi))P.ek.l.push(_mi);}}}
   if(m.type==='ozys'&&P){const gx=Math.round(need(P.lvl)*.05/1.725);setTimeout(()=>{if(!P)return;gainXp(gx);banner(tr('Laukinis ožys!','Wild Goat!'),tr('+5 % patirties ir 2 šarvų pliusavimo ritinėliai','+5% experience and 2 armor enchant scrolls'),'#ffd86a');sfx('quest');},200);}
   const f=clamp(1-(P.lvl-m.t.lvl)*.08,.1,1.3);const xp=Math.max(1,Math.round(m.t.xp*f*(m.rare?10:m.elite?4:1)));gainXp(xp);try{dlyKill(m);}catch(e){}
@@ -1991,7 +1991,7 @@ function updateRecall(dt){const r=P.recall;if(!r)return;if(P.dead){P.recall=null
   if(r.t<=0){P.recall=null;effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:.9,col:'#9fd8ff'});P.x=START.x;P.y=START.y;P.path=[];P.target=null;sfx('portal');effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:1.1,col:'#9fd8ff'});banner(tr('Aušros kaimelis','Dawn Village'),tr('Sveiki sugrįžę!','Welcome back!'),'#9fd8ff');save();}}
 $i('bHome').onclick=()=>{startRecall();$i('bHome').blur();};
 function playerHit(m){if(PARTY.proxy){partyEv(m);return;}if(P.dead)return;P.hurtT=Date.now();if(P.recall)cancelRecall(tr('Puolimas nutraukė grįžimą!','Attacked – recall interrupted!'));if(rnd()<.08+S.T.dodge){floatText(P.x,P.y,tr('Išvengta','Dodge'),'#bbb',13);return;}
-  const d=Math.max(1,Math.round(rint(m.t.dmg[0],m.t.dmg[1])*(m.rare?2.4:m.elite?1.6:1)*(m.dmgMul||1)*(1-defMit(S.def,m.t.lvl))));let d2=d;if(P.buffs.mshield){const ab=Math.min(P.mp,Math.floor(d*P.buffs.mshield.v));P.mp-=ab;d2=d-ab;}P.hp-=d2;P.flash=.12;sfx('hurt');floatText(P.x,P.y,String(d),'#ff4b4b',15);
+  const d=Math.max(1,Math.round(rint(m.t.dmg[0],m.t.dmg[1])*(m.rare?2.4:m.elite?1.6:1)*(m.dmgMul||1)*(1-defMit(S.def,m.t.lvl))));let d2=d;if(P.buffs.mshield){const ab=Math.min(P.mp,Math.floor(d*P.buffs.mshield.v));P.mp-=ab;d2=d-ab;}P.hp-=d2;P.flash=.12;sfx('hurt');floatText(P.x,P.y,String(d),'#ff4b4b',15);fxShake(Math.min(2.2,.5+d2/S.maxHp*6));
   if(TURTLE&&hasPrem('pet_turtle')&&TURTLE.cd<=0&&TURTLE.healT>=999&&P.hp<S.maxHp)TURTLE.healT=4;
   if(m.t.onHitSlow){P.slowT=Math.max(P.slowT||0,m.t.onHitSlow);}
   if(m.t.onHitBurn){P.dotT=Math.max(P.dotT||0,m.t.onHitBurn);}
@@ -4207,7 +4207,7 @@ function drawWings(){const fl=Math.sin(time*3.2),sp=.12+.12*fl;ctx.save();ctx.tr
 /* ===== Bosų gebėjimai ===== */
 const BHINT={};
 function bHint(k,lt,en){if(BHINT[k])return;BHINT[k]=1;log(tr(lt,en),'#ffb04a');}
-function bHurt(m,pct,o){o=o||{};const d=Math.round(S.maxHp*pct*(m.dmgMul||1)*(1-defMit(S.def,m.t.lvl)*.4));P.hp-=d;P.flash=.15;sfx('hurt');floatText(P.x,P.y,String(d),o.col||'#ff4b2b',18);
+function bHurt(m,pct,o){o=o||{};const d=Math.round(S.maxHp*pct*(m.dmgMul||1)*(1-defMit(S.def,m.t.lvl)*.4));P.hp-=d;P.flash=.15;sfx('hurt');floatText(P.x,P.y,String(d),o.col||'#ff4b2b',18);fxShake(Math.min(2.6,.7+pct*7));
   if(o.slow)P.slowT=Math.max(P.slowT||0,o.slow);if(o.dot)P.dotT=Math.max(P.dotT||0,o.dot);
   if(o.drain){const h=Math.round(m.maxHp*o.drain);m.hp=Math.min(m.maxHp,m.hp+h);floatText(m.x,m.y,'+'+h,'#9cff9c',15);}
   if(o.knock)bKnock(m,o.knock);if(P.hp<=0){P.hp=1;playerHit(m);}}
@@ -4317,9 +4317,10 @@ function drawProjectiles(){for(const p of projectiles){drawProjTrail(p);const[sx
   ctx.restore();}}
 
 /* ===== 5 etapas: kovos efektai ===== */
-let SHK=0,HURT=0,_lastHp=null;
+let SHK=0,HURT=0,_lastHp=null,HITSTOP=0;
 function fxShake(a){if(GFX_HI&&!(typeof OPT!=='undefined'&&OPT.noShake))SHK=Math.max(SHK,a);}
-function fxImpact(m,crit,col){if(!GFX_HI)return;effects.push({type:'impact',x:m.x,y:m.y,h:18*mSize(m),t:0,dur:crit?.34:.24,crit,col:col||(crit?'#ffe08a':'#ffd8a0'),seed:Math.random()});if(crit)fxShake(2.6);}
+function fxHitstop(a){if(GFX_HI&&!(typeof OPT!=='undefined'&&OPT.noShake))HITSTOP=Math.min(.09,Math.max(HITSTOP,a));}
+function fxImpact(m,crit,col){if(!GFX_HI)return;effects.push({type:'impact',x:m.x,y:m.y,h:18*mSize(m),t:0,dur:crit?.34:.24,crit,col:col||(crit?'#ffe08a':'#ffd8a0'),seed:Math.random()});if(crit){fxShake(2.6);fxHitstop(.045);}}
 function fxSlash(m){if(!GFX_HI)return;const[a,b]=toScreen(P.x,P.y),[c,d]=toScreen(m.x,m.y);const ang=Math.atan2((d-18*mSize(m))-(b-28),c-a);const wg=P.eq.weapon&&weaponGlow(P.eq.weapon.plus);effects.push({type:'slash',x:P.x,y:P.y,a:ang,t:0,dur:.2,col:wg?wg.col:'#ffffff',dir:Math.random()<.5?1:-1});}
 function fxDeath(m){if(!GFX_HI)return;effects.push({type:'mdeath',x:m.x,y:m.y,s:mSize(m),t:0,dur:.9,boss:!!m.t.boss,col:m.rare?'#ff6a1a':m.elite?'#ffcf4a':m.t.boss?'#c060ff':'#cfd6ff'});}
 function drawFxEffect(e,sx,sy,k){
@@ -7340,7 +7341,7 @@ function netHits(id,d,o){
   if(NET.kseen[id]==null)NET.kseen[id]=kq;else if(kb&&kq>NET.kseen[id]){NET.kseen[id]=kq;if(kb.i===NET.id){if(kb.z)pzWin(id,o.n,o.l);else pvpWin(id,o.n,o.l,o.rt);}}}
 function pvpTakeHit(v,crit,from,name,lvl,rt){if(!myPvp())return;if(!inArena(P.x,P.y)&&(lvl|0)<PVP_LVL)return;const nw=Date.now(),hr=NET.hrate[from]||(NET.hrate[from]=[]);while(hr.length&&nw-hr[0]>1000)hr.shift();if(hr.length>=5)return;hr.push(nw);if(P.recall)cancelRecall();
   if(rnd()<.05+S.T.dodge){floatText(P.x,P.y,tr('Išvengta','Dodge'),'#bbb',13);return;}
-  const dmg=Math.max(1,Math.min(Math.round(S.maxHp*.3),Math.round(clamp(v,0,99999)*.5*(1-defMit(S.def,P.lvl)))));P.hp-=dmg;P.flash=.12;sfx('hurt');floatText(P.x,P.y,String(dmg),crit?'#ff2b6b':'#ff4b4b',crit?18:15);
+  const dmg=Math.max(1,Math.min(Math.round(S.maxHp*.3),Math.round(clamp(v,0,99999)*.5*(1-defMit(S.def,P.lvl)))));P.hp-=dmg;P.flash=.12;sfx('hurt');floatText(P.x,P.y,String(dmg),crit?'#ff2b6b':'#ff4b4b',crit?18:15);fxShake(Math.min(2.2,.5+dmg/S.maxHp*6));
   if(P.hp<=0)pvpLose(from,name,rt);}
 function eloD(my,op,won){const e=1/(1+Math.pow(10,((op||1000)-my)/400));return Math.round(28*((won?1:0)-e));}
 function pvpLose(from,name,rt){if(inPZP()){S=stats();const lost=Math.floor(need(P.lvl)*.05);P.xp=Math.max(0,P.xp-lost);P.hp=S.maxHp;P.mp=S.maxMp;P.x=START.x;P.y=START.y;P.path=[];P.target=null;P.pendingSkill=null;
@@ -7619,7 +7620,7 @@ function fxTick(now){const f=now-(FXQ.last||now);FXQ.last=now;if(!P||document.hi
   else{if(FXQ.ema<18.5){FXQ.hi+=f;if(FXQ.hi>20000){FXQ.on=true;FXQ.hi=0;}}else FXQ.hi=0;}
   if(GFX_HI&&!TOUCH&&FXQ.ema>27){GFXASK_T+=f;if(GFXASK_T>3000&&gfxAskPrompt())GFXASK_T=0;}else GFXASK_T=Math.max(0,GFXASK_T-f);}
 const FXOK=()=>GFX_HI&&!GFX_MID&&FXQ.on&&!TOUCH;
-let LOOP_ACC=0;const LOOPERR={n:0,t:0};function loop(now){fxTick(now);if(GFX_MID){LOOP_ACC+=now-(loop.l||now);loop.l=now;if(LOOP_ACC<31){requestAnimationFrame(loop);return;}LOOP_ACC%=33;}else loop.l=now;let dt=Math.min(.2,Math.max(0,(now-last)/1000));last=now;try{if(P&&!ADS.paused){while(dt>.05){update(.05);dt-=.05;}update(dt);}}catch(e){loopErr(e,'u');}try{render();}catch(e){loopErr(e,'r');try{ctx=cv.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}catch(_){}}requestAnimationFrame(loop);}
+let LOOP_ACC=0;const LOOPERR={n:0,t:0};function loop(now){fxTick(now);if(GFX_MID){LOOP_ACC+=now-(loop.l||now);loop.l=now;if(LOOP_ACC<31){requestAnimationFrame(loop);return;}LOOP_ACC%=33;}else loop.l=now;let dt=Math.min(.2,Math.max(0,(now-last)/1000));last=now;if(HITSTOP>0){const _steal=Math.min(dt,HITSTOP);HITSTOP-=_steal;dt-=_steal;}try{if(P&&!ADS.paused){while(dt>.05){update(.05);dt-=.05;}update(dt);}}catch(e){loopErr(e,'u');}try{render();}catch(e){loopErr(e,'r');try{ctx=cv.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}catch(_){}}requestAnimationFrame(loop);}
 function loopErr(e,w){LOOPERR.n++;if(Date.now()-LOOPERR.t>5000){LOOPERR.t=Date.now();try{console.error('loop '+w,e);}catch(_){}}}
 requestAnimationFrame(loop);
 /* ================= TELEFONAS (lietimas) ================= */
