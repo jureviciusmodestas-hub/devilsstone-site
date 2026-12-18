@@ -2524,16 +2524,16 @@ function drawSleepingCroc(x,y,cx,cy){const h=hash(x,y),dir=h<.5?1:-1;ctx.save();
     ctx.save();ctx.globalAlpha=a;label('z',xx,yy,'#cfe8c0','bold '+(9+t*6)+'px "Alegreya",sans-serif');ctx.restore();}
   ctx.restore();}
 /* Tvenkinys gali turėti vieną miegantį krokodilą – deterministiškai, kai pirmą kartą aptinkamas */
-function pondCrocsNearPlayer(){const out=[];if(!P||layerOf(P.x,P.y)!=='w')return out;const px=Math.floor(P.x),py=Math.floor(P.y),seen=new Set();
+function pondCrocsNearPlayer(){const out=[];if(!P||!GATHER_LAYERS.has(layerOf(P.x,P.y)))return out;const px=Math.floor(P.x),py=Math.floor(P.y),seen=new Set();
   for(let y=py-12;y<=py+12;y++)for(let x=px-12;x<=px+12;x++){if(!inb(x,y)||tiles[I(x,y)]!==T_WATER)continue;const info=fishPondInfo(x,y);if(seen.has(info))continue;seen.add(info);if(info.croc)out.push(info.croc);}
   return out;}
-function drawPondCrocs(){if(!P||layerOf(P.x,P.y)!=='w')return;for(const c of pondCrocsNearPlayer()){if(dist(P.x,P.y,c.x,c.y)>18)continue;
+function drawPondCrocs(){if(!P||!GATHER_LAYERS.has(layerOf(P.x,P.y)))return;for(const c of pondCrocsNearPlayer()){if(dist(P.x,P.y,c.x,c.y)>18)continue;
     const[sx,sy]=toScreen(c.x,c.y);if(sx<-40||sx>W+40||sy<-60||sy>H+40)continue;drawSleepingCroc(Math.floor(c.x),Math.floor(c.y),sx,sy);}}
 /* Žuvų šešėliai po tvenkinio vandens paviršiumi – grynai dekoratyvu, švyti/plaukioja aplink savo inkaro tašką */
-function pondFishNearPlayer(){const out=[];if(!P||layerOf(P.x,P.y)!=='w')return out;const px=Math.floor(P.x),py=Math.floor(P.y),seen=new Set();
+function pondFishNearPlayer(){const out=[];if(!P||!GATHER_LAYERS.has(layerOf(P.x,P.y)))return out;const px=Math.floor(P.x),py=Math.floor(P.y),seen=new Set();
   for(let y=py-12;y<=py+12;y++)for(let x=px-12;x<=px+12;x++){if(!inb(x,y)||tiles[I(x,y)]!==T_WATER)continue;const info=fishPondInfo(x,y);if(seen.has(info))continue;seen.add(info);if(info.fish)for(const f of info.fish)out.push(f);}
   return out;}
-function drawPondFish(){if(!P||layerOf(P.x,P.y)!=='w')return;for(const f of pondFishNearPlayer()){
+function drawPondFish(){if(!P||!GATHER_LAYERS.has(layerOf(P.x,P.y)))return;for(const f of pondFishNearPlayer()){
     const swA=time*.5+f.ph,fx=f.x+Math.cos(swA)*.35,fy=f.y+Math.sin(swA*1.3)*.2;if(dist(P.x,P.y,fx,fy)>16)continue;
     const[sx,sy]=toScreen(fx,fy);if(sx<-30||sx>W+30||sy<-30||sy>H+30)continue;
     const dir=Math.cos(swA)>=0?1:-1,flick=Math.sin(time*7+f.ph)*.4;
@@ -4674,7 +4674,7 @@ function render(){FRAME++,MON3_B=0;
     if(!best){const curD2=inDun()?dunAt(P.x,P.y):null;for(const c of CHESTS){if(c.open||(c.dun&&!c.ready)||(curD2?c.dun!==curD2:!!c.dun))continue;const[cx,cy]=toScreen(c.x,c.y);if(Math.hypot(mouse.sx-cx,mouse.sy-(cy-10))<(TOUCH?34:20)){hover={chest:c};break;}}}
     if(!best&&!(hover&&hover.chest)&&NET.on){const ar=netArea();for(const id in NET.others){const o=NET.others[id];if(o.a!==ar)continue;const[cx,cy]=toScreen(o.rx,o.ry);if(Math.hypot(mouse.sx-cx,mouse.sy-(cy-30))<(TOUCH?36:22)){hover={rp:id};break;}}}
     if(hover&&(hover.chest||hover.rp)){}else if(best)hover={mon:best};else{for(const n of NPCS){if(!npcVis(n))continue;const[cx,cy]=toScreen(n.x,n.y);if(Math.hypot(mouse.sx-cx,mouse.sy-(cy-28))<(TOUCH?40:26))hover={npc:n};}
-      if(!hover&&P.toolOn&&layerOf(P.x,P.y)==='w'){const type=P.toolOn,arr=type==='fish'?fishSpotsNearPlayer():(GNODES[type]||[]);for(let k=0;k<arr.length;k++){const nd=arr[k],i=type==='fish'?nd.i:k;if(P.craft[type].lvl<nd.req||!nodeReady(type,i))continue;const[cx,cy]=toScreen(nd.x,nd.y);if(Math.hypot(mouse.sx-cx,mouse.sy-(cy-26))<(TOUCH?36:22)){hover={node:{type,i,x:nd.x,y:nd.y}};break;}}}}}
+      if(!hover&&P.toolOn&&GATHER_LAYERS.has(layerOf(P.x,P.y))){const type=P.toolOn,arr=type==='fish'?fishSpotsNearPlayer():(GNODES[type]||[]);for(let k=0;k<arr.length;k++){const nd=arr[k],i=type==='fish'?nd.i:k;if(P.craft[type].lvl<nd.req||!nodeReady(type,i))continue;const[cx,cy]=toScreen(nd.x,nd.y);if(Math.hypot(mouse.sx-cx,mouse.sy-(cy-26))<(TOUCH?36:22)){hover={node:{type,i,x:nd.x,y:nd.y}};break;}}}}}
   try{drawAxeMarks();}catch(e){}
   for(const m of monsters){try{if(m.dead)continue;if(m.dummy){drawDummyHUD(m);continue;}const tg=P&&P.target&&P.target.m===m,hv=hover&&hover.mon===m;if(!tg&&!hv&&m.hp>=m.maxHp&&!m.elite)continue;
     const[cx,cy]=toScreen(m.x,m.y);if(cx<-60||cx>W+60||cy<-60||cy>H+60)continue;const s=mSize(m);const top=cy-(m.type==='boss'?70:m.type==='golem'?52:m.type==='demon'?58:40)*s;
@@ -5407,7 +5407,7 @@ function fishSpotSelected(x,y){if(!fishTileOK(x,y))return false;
     if(inb(wx,wy)&&tiles[I(wx,wy)]===T_WATER&&fishPondInfo(wx,wy).chosen.has(x+'_'+y))return true;}
   return false;}
 function fishTierAt(x,y){const d=dist(x+.5,y+.5,TOWN.x,TOWN.y);let tier=GATHER_TIERS[0];for(const t of GATHER_TIERS)if(d>=t.rMin)tier=t;return tier;}
-function fishSpotsNearPlayer(){const out=[];if(!P||layerOf(P.x,P.y)!=='w')return out;const px=Math.floor(P.x),py=Math.floor(P.y);
+function fishSpotsNearPlayer(){const out=[];if(!P||!GATHER_LAYERS.has(layerOf(P.x,P.y)))return out;const px=Math.floor(P.x),py=Math.floor(P.y);
   for(let y=py-16;y<=py+16;y++)for(let x=px-16;x<=px+16;x++){if(!fishSpotSelected(x,y))continue;const tier=fishTierAt(x,y);
     out.push({i:x+'_'+y,x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt,dur:tier.dur});}
   return out;}
@@ -5421,7 +5421,7 @@ const GNODE_POS={wood:new Map(),stone:new Map()};
 for(const _t of['wood','stone'])GNODES[_t].forEach((nd,i)=>GNODE_POS[_t].set(Math.floor(nd.x)+'_'+Math.floor(nd.y),i));
 function gnodeBrokenAt(type,x,y){const m=GNODE_POS[type];if(!m)return false;const i=m.get(x+'_'+y);return i!==undefined&&!nodeReady(type,i);}
 function nodeReady(type,i){const k=type+'_'+i,t=P.nodeCd&&P.nodeCd[k];return!t||Date.now()-t>=GNODE_RESP*1000;}
-function nodeVisible(type,i){if(!P||P.toolOn!==type||layerOf(P.x,P.y)!=='w')return false;const nd=nodeAt(type,i);if(!nd)return false;if(P.craft[type].lvl<nd.req)return false;return nodeReady(type,i);}
+function nodeVisible(type,i){if(!P||P.toolOn!==type||!GATHER_LAYERS.has(layerOf(P.x,P.y)))return false;const nd=nodeAt(type,i);if(!nd)return false;if(P.craft[type].lvl<nd.req)return false;return nodeReady(type,i);}
 function startHarvest(type,i){if(!nodeVisible(type,i))return;const nd=nodeAt(type,i);if(!nd)return;const tt=toolTier(type)||1,spd=(TOOL_TIERS[tt-1]||TOOL_TIERS[0]).spd;P.harvest={type,i,t:0,dur:(nd.dur||2.5)*spd};}
 function updateHarvest(dt){const h=P&&P.harvest;if(!h)return;
   if(P.dead||(P.path&&P.path.length)||!nodeVisible(h.type,h.i)){P.harvest=null;return;}
@@ -5430,7 +5430,7 @@ function finishHarvest(type,i){const nd=nodeAt(type,i);if(!nd)return;const info=
   P.nodeCd[type+'_'+i]=Date.now();addMat(info.matKey,nd.amt);gainCraftXp(type,nd.xp);sideHarvest(type);
   if(type==='fish')effects.push({type:'fishjump',x:nd.x,y:nd.y,t:0,dur:.7,dir:Math.random()<.5?1:-1});
   floatText(nd.x,nd.y,'+'+nd.amt+' '+MATS[info.matKey].ico,'#d8b07a',14);sfx('pickup');save();}
-function drawGNodes(){if(!P||layerOf(P.x,P.y)!=='w'||!P.toolOn)return;const type=P.toolOn,info=CRAFT_INFO[type];
+function drawGNodes(){if(!P||!GATHER_LAYERS.has(layerOf(P.x,P.y))||!P.toolOn)return;const type=P.toolOn,info=CRAFT_INFO[type];
   const arr=type==='fish'?fishSpotsNearPlayer():(GNODES[type]||[]);
   arr.forEach((nd,idx)=>{const i=type==='fish'?nd.i:idx;const d=dist(P.x,P.y,nd.x,nd.y);if(d>16)return;const[sx,sy]=toScreen(nd.x,nd.y);if(sx<-40||sx>W+40||sy<-60||sy>H+40)return;
     const locked=P.craft[type].lvl<nd.req,cd=!locked&&!nodeReady(type,i),pu=.6+.4*Math.sin(time*3+idx);
@@ -6461,6 +6461,9 @@ function drawMiniPlayer(x,y){const dx=P.x-MPH.x,dy=P.y-MPH.y;if(Math.hypot(dx,dy
   mctx.save();mctx.translate(x,y);mctx.rotate(MPH.a);mctx.beginPath();mctx.moveTo(6,0);mctx.lineTo(-4,-4.5);mctx.lineTo(-2,0);mctx.lineTo(-4,4.5);mctx.closePath();mctx.fillStyle='#fff';mctx.strokeStyle='#000';mctx.lineWidth=1.6;mctx.stroke();mctx.fill();mctx.restore();}
 // užduoties tikslas: kur eiti
 const layerOf=(x,y)=>{const d=dunAt(x,y);if(d)return'd'+d.id;if(inAN(x,y))return'an';if(inRealm(x,y))return'r';if(x>=WORLD||y>=WORLD)return'x';return'w';};
+// Profesijų (medis/akmuo/žolelė/žuvis) mazgai dabar generuojami ir Anapilyje (iki Devyngalvio
+// slibino), tad jų aptikimas/braižymas turi veikti ir ten, ne tik pagrindiniame žemyne.
+const GATHER_LAYERS=new Set(['w','an']);
 function hopTo(tx,ty){if(!P)return null;const pl=layerOf(P.x,P.y);let tl=layerOf(tx,ty);if(pl===tl)return{x:tx,y:ty,hop:false};
   if(pl[0]==='d'){const dg=dunAt(P.x,P.y);const e=dg&&(dg.portal||dg.start);return e?{x:e.x,y:e.y,hop:true}:null;}
   if(tl[0]==='d'){const dg=dunAt(tx,ty);if(!dg||!dg.cave)return null;tx=dg.cave.x+.5;ty=dg.cave.y+.5;tl=layerOf(tx,ty);if(tl===pl)return{x:tx,y:ty,hop:true};}
