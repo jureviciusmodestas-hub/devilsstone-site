@@ -1820,11 +1820,12 @@ setInterval(save,15000);setInterval(()=>{try{if(P&&invNorm())refreshInv();}catch
 const DIRS=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
 function hpush(h,f,v){h.push([f,v]);let i=h.length-1;while(i>0){const p=(i-1)>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p;}}
 function hpop(h){const top=h[0],last=h.pop();if(h.length){h[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<h.length&&h[l][0]<h[m][0])m=l;if(r<h.length&&h[r][0]<h[m][0])m=r;if(m===i)break;[h[m],h[i]]=[h[i],h[m]];i=m;}}return top[1];}
+const _PF_N=MAP*MAP,_PF_g=new Float32Array(_PF_N),_PF_came=new Int32Array(_PF_N),_PF_closed=new Uint8Array(_PF_N);
 function findPath(sx,sy,tx_,ty_){const wet=!!(P&&sx===P.x&&sy===P.y&&!P.dead),walkable=wet?walkW:walkable0;
   let gx=Math.floor(tx_),gy=Math.floor(ty_);const x0=Math.floor(sx),y0=Math.floor(sy);
   if(!walkable(gx,gy)){let best=null,bd=1e9;for(let r=1;r<=3&&!best;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=gx+dx,y=gy+dy;if(walkable(x,y)){const d=Math.hypot(dx,dy)+dist(x,y,x0,y0)*.01;if(d<bd){bd=d;best=[x,y];}}}if(!best)return[];gx=best[0];gy=best[1];}
   if(gx===x0&&gy===y0)return walkable(tx_,ty_)?[{x:tx_,y:ty_}]:[{x:gx+.5,y:gy+.5}];
-  const N=MAP*MAP,g=new Float32Array(N).fill(1e9),came=new Int32Array(N).fill(-1),closed=new Uint8Array(N),heap=[];
+  const g=_PF_g.fill(1e9),came=_PF_came.fill(-1),closed=_PF_closed.fill(0),heap=[];
   const s=I(x0,y0),goal=I(gx,gy);g[s]=0;const hh=(x,y)=>{const dx=Math.abs(x-gx),dy=Math.abs(y-gy);return Math.max(dx,dy)+.414*Math.min(dx,dy);};
   hpush(heap,hh(x0,y0),s);let it=0;
   while(heap.length&&it++<40000){const cur=hpop(heap);if(cur===goal)break;if(closed[cur])continue;closed[cur]=1;const cx=cur%MAP,cy=(cur/MAP)|0;
