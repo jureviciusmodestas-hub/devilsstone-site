@@ -5345,10 +5345,12 @@ function gainCraftXp(key,n){if(!P||!P.craft||!P.craft[key])return;const c=P.craf
 
 /* --- Rinkimo taškai (medžiai / akmenys / tvenkinių pakrantės / augalai) --- */
 const GNODE_TIERS=[{req:1,rMin:14,rMax:55,xp:8,amt:1,dur:5},{req:15,rMin:55,rMax:110,xp:16,amt:2,dur:2.5},{req:30,rMin:110,rMax:200,xp:28,amt:3,dur:1}];
-/* Medžių kirtimo žingsniai: vartotojo prašymu 1-25 lygiai eina per pagrindinį žemyną (iki Velnio Akmens
-   srities), o 25-50 jau tęsiasi toliau – per Anapilį, iki pat Slibino Devyngalvio (AN_BOSS, atstumas nuo
-   miestelio ~539). Vėliau planuojama pridėti dar daugiau lygių (Užmaršties žemės, Dievų zona ir t.t.). */
-const WOOD_TIERS=[{req:1,rMin:14,rMax:55,xp:8,amt:1,dur:5},{req:5,rMin:55,rMax:95,xp:10,amt:1,dur:4.4},{req:10,rMin:95,rMax:140,xp:13,amt:1,dur:3.8},{req:15,rMin:140,rMax:185,xp:16,amt:2,dur:3.2},{req:20,rMin:185,rMax:235,xp:19,amt:2,dur:2.7},{req:25,rMin:235,rMax:293,xp:22,amt:2,dur:2.3},{req:30,rMin:293,rMax:345,xp:26,amt:3,dur:1.9},{req:35,rMin:345,rMax:400,xp:30,amt:3,dur:1.6},{req:40,rMin:400,rMax:450,xp:34,amt:3,dur:1.3},{req:45,rMin:450,rMax:500,xp:39,amt:4,dur:1.1},{req:50,rMin:500,rMax:560,xp:44,amt:4,dur:.9}];
+/* Visų 4 profesijų (medis/akmuo/žolelė/žuvis) žingsniai: vartotojo prašymu 1-25 lygiai eina per
+   pagrindinį žemyną (iki Velnio Akmens srities, BOSS_POS atstumas nuo miestelio ~293), o 25-50 jau
+   tęsiasi toliau – per Anapilį, iki pat Slibino Devyngalvio (AN_BOSS, atstumas ~539). Visos profesijos
+   naudoja tą pačią skalę – negalima keisti vienos ir palikti kitas senas. Vėliau planuojama pridėti dar
+   daugiau lygių (Užmaršties žemės, Dievų zona ir t.t.). */
+const GATHER_TIERS=[{req:1,rMin:14,rMax:55,xp:8,amt:1,dur:5},{req:5,rMin:55,rMax:95,xp:10,amt:1,dur:4.4},{req:10,rMin:95,rMax:140,xp:13,amt:1,dur:3.8},{req:15,rMin:140,rMax:185,xp:16,amt:2,dur:3.2},{req:20,rMin:185,rMax:235,xp:19,amt:2,dur:2.7},{req:25,rMin:235,rMax:293,xp:22,amt:2,dur:2.3},{req:30,rMin:293,rMax:345,xp:26,amt:3,dur:1.9},{req:35,rMin:345,rMax:400,xp:30,amt:3,dur:1.6},{req:40,rMin:400,rMax:450,xp:34,amt:3,dur:1.3},{req:45,rMin:450,rMax:500,xp:39,amt:4,dur:1.1},{req:50,rMin:500,rMax:560,xp:44,amt:4,dur:.9}];
 const GNODE_RESP=150,GNODE_PER_TIER=6;
 /* Medis/akmuo stovi ant NEpraeinamo laukelio (jį kertam/skaldom stovėdami šalia), tad renkant tašką
    būtina patikrinti, ar bent vienas iš 8 kaimyninių laukelių yra praeinamas – kitaip žaidėjas niekaip
@@ -5363,9 +5365,9 @@ function genGNodesObj(seed,objConst,perTier,tiers,maxCoord){perTier=perTier||GNO
     if(out.some(p=>dist(p.x,p.y,x+.5,y+.5)<6))continue;
     out.push({x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt,dur:tier.dur});got++;}}
   return out;}
-function genGNodesFree(seed){const R=mulberry32(seed),out=[];
-  for(const tier of GNODE_TIERS){let got=0,tries=0;while(got<GNODE_PER_TIER&&tries<50000){tries++;
-    const x=Math.floor(R()*WORLD),y=Math.floor(R()*WORLD);if(!walkable(x,y)||inTown(x,y)||onTrail(x,y)||tiles[I(x,y)]!==T_GRASS)continue;
+function genGNodesFree(seed,tiers,maxCoord){tiers=tiers||GNODE_TIERS;maxCoord=maxCoord||WORLD;const R=mulberry32(seed),out=[];
+  for(const tier of tiers){let got=0,tries=0;while(got<GNODE_PER_TIER&&tries<50000){tries++;
+    const x=Math.floor(R()*maxCoord),y=Math.floor(R()*maxCoord);if(!walkable(x,y)||inTown(x,y)||onTrail(x,y)||tiles[I(x,y)]!==T_GRASS)continue;
     const d=dist(x+.5,y+.5,TOWN.x,TOWN.y);if(d<tier.rMin||d>=tier.rMax)continue;
     if(out.some(p=>dist(p.x,p.y,x+.5,y+.5)<6))continue;
     out.push({x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt,dur:tier.dur});got++;}}
@@ -5404,7 +5406,7 @@ function fishSpotSelected(x,y){if(!fishTileOK(x,y))return false;
   for(const[dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]]){const wx=x+dx,wy=y+dy;
     if(inb(wx,wy)&&tiles[I(wx,wy)]===T_WATER&&fishPondInfo(wx,wy).chosen.has(x+'_'+y))return true;}
   return false;}
-function fishTierAt(x,y){const d=dist(x+.5,y+.5,TOWN.x,TOWN.y);let tier=GNODE_TIERS[0];for(const t of GNODE_TIERS)if(d>=t.rMin)tier=t;return tier;}
+function fishTierAt(x,y){const d=dist(x+.5,y+.5,TOWN.x,TOWN.y);let tier=GATHER_TIERS[0];for(const t of GATHER_TIERS)if(d>=t.rMin)tier=t;return tier;}
 function fishSpotsNearPlayer(){const out=[];if(!P||layerOf(P.x,P.y)!=='w')return out;const px=Math.floor(P.x),py=Math.floor(P.y);
   for(let y=py-16;y<=py+16;y++)for(let x=px-16;x<=px+16;x++){if(!fishSpotSelected(x,y))continue;const tier=fishTierAt(x,y);
     out.push({i:x+'_'+y,x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt,dur:tier.dur});}
@@ -5412,8 +5414,8 @@ function fishSpotsNearPlayer(){const out=[];if(!P||layerOf(P.x,P.y)!=='w')return
 function nodeAt(type,i){if(type==='fish'){const p=(''+i).split('_'),x=+p[0],y=+p[1];if(!fishSpotSelected(x,y))return null;const tier=fishTierAt(x,y);
     return{x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt,dur:tier.dur};}
   return GNODES[type]&&GNODES[type][i];}
-const GNODE_STONE_PER_TIER=11,GNODE_WOOD_PER_TIER=24; // žaidėjai vis dar skundėsi, kad plačiuose plotuose medžių kirtimui per mažai – padidinta dar kartą; akmenys/žolelės paliktos kaip buvo
-const GNODES={wood:genGNodesObj(810401,O_TREE,GNODE_WOOD_PER_TIER,WOOD_TIERS,MAP),stone:genGNodesObj(810402,O_ROCK,GNODE_STONE_PER_TIER),herb:genGNodesFree(810404)};
+const GNODE_STONE_PER_TIER=11,GNODE_WOOD_PER_TIER=24; // žaidėjai skundėsi, kad plačiuose plotuose medžių kirtimui per mažai – padidinta dar kartą
+const GNODES={wood:genGNodesObj(810401,O_TREE,GNODE_WOOD_PER_TIER,GATHER_TIERS,MAP),stone:genGNodesObj(810402,O_ROCK,GNODE_STONE_PER_TIER,GATHER_TIERS,MAP),herb:genGNodesFree(810404,GATHER_TIERS,MAP)};
 /* Tam, kad medis po nukirtimo atrodytų nuverstas, o akmuo – suskaldytas, kol laukia atsinaujinimo */
 const GNODE_POS={wood:new Map(),stone:new Map()};
 for(const _t of['wood','stone'])GNODES[_t].forEach((nd,i)=>GNODE_POS[_t].set(Math.floor(nd.x)+'_'+Math.floor(nd.y),i));
