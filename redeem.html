@@ -155,20 +155,17 @@ const RECONCILE_URL = "https://europe-west1-devil-s-stone.cloudfunctions.net/rec
 // (confirmed: PayPal's own Event Logs show zero events for this app), so the
 // 15-minute scheduled reconciliation job is the ONLY path that ever grants a
 // code for them.
-// DISABLED 2026-12-18: this used to also fire an immediate, on-demand
-// reconcile pass on every page load/manual retry, so most buyers got their
-// code within seconds instead of waiting on the schedule. That on-demand
-// pass turned out to not be safely idempotent against the 15-minute
-// scheduled job running concurrently — a player (Vėjūnas) got a code
-// immediately that the game then rejected as invalid, almost certainly
-// because a second reconcile pass overwrote it with a different code before
-// he could enter it. Until that's fixed server-side, it's safer to fall
-// back to ONLY the slower scheduled job (which was reliable before this was
-// added) than to hand out a fast code that may already be stale. Kept as a
-// no-op (rather than deleted) so this is easy to re-enable once the
-// idempotency bug is found and fixed server-side.
+// RE-ENABLED 2026-12-18: was briefly disabled because the on-demand reconcile
+// pass raced with the 15-minute scheduled job and could hand a player a code
+// that a second, concurrent pass then overwrote (reported by Vėjūnas — he
+// got a code instantly that the game rejected as invalid). Root cause fixed
+// server-side in functions/index.js: runReconciliation() now claims each
+// transaction atomically via a Firebase transaction on "reconciled/<txnId>"
+// before generating a code, so two concurrent reconcile runs can no longer
+// both generate a code for the same purchase. Safe to call repeatedly
+// (already-handled transactions are skipped) and must never block the UI.
 function kickReconcile(){
-  // try{ fetch(RECONCILE_URL + '?hours=2').catch(function(){}); }catch(e){}
+  try{ fetch(RECONCILE_URL + '?hours=2').catch(function(){}); }catch(e){}
 }
 
 async function main(){

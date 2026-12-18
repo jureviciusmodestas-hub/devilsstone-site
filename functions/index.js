@@ -1,0 +1,587 @@
+/**
+ * Devil's Stone / Velnio Akmuo — Premium shop backend (PayPal version).
+ *
+ * Flow:
+ *  1. Player clicks "Buy" in-game -> opens a PayPal Payment Link (created by you
+ *     in the PayPal dashboard, no code needed for that part).
+ *  2. PayPal calls paypalWebhook (server-to-server) once payment is captured.
+ *     That function figures out which item was bought (by matching the item
+ *     name/description from the order against ITEM_MATCH below), generates a
+ *     one-time redeem code, and stores it in the Realtime Database, keyed by
+ *     the PayPal order id.
+ *  3. In the Payment Link's "Automatinio grąžinimo URL" (auto-redirect) field,
+ *     set: https://devilsstone.com/redeem.html
+ *     PayPal appends ?token=<ORDER_ID> to that URL automatically on return.
+ *  4. redeem.html reads that token and calls getCode with it to show the
+ *     buyer their code on screen (polling a few times, since the webhook can
+ *     land a second or two after the redirect).
+ *  5. The player pastes that code into the in-game "💎 Premium Shop" panel,
+ *     which calls redeemCode. The code is marked used and the item is
+ *     unlocked client-side (stored in that character's save).
+ *
+ * Deploy (from the functions/ folder):
+ *   npm install
+ *   firebase deploy --only functions
+ *
+ * Before deploying, set your PayPal secrets:
+ *   firebase functions:secrets:set PAYPAL_CLIENT_ID
+ *   firebase functions:secrets:set PAYPAL_CLIENT_SECRET
+ *   firebase functions:secrets:set PAYPAL_WEBHOOK_ID
+ * (get these from developer.paypal.com -> Apps & Credentials for the Client
+ *  ID/Secret, and from your webhook's own page for the Webhook ID — see the
+ *  setup notes you were given alongside this file.)
+ *
+ * If you still have old Stripe secrets set, you can remove them with:
+ *   firebase functions:secrets:destroy STRIPE_SECRET_KEY
+ *   firebase functions:secrets:destroy STRIPE_WEBHOOK_SECRET
+ */
+const { onRequest } = require("firebase-functions/v2/https");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
+const { defineSecret } = require("firebase-functions/params");
+const admin = require("firebase-admin");
+
+admin.initializeApp({
+  databaseURL: "https://devil-s-stone-default-rtdb.europe-west1.firebasedatabase.app",
+});
+const db = admin.database();
+
+const PAYPAL_CLIENT_ID = defineSecret("PAYPAL_CLIENT_ID");
+const PAYPAL_CLIENT_SECRET = defineSecret("PAYPAL_CLIENT_SECRET");
+const PAYPAL_WEBHOOK_ID = defineSecret("PAYPAL_WEBHOOK_ID");
+
+// Set to false once you've tested with a real PayPal webhook and it works —
+// while true, this uses PayPal's sandbox API host.
+const SANDBOX = false;
+const PAYPAL_API = SANDBOX ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
+
+// ---- EDIT THIS: map a keyword found in the purchased item's name/description
+// (as you typed it when creating the Payment Link) to the in-game item id.
+// Matching is case-insensitive "contains" — keep each keyword specific enough
+// that it can't match more than one of your items.
+const ITEM_MATCH = [
+  { kw: "perkūno", itemId: "mount_perkuno" },
+  { kw: "perkuno", itemId: "mount_perkuno" },
+  { kw: "thunder horse", itemId: "mount_perkuno" },
+  { kw: "vilk", itemId: "mount_wolf" },
+  { kw: "wolf", itemId: "mount_wolf" },
+  { kw: "auksinis riteris", itemId: "skin_auksinis" },
+  { kw: "golden knight", itemId: "skin_auksinis" },
+  // skin_sesio (Shadow Mage) removed — it never had a real PayPal Payment
+  // Link, so it was never actually purchasable, and was pulled from the
+  // in-game shop too.
+  { kw: "vėžlys", itemId: "pet_turtle" },
+  { kw: "vezlys", itemId: "pet_turtle" },
+  { kw: "turtle", itemId: "pet_turtle" },
+  // zn_access (Raktas į Užmaršties žemes / Key to the Lands of Oblivion, €2) —
+  // was missing entirely, so every real purchase of this item verified fine
+  // but silently failed to match and never got a code generated.
+  { kw: "užmarš", itemId: "zn_access" },
+  { kw: "uzmars", itemId: "zn_access" },
+  { kw: "oblivion", itemId: "zn_access" },
+  { kw: "zn_access", itemId: "zn_access" },
+  // gd_access (Raktas į Dievų zoną / Key to the Realm of the Gods, €2.99)
+  { kw: "dievų zon", itemId: "gd_access" },
+  { kw: "dievu zon", itemId: "gd_access" },
+  { kw: "realm of the gods", itemId: "gd_access" },
+  { kw: "gd_access", itemId: "gd_access" },
+  // hat_santa (Kalėdinė kepurė / Santa Hat, €2.50)
+  { kw: "kalėdinė kepur", itemId: "hat_santa" },
+  { kw: "kaledine kepur", itemId: "hat_santa" },
+  { kw: "santa hat", itemId: "hat_santa" },
+  { kw: "hat_santa", itemId: "hat_santa" },
+];
+
+function matchItemId(text) {
+  const t = String(text || "").toLowerCase();
+  for (const m of ITEM_MATCH) {
+    if (t.includes(m.kw.toLowerCase())) return m.itemId;
+  }
+  return null;
+}
+
+// Fallback for when the keyword match finds nothing (e.g. the Payment Link's
+// title/description never made it into this particular webhook event at
+// all — this has been observed to happen with simple PayPal "Payment Links",
+// and appears to be the actual recurring cause behind several "paid but got
+// no code" reports: mount_perkuno/pet_turtle used to both be €4.99 and
+// skin_auksinis/skin_sesio both €1.99, so whenever the keyword match missed,
+// the amount-based fallback below couldn't tell the pair apart either and
+// gave up, leaving the purchase stuck in unmatchedPurchases forever.
+// Fix: every item now has a UNIQUE price (see below), so the amount-based
+// fallback can always resolve the item even when the keyword match fails.
+// Prices must match PREMIUM in game.html AND the live PayPal Payment Link
+// price for each item — if you change a price here, change it in both of
+// those places too.
+const ITEM_PRICES_EUR = {
+  mount_perkuno: 4.99,
+  pet_turtle: 4.95,
+  skin_auksinis: 1.99,
+  zn_access: 2.0,
+  gd_access: 2.99,
+  hat_santa: 2.5,
+};
+function matchItemIdByAmount(amountValue, currencyCode) {
+  if (String(currencyCode || "").toUpperCase() !== "EUR") return null;
+  const v = Math.round(parseFloat(amountValue) * 100);
+  if (!Number.isFinite(v)) return null;
+  const candidates = Object.keys(ITEM_PRICES_EUR).filter(
+    (id) => Math.round(ITEM_PRICES_EUR[id] * 100) === v
+  );
+  return candidates.length === 1 ? candidates[0] : null;
+}
+
+function setCors(res) {
+  res.set("Access-Control-Allow-Origin", "*");
+  res.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.set("Access-Control-Allow-Headers", "Content-Type");
+}
+
+// Realtime Database keys can't contain '.', '#', '$', '[', ']', '/' — turn an
+// email into a safe key so we can look codes up by the address the buyer
+// actually paid with (PayPal's simple "Payment Link" pages never return an
+// order id to our site, so this is the only reliable way for a customer to
+// retrieve their own code without us doing it by hand).
+function emailKey(email) {
+  return String(email || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[.#$[\]]/g, "_");
+}
+
+// Self-reported email fallback. PayPal's own data (webhook payload or
+// Transaction Search) frequently doesn't include the buyer's email at all —
+// in practice this has been observed for roughly half of all purchases
+// (guest/card checkouts, most likely). Confirmed 2026-12-11: zero webhook
+// events were ever delivered for this app's "Payment Link" purchases at
+// all (PayPal's own Event Logs showed nothing), so reconciliation is the
+// only path that ever runs, and it alone cannot be relied on for email
+// either. To make the email-based code lookup actually reliable, the game
+// now asks the buyer for their email BEFORE sending them to PayPal and
+// records it in `pendingBuys/<id>` = { itemId, email, ts, consumed }. When a
+// matching transaction shows up with no email of its own, we borrow the
+// oldest not-yet-consumed pending entry for that item instead.
+async function emailFromPending(itemId) {
+  try {
+    const snap = await db.ref("pendingBuys").orderByChild("itemId").equalTo(itemId).get();
+    if (!snap.exists()) return null;
+    const val = snap.val();
+    const entries = Object.entries(val)
+      .filter(([, v]) => v && !v.consumed && v.email)
+      .sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+    if (!entries.length) return null;
+    const [key, v] = entries[0];
+    await db.ref("pendingBuys/" + key + "/consumed").set(true);
+    return v.email;
+  } catch (e) {
+    console.error("emailFromPending failed:", e);
+    return null;
+  }
+}
+
+function randomCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I to avoid confusion
+  let s = "";
+  for (let i = 0; i < 10; i++) {
+    if (i === 5) s += "-";
+    s += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return s;
+}
+
+async function paypalAccessToken() {
+  const auth = Buffer.from(
+    `${PAYPAL_CLIENT_ID.value()}:${PAYPAL_CLIENT_SECRET.value()}`
+  ).toString("base64");
+  const r = await fetch(`${PAYPAL_API}/v1/oauth2/token`, {
+    method: "POST",
+    headers: {
+      Authorization: `Basic ${auth}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: "grant_type=client_credentials",
+  });
+  if (!r.ok) throw new Error("paypal oauth failed: " + (await r.text()));
+  const j = await r.json();
+  return j.access_token;
+}
+
+async function verifyWebhookSignature(req, accessToken) {
+  const body = {
+    auth_algo: req.headers["paypal-auth-algo"],
+    cert_url: req.headers["paypal-cert-url"],
+    transmission_id: req.headers["paypal-transmission-id"],
+    transmission_sig: req.headers["paypal-transmission-sig"],
+    transmission_time: req.headers["paypal-transmission-time"],
+    webhook_id: PAYPAL_WEBHOOK_ID.value(),
+    webhook_event: req.body,
+  };
+  const r = await fetch(`${PAYPAL_API}/v1/notifications/verify-webhook-signature`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error("verify call failed: " + (await r.text()));
+  const j = await r.json();
+  return j.verification_status === "SUCCESS";
+}
+
+// POST /paypalWebhook — set this as the webhook URL in your PayPal app,
+// subscribed to the "Payment capture completed" event.
+exports.paypalWebhook = onRequest(
+  { region: "europe-west1", secrets: [PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID], cors: false },
+  async (req, res) => {
+    try {
+      const accessToken = await paypalAccessToken();
+      const ok = await verifyWebhookSignature(req, accessToken);
+      if (!ok) {
+        console.error("PayPal webhook signature verification failed");
+        return res.status(400).send("bad signature");
+      }
+    } catch (e) {
+      console.error("Webhook verification error:", e);
+      return res.status(500).send("verification error");
+    }
+
+    const event = req.body;
+    if (event.event_type !== "PAYMENT.CAPTURE.COMPLETED") {
+      // Not the event we care about — acknowledge so PayPal stops retrying it.
+      return res.json({ received: true, ignored: event.event_type });
+    }
+
+    try {
+      const capture = event.resource || {};
+      // The order id is the capture's supplementary data link back to the order,
+      // but the simplest stable key we can always get is the capture id itself.
+      const orderId =
+        (capture.supplementary_data &&
+          capture.supplementary_data.related_ids &&
+          capture.supplementary_data.related_ids.order_id) ||
+        capture.id;
+
+      // Try a few places PayPal might put the item name/description depending
+      // on how the Payment Link was set up.
+      const desc =
+        capture.custom_id ||
+        capture.description ||
+        capital(capture.invoice_id) ||
+        "";
+      const amount = (capture.amount && capture.amount.value) || null;
+      const currency = (capture.amount && capture.amount.currency_code) || null;
+      // Not always present on a capture webhook (payer details usually live
+      // on the order, not the capture) — best-effort, reconciliation below is
+      // the reliable source of the payer's email.
+      let payerEmail = (capture.payer && capture.payer.email_address) || null;
+      let itemId = matchItemId(desc) || matchItemId(JSON.stringify(event));
+      let matchedBy = itemId ? "keyword" : null;
+      if (!itemId) {
+        itemId = matchItemIdByAmount(amount, currency);
+        if (itemId) matchedBy = "amount";
+      }
+
+      if (!itemId) {
+        console.warn("Could not match purchased item for order", orderId, desc, amount, currency);
+        // Don't just drop it: log it somewhere a human will actually see it,
+        // so a real purchase can still be granted manually instead of
+        // vanishing silently. No payer PII (email/name) is stored here.
+        try {
+          await db.ref("unmatchedPurchases/" + orderId).set({
+            desc: String(desc || "").slice(0, 200),
+            amount,
+            currency,
+            ts: admin.database.ServerValue.TIMESTAMP,
+          });
+        } catch (e2) {
+          console.error("Failed to log unmatched purchase:", e2);
+        }
+        // Still acknowledge the webhook — nothing more we can do automatically.
+        return res.json({ received: true, matched: false });
+      }
+
+      if (!payerEmail) payerEmail = await emailFromPending(itemId);
+
+      const code = randomCode();
+      await db.ref("premCodes/" + code).set({
+        itemId,
+        used: false,
+        orderId,
+        matchedBy,
+        ts: admin.database.ServerValue.TIMESTAMP,
+      });
+      await db.ref("premSessions/" + orderId).set({ code, itemId });
+      if (payerEmail) {
+        await db
+          .ref("codesByEmail/" + emailKey(payerEmail) + "/" + code)
+          .set({ itemId, ts: admin.database.ServerValue.TIMESTAMP });
+      }
+      res.json({ received: true, matched: true, matchedBy });
+    } catch (e) {
+      console.error("Failed to process capture:", e);
+      res.status(500).send("internal error");
+    }
+  }
+);
+
+function capital(s) {
+  return s;
+}
+
+// ---------------------------------------------------------------------------
+// Safety-net reconciliation. Confirmed 2026-12-08: simple PayPal "Payment
+// Links" sometimes never call paypalWebhook at all — not a bug in this file,
+// PayPal's own "Webhook Events" log showed nothing either for those orders.
+// Relying on the webhook alone can silently lose a real, paid sale.
+//
+// This job asks PayPal directly, every 15 minutes, for all recently
+// completed transactions and grants a code for any that don't have one yet.
+// A missed webhook no longer means a missed customer — no human has to
+// notice a complaint and grant anything by hand.
+//
+// Requires the "Transaction Search" feature enabled for this PayPal app:
+// developer.paypal.com -> Apps & Credentials -> this app -> Features. If
+// it's not enabled, the PayPal call below fails with a 403 and this job
+// just logs an error and does nothing else (never breaks the live site).
+// ---------------------------------------------------------------------------
+async function runReconciliation(lookbackHours, debug) {
+  const accessToken = await paypalAccessToken();
+  const hours = Number.isFinite(lookbackHours) && lookbackHours > 0 ? lookbackHours : 3;
+  // PayPal's Transaction Search index lags a few minutes behind real time;
+  // asking for data right up to "now" returns a hard error ("Data for the
+  // given start date is not available"). Back off 10 minutes to stay safely
+  // inside what PayPal has already indexed.
+  const end = new Date(Date.now() - 45 * 60 * 1000);
+  const start = new Date(end.getTime() - hours * 60 * 60 * 1000); // overlapping on purpose
+  const qs = new URLSearchParams({
+    start_date: start.toISOString(),
+    end_date: end.toISOString(),
+    fields: "all",
+    page_size: "100",
+  });
+  const r = await fetch(`${PAYPAL_API}/v1/reporting/transactions?${qs.toString()}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!r.ok) {
+    const body = await r.text();
+    console.error("Transaction Search failed:", r.status, body);
+    return { ok: false, status: r.status, body };
+  }
+  const data = await r.json();
+  const txns = data.transaction_details || [];
+  let granted = 0;
+  let unmatched = 0;
+  let skipped = 0;
+  const details = [];
+
+  for (const t of txns) {
+    const info = t.transaction_info || {};
+    const txnId = info.transaction_id;
+    if (!txnId) continue;
+    if (info.transaction_status !== "S") {
+      skipped++;
+      if (debug) details.push({ txnId, reason: "status_not_S", status: info.transaction_status });
+      continue;
+    }
+    const value = parseFloat(info.transaction_amount && info.transaction_amount.value);
+    if (!Number.isFinite(value) || value <= 0) {
+      skipped++;
+      if (debug) details.push({ txnId, reason: "bad_amount", value });
+      continue;
+    }
+
+    // Already handled — either by the real webhook, or by an earlier/concurrent
+    // run of this same job? The old version checked-then-acted in two separate
+    // steps (read premSessions, read reconciled, THEN write) which let
+    // reconcileNow (triggered on demand) and reconcilePayments (the 15-min
+    // schedule) both pass the check at once if they ran close together, and
+    // both generate a *different* code for the same purchase — a race
+    // condition. A transaction on "reconciled/<txnId>" makes the claim atomic:
+    // only one concurrent run can ever win it, so only one code is ever
+    // generated per transaction, however many reconcile passes run close
+    // together.
+    const claim = await db.ref("reconciled/" + txnId).transaction((cur) => {
+      if (cur) return; // already claimed/handled -> abort, don't overwrite
+      return { status: "claiming", ts: admin.database.ServerValue.TIMESTAMP };
+    });
+    if (!claim.committed) {
+      skipped++;
+      if (debug) details.push({ txnId, reason: "already_handled", existing: claim.snapshot.val() });
+      continue;
+    }
+
+    const cartNames = ((t.cart_info && t.cart_info.item_details) || [])
+      .map((i) => `${i.item_name || ""} ${i.item_description || ""}`)
+      .join(" ");
+    const desc = [info.transaction_subject, info.transaction_note, cartNames]
+      .filter(Boolean)
+      .join(" ");
+    const currency = (info.transaction_amount && info.transaction_amount.currency_code) || null;
+
+    let itemId = matchItemId(desc);
+    let matchedBy = itemId ? "keyword" : null;
+    if (!itemId) {
+      itemId = matchItemIdByAmount(value, currency);
+      if (itemId) matchedBy = "amount";
+    }
+
+    if (!itemId) {
+      await db.ref("unmatchedPurchases/" + txnId).set({
+        desc: String(desc || "").slice(0, 200),
+        amount: value,
+        currency,
+        ts: admin.database.ServerValue.TIMESTAMP,
+        source: "reconcile",
+      });
+      await db.ref("reconciled/" + txnId).update({
+        status: "unmatched",
+        ts: admin.database.ServerValue.TIMESTAMP,
+      });
+      unmatched++;
+      if (debug) details.push({ txnId, reason: "no_item_match", desc, value, currency });
+      continue;
+    }
+
+    const code = randomCode();
+    let payerEmail = (t.payer_info && t.payer_info.email_address) || null;
+    if (!payerEmail) payerEmail = await emailFromPending(itemId);
+    await db.ref("premCodes/" + code).set({
+      itemId,
+      used: false,
+      orderId: txnId,
+      matchedBy,
+      source: "reconcile",
+      ts: admin.database.ServerValue.TIMESTAMP,
+    });
+    await db.ref("premSessions/" + txnId).set({ code, itemId });
+    await db.ref("reconciled/" + txnId).update({
+      status: "granted",
+      itemId,
+      code,
+      ts: admin.database.ServerValue.TIMESTAMP,
+    });
+    if (payerEmail) {
+      await db
+        .ref("codesByEmail/" + emailKey(payerEmail) + "/" + code)
+        .set({ itemId, ts: admin.database.ServerValue.TIMESTAMP });
+    }
+    granted++;
+    if (debug) details.push({ txnId, reason: "granted", itemId, code, payerEmail });
+  }
+
+  console.log(
+    `Reconciliation done: ${granted} granted, ${unmatched} unmatched, ${skipped} skipped (of ${txns.length} transactions seen)`
+  );
+  return { ok: true, granted, unmatched, skipped, seen: txns.length, ...(debug ? { details } : {}) };
+}
+
+// Runs automatically, forever, every 15 minutes — this is the real fix.
+exports.reconcilePayments = onSchedule(
+  {
+    schedule: "every 15 minutes",
+    region: "europe-west1",
+    secrets: [PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET],
+  },
+  async () => {
+    try {
+      await runReconciliation();
+    } catch (e) {
+      console.error("reconcilePayments failed:", e);
+    }
+  }
+);
+
+// Same logic, triggerable by hand — open this URL in a browser (or run
+// `curl ...`) to reconcile right now instead of waiting up to 15 minutes:
+//   https://europe-west1-devil-s-stone.cloudfunctions.net/reconcileNow
+exports.reconcileNow = onRequest(
+  { region: "europe-west1", secrets: [PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET], cors: true },
+  async (req, res) => {
+    try {
+      const hours = parseFloat(req.query && req.query.hours);
+      const debug = req.query && (req.query.debug === "1" || req.query.debug === "true");
+      const result = await runReconciliation(hours, debug);
+      res.json(result);
+    } catch (e) {
+      console.error("reconcileNow failed:", e);
+      res.status(500).json({ ok: false, error: String((e && e.message) || e) });
+    }
+  }
+);
+
+// GET /getCode?session_id=<order id from the ?token= on the return URL>
+// -> { code, itemId }  used by redeem.html
+exports.getCode = onRequest({ region: "europe-west1", cors: true }, async (req, res) => {
+  setCors(res);
+  if (req.method === "OPTIONS") return res.status(204).send("");
+  const sessionId = req.query.session_id || req.query.order_id || req.query.token;
+  if (!sessionId) return res.status(400).json({ ok: false, error: "missing session_id" });
+  try {
+    const snap = await db.ref("premSessions/" + sessionId).get();
+    if (!snap.exists()) return res.status(404).json({ ok: false, error: "not_found" });
+    const { code, itemId } = snap.val();
+    res.json({ ok: true, code, itemId });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, error: "internal" });
+  }
+});
+
+// GET /getCodeByEmail?email=<the email the buyer paid with>
+// -> { ok, codes: [{ code, itemId, ts }, ...] }
+//
+// PayPal's simple "Payment Link" (ncp) pages never send any order id back to
+// our site on return, so getCode above (which needs ?token=/?order_id=) can
+// never work for those purchases — the return link always arrives empty.
+// This is the reliable fallback: every code we grant (via webhook or via the
+// 15-minute reconciliation safety net) is also indexed by the payer's email,
+// so a customer can always get their own code back just by typing the email
+// they paid with, with nobody at Devil's Stone needing to look anything up
+// by hand.
+exports.getCodeByEmail = onRequest({ region: "europe-west1", cors: true }, async (req, res) => {
+  setCors(res);
+  if (req.method === "OPTIONS") return res.status(204).send("");
+  const email = String(req.query.email || "").trim().toLowerCase();
+  if (!email || !email.includes("@")) {
+    return res.status(400).json({ ok: false, error: "invalid_email" });
+  }
+  try {
+    const snap = await db.ref("codesByEmail/" + emailKey(email)).get();
+    if (!snap.exists()) return res.json({ ok: true, codes: [] });
+    const val = snap.val();
+    const codes = Object.keys(val)
+      .map((code) => ({ code, itemId: val[code].itemId, ts: val[code].ts || 0 }))
+      .sort((a, b) => b.ts - a.ts)
+      .slice(0, 10);
+    res.json({ ok: true, codes });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, error: "internal" });
+  }
+});
+
+// POST /redeemCode  { code } -> { ok, itemId }  used by the game itself
+exports.redeemCode = onRequest({ region: "europe-west1", cors: true }, async (req, res) => {
+  setCors(res);
+  if (req.method === "OPTIONS") return res.status(204).send("");
+  if (req.method !== "POST") return res.status(405).json({ ok: false });
+  const code = String((req.body && req.body.code) || "").trim().toUpperCase();
+  if (!code) return res.status(400).json({ ok: false, error: "missing code" });
+  const ref = db.ref("premCodes/" + code);
+  try {
+    const result = await ref.transaction((cur) => {
+      if (!cur) return cur; // not found -> abort (returns null)
+      if (cur.used) return; // already used -> abort transaction
+      cur.used = true;
+      return cur;
+    });
+    if (!result.committed || !result.snapshot.exists()) {
+      return res.json({ ok: false, error: "invalid_or_used" });
+    }
+    const { itemId } = result.snapshot.val();
+    res.json({ ok: true, itemId });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, error: "internal" });
+  }
+});
