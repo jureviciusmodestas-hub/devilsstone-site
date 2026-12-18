@@ -5408,7 +5408,7 @@ function fishSpotsNearPlayer(){const out=[];if(!P||layerOf(P.x,P.y)!=='w')return
 function nodeAt(type,i){if(type==='fish'){const p=(''+i).split('_'),x=+p[0],y=+p[1];if(!fishSpotSelected(x,y))return null;const tier=fishTierAt(x,y);
     return{x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt,dur:tier.dur};}
   return GNODES[type]&&GNODES[type][i];}
-const GNODE_STONE_PER_TIER=11,GNODE_WOOD_PER_TIER=14; // žaidėjai prašė daugiau akmenų daužymui ir medžių kirtimui – žolelių kiekis paliktas kaip buvo
+const GNODE_STONE_PER_TIER=11,GNODE_WOOD_PER_TIER=24; // žaidėjai vis dar skundėsi, kad plačiuose plotuose medžių kirtimui per mažai – padidinta dar kartą; akmenys/žolelės paliktos kaip buvo
 const GNODES={wood:genGNodesObj(810401,O_TREE,GNODE_WOOD_PER_TIER),stone:genGNodesObj(810402,O_ROCK,GNODE_STONE_PER_TIER),herb:genGNodesFree(810404)};
 /* Tam, kad medis po nukirtimo atrodytų nuverstas, o akmuo – suskaldytas, kol laukia atsinaujinimo */
 const GNODE_POS={wood:new Map(),stone:new Map()};
