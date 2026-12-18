@@ -6371,8 +6371,12 @@ let SLIB=null;
 (function spawnPZ(){const R=mulberry32(6161);const T=['golem','skeleton','demon'];let c=0,tries=0;const pts=[];
   while(c<12&&tries<20000){tries++;const x=Math.floor(PZX+4+R()*(PZS-8)),y=Math.floor(PZY+4+R()*(PZS-8));if(!walkable(x,y)||dist(x,y,PZ_ENT.x,PZ_ENT.y)<9||pts.some(p=>dist(p.x,p.y,x,y)<5))continue;pts.push({x,y});spawnMonster(T[c%3],x+.5,y+.5);c++;}})();
 (function spawnGD(){const R=mulberry32(80085);const T=['gd1','gd9','gd2','gd10','gd3','gd11','gd4','gd12','gd5','gd13','gd6','gd14','gd7','gd15','gd8','gd16'],per=14;
-  for(const type of T){const band=MT[type].gd;let c=0,tries=0;
-    while(c<per&&tries<40000){tries++;const x=GDX+6+Math.floor(R()*(GDS-12)),y=GDY+6+Math.floor(R()*(GDS-12));
+  // g17 questas reikalauja nukauti 40 gd16 (Ugnies vilkolakių) - su bendru per=14 populiacija per
+  // maža tokiam kiekiui, ypač kad priešai neatgimsta, kol žaidėjas stovi arti (žr. žemiau ~eil. 2054).
+  // Palyginimui: Anapilio analogiškam 40-kill questui (avilk) populiacija yra 22, ne 14.
+  const PER={gd16:26};
+  for(const type of T){const band=MT[type].gd;let c=0,tries=0;const per2=PER[type]||per;
+    while(c<per2&&tries<40000){tries++;const x=GDX+6+Math.floor(R()*(GDS-12)),y=GDY+6+Math.floor(R()*(GDS-12));
       if(!walkable(x,y)||gdBand(x+.5,y+.5)!==band||dist(x,y,GD_ENT.x,GD_ENT.y)<16||dist(x,y,GD_BOSS.x,GD_BOSS.y)<15)continue;
       if(DUNGEONS.some(dg=>dg.gd&&dg.ent&&dist(x,y,dg.ent.x,dg.ent.y)<5))continue;
       spawnMonster(type,x+.5,y+.5);c++;}}
