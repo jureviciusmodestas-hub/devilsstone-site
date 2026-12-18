@@ -4842,7 +4842,9 @@ function refreshQuest(){const el=$i('qtrack');if(!P){el.classList.add('hidden');
   if(inCELLP()){const t=P.eq.weapon?tr('Išeik iš požemio','Get out of the dungeon'):tr('Surask ginklą','Find the weapon');
     el.innerHTML=`<div class="qtog" data-qcol="q">📜 ${tr('Užduotys','Quests')}<span class="qarr">▾</span></div><div class="qt">❗ ${t}</div>`;el.classList.remove('hidden');return;}
   if(P.quest){const q=QMAP[P.quest.id];h+=`<div class="qt">📜 ${tx(q.title)}</div><div>${questDone()?'<span style="color:#9cff9c">✔ '+tr('Grįžkite pas seniūną','Return to the elder')+'</span>':q.multi?qProg(q):(q.obj?`${tx(q.obj)}: <b>${P.quest.n}/${q.count}</b>`:`${tr('Nužudyta','Slain')} ${tx(TNAME[q.target])}: <b>${P.quest.n}/${q.count}</b>`)}</div>`;}
+  else{const q=nextQuest();if(q&&P.lvl<q.lvl)h+=`<div class="qt" style="opacity:.7">📜 ${tr('Kita užduotis','Next quest')} – ${tr('nuo','from')} <b>${q.lvl}</b> ${tr('lygio','lvl')}</div>`;}
   if(P.gq){const q=GQMAP[P.gq.id];h+=`<div class="qt" style="margin-top:3px">👥 ${tx(q.title)}</div><div>${gDone()?'<span style="color:#9cff9c">✔ '+tr('Grįžkite pas kapitoną','Return to the captain')+'</span>':`${tx(q.obj)}: <b>${P.gq.n}/${q.count}</b>`}</div>`;}
+  else if(P.god){const q=gNext();if(q&&P.lvl<q.lvl)h+=`<div class="qt" style="margin-top:3px;opacity:.7">👥 ${tr('Kita sunki užduotis','Next hard quest')} – ${tr('nuo','from')} <b>${q.lvl}</b> ${tr('lygio','lvl')}</div>`;}
   {const sd=sideTrackHTML()+helpTrackHTML();if(sd)h+=(h?`<div class="qsep">${tr('Šalutinės užduotys','Side quests')}</div>`:'')+sd;}h+=featTrackHTML();
   if((P.lround|0)<2&&(P.lvl>=3||P.letters.some(Boolean)))h+=`<div style="margin-top:3px">✨ ${LETTERS.map((L,i)=>`<span class="lt ${P.letters[i]?'on':''}">${P.letters[i]?L:'_'}</span>`).join('')}</div>`;
   const QC=qCol();let out=`<div class="qtog" data-qcol="q">📜 ${tr('Užduotys','Quests')}<span class="qarr">${QC.q?'▸':'▾'}</span></div>`;if(!QC.q)out+=h;
