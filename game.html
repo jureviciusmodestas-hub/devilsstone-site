@@ -5849,11 +5849,14 @@ function drawTurtle(cx,cy){ctx.save();ctx.translate(cx,cy);shadow(10,4);const bo
   ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(0,3);ctx.moveTo(-9,-3);ctx.lineTo(9,-3);ctx.stroke();
   ctx.fillStyle='#4a8a3a';ctx.beginPath();ctx.ellipse(-9,-1,1.5,.9,0,0,6.283);ctx.fill();
   ctx.restore();}
-async function redeemPremCode(code){code=(code||'').trim().toUpperCase();if(!code)return;const el=$i('premMsg');if(el)el.textContent=tr('Tikrinama\u2026','Checking\u2026');
+let _redeemBusy=false;
+async function redeemPremCode(code){code=(code||'').trim().toUpperCase();if(!code)return;if(_redeemBusy)return;_redeemBusy=true;
+  const el=$i('premMsg'),btn=$i('premRedeemBtn');if(el)el.textContent=tr('Tikrinama\u2026','Checking\u2026');if(btn)btn.disabled=true;
   try{const r=await fetch(window.REDEEM_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});const j=await r.json();
     if(j&&j.ok&&j.itemId){grantPrem(j.itemId);sfx('levelup');if(el)el.textContent='\u2705 '+tr('Atrakinta: ','Unlocked: ')+(PREMIUM[j.itemId]?tx(PREMIUM[j.itemId].name):j.itemId);openPremiumShop();}
     else{if(el)el.textContent='\u274c '+tr('Kodas negalioja arba jau panaudotas.','Code is invalid or already used.');}
-  }catch(e){if(el)el.textContent='\u274c '+tr('Nepavyko susisiekti su serveriu. Bandykite v\u0117liau.','Could not reach the server. Try again later.');}}
+  }catch(e){if(el)el.textContent='\u274c '+tr('Nepavyko susisiekti su serveriu. Bandykite v\u0117liau.','Could not reach the server. Try again later.');}
+  finally{_redeemBusy=false;const btn2=$i('premRedeemBtn');if(btn2)btn2.disabled=false;}}
 function openPremiumShop(){shopOpen={shop:'premium',name:[tr('\ud83d\udc8e Parduotuv\u0117','\ud83d\udc8e Premium Shop'),'']};
   const row=(id)=>{const it=PREMIUM[id],own=hasPrem(id),link=(window.PREM_LINKS||{})[id],ready=link&&!/REPLACE/.test(link);return `<div class="shoprow"><span class="sico" style="font-size:22px">${it.ico}</span><span class="n">${tx(it.name)}<br><span class="sub2">${tx(it.desc)}</span></span>${own?`<b style="color:#9cff9c">${tr('Turima','Owned')}</b>`:ready?`<button class="sbtn" data-prembuy="${id}">${it.price}</button>`:`<b style="color:#8a8070">${tr('Netrukus','Coming soon')}</b>`}</div>`;};
   let h=`<h2>\ud83d\udc8e ${tr('Parduotuv\u0117','Premium Shop')} <button class="x" data-close="panelShop">\u00d7</button></h2>
