@@ -4127,9 +4127,9 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='newsOk'){$i('n
 const TR={open:false,ids:[],g:0,v:0,ok:-1,go:false,done:false,seen:0,mv:-1};
 const TR_MAX=8;
 function trPack(it){const o={};for(const k in it)if(k!=='id'&&k[0]!=='_')o[k]=it[k];return o;}
-function trValid(it){if(!it||typeof it!=='object'||typeof it.kind!=='string'||it.kind.length>20)return false;if(it.kind==='qitem'||it.kind==='tmap')return false;
+function trValid(it){if(!it||typeof it!=='object'||typeof it.kind!=='string'||it.kind.length>20)return false;if(it.kind==='qitem'||it.kind==='tmap'||it.unique)return false;
   if(it.plus!=null&&!(it.plus>=0&&it.plus<=16))return false;if(it.tier!=null&&!(it.tier>=0&&it.tier<=TIERS.length-1))return false;if(it.n!=null&&!(it.n>=1&&it.n<=9999))return false;if(JSON.stringify(it).length>600)return false;return true;}
-function trCanGive(it){return !!it&&it.kind!=='qitem'&&it.kind!=='tmap';}
+function trCanGive(it){return !!it&&it.kind!=='qitem'&&it.kind!=='tmap'&&!it.unique;}
 function trMate(){return TR.with?NET.others[TR.with]||null:null;}
 const trName=()=>{const o=trMate();return o?o.n:'?';};
 function trBump(){if(TR.done)return;TR.v++;TR.ok=-1;TR.go=false;TR.pack=null;NET.last='';trRender();try{refreshInv();}catch(e){}}
