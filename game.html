@@ -1915,6 +1915,11 @@ function znLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,zi=m.t.zi,zb=m.t.zb
 function gdLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,gi=m.t.gi,gb=m.t.gdboss|0,g=m.t.gd<=2?0:m.t.gd===3?1:2;
   drops.push({kind:'gold',amount:rint(1200,2800)*(boss?60:el?4:1)});
   if(gi&&rnd()<(el?1:.42))drops.push({kind:'mat',mat:'gm'+gi,amount:el?rint(2,4):1});
+  // 16 gd-zonos padarų neužtenka tolygiai padengti 5 medžiagas kiekvienam iš 3 rinkinio lygių (8+4+4),
+  // todėl "Speigo pūkas" (gm10) ir "Pelenų dulkės" (gm15) neturėjo jokio paprasto šaltinio - tik bosų RNG.
+  // Receptams reikia VISŲ 5-ių tam tikro lygio medžiagų (ypač ginklui), tad be šito jų tiesiog neįmanoma surinkti.
+  if(m.type==='gd14'&&rnd()<(el?1:.22))drops.push({kind:'mat',mat:'gm10',amount:el?rint(2,4):1});
+  if(m.type==='gd16'&&rnd()<(el?1:.22))drops.push({kind:'mat',mat:'gm15',amount:el?rint(2,4):1});
   if(rnd()<(boss?1:el?.12:.02))drops.push({id:ITEMID++,kind:rnd()<.5?'zscrollW':'zscrollA'});
   if(rnd()<(el?.15:.03))drops.push({kind:rnd()<.6?'potHP2':'potMP2'});
   if(boss&&m.type==='gdb1'&&rnd()<.2){drops.push(makeEternal());setTimeout(()=>banner(tr('AMŽINYBĖS PAKABUKAS!','PENDANT OF ETERNITY!'),tr('Galingiausias pakabukas žaidime iškrito!','The mightiest pendant in the game has dropped!'),'#ffe9a0'),2400);}
