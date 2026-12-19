@@ -5975,7 +5975,7 @@ function legendList(cb){const local=()=>SLOTS_DATA.filter(d=>d&&d.legend&&!LEG_H
 function placeLegendStatues(){for(const n of LEG_NPC){const i=NPCS.indexOf(n);if(i>=0)NPCS.splice(i,1);}LEG_NPC.length=0;
   const cx=Math.floor(LR_TOP.x),PIL=[];for(const px of[cx-6,cx+6])for(let y=LRY+4;y<LRY+LRS-3;y+=4)PIL.push([px,y]);
   LEGENDS.slice(0,PIL.length).forEach((L,k)=>{const[px,py]=PIL[k],x=px+.52,y=py+.52;
-    const rl=L.g?['GOAT','GOAT']:L.s?['Super legenda','Super Legend']:['Legenda','Legend'],n={name:[L.n,L.n],role:L.d?['Dievas','God']:rl,x,y,shop:'legstat',statue:true,leg:L,first:k===0,pillar:true,god:!!L.d};LEG_NPC.push(n);NPCS.push(n);});}
+    const rl=L.g?['GOAT','GOAT']:L.s?['Super legenda','Super Legend']:['Legenda','Legend'],n={name:[L.n,L.n],role:L.f?['👑 Dievų Valdovas','👑 Ruler of the Gods']:L.d?['Dievas','God']:rl,x,y,shop:'legstat',statue:true,leg:L,first:k===0,pillar:true,god:!!L.d};LEG_NPC.push(n);NPCS.push(n);});}
 function becomeLegend(){if(P.legend||noLegend())return;P.legend=Date.now();if(!(P.supN||[]).includes('devil')){P.supN=(P.supN||[]).concat('devil');P.supQ='devil';P.supQT=Date.now();}sfx('levelup');effects.push({type:'levelup',x:P.x,y:P.y,t:0,dur:2});
   setTimeout(()=>banner('★ '+tr('Tapote legenda!','You have become a Legend!'),tr('Jūsų statula stovi Legendų menėje','Your statue now stands in the Hall of Legends'),'#ffd86a'),2600);
   log(tr('Velnias nugalėtas! Nuo šiol virš jūsų galvos – Legendos titulas, o jūsų vardas įrašytas ant Legendų statulos kaime.','The Devil is slain! From now on you bear the title of Legend, and your name is carved on the Statue of Legends in the village.'),'#ffd86a');netPostLegend();LEG_T=0;save();}
