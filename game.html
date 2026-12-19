@@ -5319,7 +5319,7 @@ function matsLine(){return`<div class="mats">${Object.keys(MATS).map(k=>`<span t
 /* ================= AMATAI: medžio kirtimas / akmens daužymas / žvejyba / augalininkystė ================= */
 const CRAFT_KEYS=['wood','stone','fish','herb'];
 const CRAFT_INFO={
-  wood:{name:['Medžio kirtimas','Woodcutting'],ico:'🪓',matKey:'gwood',per:.001,toolName:['Kirvukas','Hatchet'],bon:['Atakos greitis','Attack speed'],bonIco:'⚡'},
+  wood:{name:['Medžio kirtimas','Woodcutting'],ico:'🪓',matKey:'gwood',per:.001,toolName:['Kirvukas','Hatchet'],bon:['Kritinis smūgis','Critical hit'],bonIco:'🎯'},
   stone:{name:['Akmens daužymas','Mining'],ico:'⛏️',matKey:'gstone',per:.001,toolName:['Kirtiklis','Pickaxe'],bon:['Žala','Damage'],bonIco:'⚔️'},
   fish:{name:['Žvejyba','Fishing'],ico:'🎣',matKey:'gfish',per:.002,toolName:['Meškerė','Fishing Rod'],bon:['Mana','Mana'],bonIco:'💧'},
   herb:{name:['Augalininkystė','Herbalism'],ico:'🌿',matKey:'gherb',per:.002,toolName:['Peiliukas','Knife'],bon:['Gyvybė','Health'],bonIco:'❤️'},
@@ -5335,7 +5335,7 @@ const TOOL_TIERS=[{need:1,price:150,spd:1},{need:15,price:1500,spd:.8},{need:30,
 function toolTier(k){const v=P&&P.tools&&P.tools[k];if(!v)return 0;return v===true?1:v;}
 function craftDefault(){const o={};for(const k of CRAFT_SKILLS)o[k]={lvl:1,xp:0};return o;}
 function craftNeed(l){return Math.floor(l*l+10*l);}
-function craftEff(){const g=k=>{const c=P&&P.craft&&P.craft[k];return c?(c.lvl-1)*CRAFT_INFO[k].per:0;};return{atkSpd:g('wood'),dmg:g('stone'),mp:g('fish'),hp:g('herb'),crit:g('cook')};}
+function craftEff(){const g=k=>{const c=P&&P.craft&&P.craft[k];return c?(c.lvl-1)*CRAFT_INFO[k].per:0;};return{atkSpd:0,dmg:g('stone'),mp:g('fish'),hp:g('herb'),crit:g('wood')+g('cook')};}
 const CRAFT_XP_MUL=2;/* 2026-12-15: profesijų lygis kildavo per lėtai, patirtis padvigubinta */
 function gainCraftXp(key,n){if(!P||!P.craft||!P.craft[key])return;const c=P.craft[key];if(c.lvl>=CRAFT_MAXLV)return;c.xp+=n*CRAFT_XP_MUL;let up=false;
   while(c.lvl<CRAFT_MAXLV&&c.xp>=craftNeed(c.lvl)){c.xp-=craftNeed(c.lvl);c.lvl++;up=true;}
