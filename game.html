@@ -1929,7 +1929,7 @@ function znLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,zi=m.t.zi,zb=m.t.zb
     if(zb===3&&rnd()<.2){drops.push({id:ITEMID++,kind:'boarm'});setTimeout(()=>banner('🐗 '+tr('ŠERNO BALNAS!','BOAR SADDLE!'),tr('Pakelk jį – galėsi joti šernu (+25% greičio)','Pick it up – you can ride a boar (+25% speed)'),'#ffb07a'),2400);}
     if(zb===4){const w=makeItem('weapon',15,P?P.cls:'knight');w.exc=true;w.plus=5;w.goat=1;drops.push(w);setTimeout(()=>banner('🐐 GOAT 🐐',tr('Praamžius nugalėtas! Geriausias ginklas žaidime – tavo.','Praamžius is defeated! The best weapon in the game is yours.'),'#ffffff'),2400);}}
   // Labai mažas šansas, kad vietoj (ar be) gamybos iš medžiagų iškris paruoštas ginklas/šarvas/žiedas/pakabukas.
-  if(rnd()<(boss?.12:el?.015:.004))drops.push(randomDrop(m.t.lvl,boss||el,true,0));
+  if(rnd()<(boss?.12:el?.015:.004)){const _rd=randomDrop(m.t.lvl,boss||el,true,0);drops.push(_rd);sfx('enchant_ok');floatText(m.x,m.y,'✨ '+itemName(_rd),itemColor(_rd),15);}
   drops.forEach((it,i)=>{const a=i*2.4+rnd()*6,r=i===0?.25:.5+rnd()*.9;let gx=m.x+Math.cos(a)*r,gy=m.y+Math.sin(a)*r;if(!walkable(gx,gy)){gx=m.x+(rnd()-.5)*.4;gy=m.y+(rnd()-.5)*.4;}ground.push({id:ITEMID++,item:it,x:gx,y:gy,t:0});
     if(it.tier!==undefined||isScroll(it))log(tr('Iškrito: ','Dropped: ')+itemName(it),itemColor(it));});}
 function gdLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,gi=m.t.gi,gb=m.t.gdboss|0,g=m.t.gd<=2?0:m.t.gd===3?1:2;
@@ -1946,7 +1946,7 @@ function gdLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,gi=m.t.gi,gb=m.t.gd
   if(boss){const base=g*5+1,n=6;for(let k=0;k<n;k++){const mi=base+rint(0,4);drops.push({kind:'mat',mat:'gm'+mi,amount:rint(3,6)});}
     if(rnd()<.2){const left=GDREC_KINDS.filter(k=>!(P.gdrec&&P.gdrec[k]));const part=(left.length?left:GDREC_KINDS)[rint(0,(left.length?left:GDREC_KINDS).length-1)];drops.push({id:ITEMID++,kind:'gdrecipe',part});}}
   // Labai mažas šansas, kad vietoj (ar be) gamybos iš medžiagų iškris paruoštas ginklas/šarvas/žiedas/pakabukas.
-  if(rnd()<(boss?.12:el?.015:.004))drops.push(randomDrop(m.t.lvl,boss||el,true,0));
+  if(rnd()<(boss?.12:el?.015:.004)){const _rd=randomDrop(m.t.lvl,boss||el,true,0);drops.push(_rd);sfx('enchant_ok');floatText(m.x,m.y,'✨ '+itemName(_rd),itemColor(_rd),15);}
   drops.forEach((it,i)=>{const a=i*2.4+rnd()*6,r=i===0?.25:.5+rnd()*.9;let gx=m.x+Math.cos(a)*r,gy=m.y+Math.sin(a)*r;if(!walkable(gx,gy)){gx=m.x+(rnd()-.5)*.4;gy=m.y+(rnd()-.5)*.4;}ground.push({id:ITEMID++,item:it,x:gx,y:gy,t:0});
     if(it.tier!==undefined||isScroll(it)||it.kind==='gdrecipe')log(tr('Iškrito: ','Dropped: ')+itemName(it),itemColor(it));});}
 function dropLoot(m){if(m.t.gd){gdLoot(m);return;}if(m.t.zn){znLoot(m);return;}if(!BOOK_NO[m.type]&&!m.arena&&P&&(P.bookK=(P.bookK|0)+1)&&(rnd()<1/450||P.bookK>=700)){P.bookK=0;ground.push({id:ITEMID++,item:{kind:'sbook'},x:m.x+.3,y:m.y-.2,t:0});}if(m.type==='ozys'){for(let k=0;k<2;k++)ground.push({id:ITEMID++,item:{id:ITEMID++,kind:'scrollA'},x:m.x+(k?.35:-.35),y:m.y+.2,t:0});}const an=m.t.an?1:0,L=m.t.lvl,boss=!!m.t.boss,el=m.elite,rare=!!m.rare,rl=!!m.t.realm,dn=!!m.t.dungeon||rl,mul=rare?16:el?7:dn?4:1,drops=[];
