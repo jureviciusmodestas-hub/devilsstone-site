@@ -1620,7 +1620,14 @@ function drawDecor(t,x,y){const[cx0,cy0]=toScreen(x+.5,y+.5);if(cx0<-60||cx0>W+6
 function enterDungeon(dg){setTimeout(adBreak,50);sfx('portal');P.x=dg.start.x;P.y=dg.start.y;P.path=[];P.target=null;P.tpCd=1.5;effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:.9,col:'#a46cf0'});
   banner(tx(dg.name),tr('Rekomenduojamas lygis ','Recommended level ')+dg.lvl,'#c48cff');log(tr('Įėjote į požemį: ','Entered dungeon: ')+tx(dg.name),'#c48cff');lastZone=tx(dg.name);}
 function exitDungeon(dg){sfx('portal');P.x=dg.exit.x;P.y=dg.exit.y;P.path=[];P.target=null;P.tpCd=1.5;effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:.9,col:'#a46cf0'});}
+let PORTAL_PEND=null;
+function portalAsk(x,y,action,leaving){if(PORTAL_PEND&&PORTAL_PEND.x===x&&PORTAL_PEND.y===y)return;
+  if(PORTAL_PEND){const cf=$i('confirm');if(!cf.classList.contains('hidden')){cf.classList.add('hidden');pending=null;}}
+  PORTAL_PEND={x,y};askConfirm('🌀 '+tr('Portalas','Portal'),leaving?tr('Išeiti?','Leave?'):tr('Įeiti?','Enter?'),leaving?tr('Išeiti','Leave'):tr('Įeiti','Enter'),()=>{PORTAL_PEND=null;action();});}
 function updateDungeons(dt){if(P.dead)return;if(P.tpCd>0){P.tpCd-=dt;return;}
+  if(PORTAL_PEND){const cf=$i('confirm');if(cf.classList.contains('hidden')){PORTAL_PEND=null;}
+    else if(dist(P.x,P.y,PORTAL_PEND.x,PORTAL_PEND.y)>1.6){cf.classList.add('hidden');pending=null;PORTAL_PEND=null;}
+    else return;}
   if(inCELL(P.x,P.y)&&P.y<=CELLY+1.6&&P.x>CELL_CORX0-.7&&P.x<CELL_CORX1+.7){sfx('portal');P.tpCd=1.5;P.path=[];P.target=null;effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:.9,col:'#a46cf0'});
     P.x=TRAIL_START.x;P.y=TRAIL_START.y;
     banner(tr('Sveikas, ','Welcome, ')+P.name,tr('Senasis takelis · eikite į šiaurę, į Aušros kaimelį','The Old Trail · head north to Dawn Village'));
@@ -1628,9 +1635,9 @@ function updateDungeons(dt){if(P.dead)return;if(P.tpCd>0){P.tpCd-=dt;return;}
     return;}
   for(const dg of DUNGEONS){if(!inDun()&&(dist(P.x,P.y,dg.ent.x,dg.ent.y)<1.25||dist(P.x,P.y,dg.cave.x+.5,dg.cave.y+.5)<1.3)){
     if(dg.gd&&(GD_COMING_SOON||!P.god)){P.tpCd=2;P.x=dg.exit.x;P.y=dg.exit.y;P.path=[];sfx('enchant_fail');banner('☀ '+tr('Dievų zona','Realm of the Gods')+' ☀',GD_COMING_SOON?tr('Turinys dar ruošiamas – netrukus!','Content still being prepared – coming soon!'):tr('Įeiti gali tik ☀ Dievai, antrą kartą New Game+ režimu įveikę Praamžių.','Only ☀ Gods who defeated Praamžius a second time in New Game+ may enter.'),'#ffd86a');return;}
-    if((dg.raid||dg.party3)&&partySize()<3){P.tpCd=2;P.x=dg.exit.x;P.y=dg.exit.y;P.path=[];banner('🔥 '+tx(dg.name),tr('Įeiti gali tik 3 žaidėjų grupė','Only a party of 3 players may enter'),'#ff8a5a');log(tr('Baubo urvas: įeiti gali tik 3 žaidėjų grupė. Sukurkite grupę ir ateikite kartu.',"Baubas' Lair: only a party of 3 players may enter. Form a party and come together."),'#ff8a5a');sfx('enchant_fail');return;}enterDungeon(dg);return;}if(inDun()&&dunAt(P.x,P.y)===dg&&dist(P.x,P.y,dg.portal.x,dg.portal.y)<.7){exitDungeon(dg);return;}
+    if((dg.raid||dg.party3)&&partySize()<3){P.tpCd=2;P.x=dg.exit.x;P.y=dg.exit.y;P.path=[];banner('🔥 '+tx(dg.name),tr('Įeiti gali tik 3 žaidėjų grupė','Only a party of 3 players may enter'),'#ff8a5a');log(tr('Baubo urvas: įeiti gali tik 3 žaidėjų grupė. Sukurkite grupę ir ateikite kartu.',"Baubas' Lair: only a party of 3 players may enter. Form a party and come together."),'#ff8a5a');sfx('enchant_fail');return;}portalAsk(dg.ent.x,dg.ent.y,()=>enterDungeon(dg));return;}if(inDun()&&dunAt(P.x,P.y)===dg&&dist(P.x,P.y,dg.portal.x,dg.portal.y)<.7){portalAsk(dg.portal.x,dg.portal.y,()=>exitDungeon(dg),true);return;}
     if(dg.bexit&&dg.bexitM&&!dg.bexitM.dead)dg.bexit=null;
-    if(dg.bexit&&inDun()&&dunAt(P.x,P.y)===dg&&dist(P.x,P.y,dg.bexit.x,dg.bexit.y)<.7){exitDungeon(dg);return;}}}
+    if(dg.bexit&&inDun()&&dunAt(P.x,P.y)===dg&&dist(P.x,P.y,dg.bexit.x,dg.bexit.y)<.7){portalAsk(dg.bexit.x,dg.bexit.y,()=>exitDungeon(dg),true);return;}}}
 function drawDungeonMarks(){try{if(P&&legState().unlocked&&!inLEGP()&&!inDun()&&dist(P.x,P.y,LEG_ENTRANCE.ent.x,LEG_ENTRANCE.ent.y)<40){const[sx,sy]=toScreen(LEG_ENTRANCE.x+.5,LEG_ENTRANCE.y+.5);
     if(sx>-140&&sx<W+140&&sy>-60&&sy<H+200){ctx.save();ctx.globalCompositeOperation='lighter';for(let r=0;r<3;r++){ctx.strokeStyle=`rgba(${160+r*25},${220-r*20},${110+r*30},${.7-r*.18})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(sx,sy,30-r*7+Math.sin(time*4+r)*3,15-r*4,time*.5*(r%2?1:-1),0,6.283);ctx.stroke();}ctx.restore();addLight(sx,sy,130,.85);}
     label('✨ '+tr('Eglė – žalčių karalienė','Eglė – Queen of Serpents'),sx,sy-32,'#ffd86a');}}catch(e){}
