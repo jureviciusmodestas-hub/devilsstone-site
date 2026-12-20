@@ -1922,7 +1922,7 @@ function znLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,zi=m.t.zi,zb=m.t.zb
   if(rnd()<(el?.08:.008))drops.push({kind:'mat',mat:'zess',amount:1});
   if(rnd()<(boss?1:el?.12:.02))drops.push({id:ITEMID++,kind:rnd()<.5?'zscrollW':'zscrollA'});
   if(rnd()<(el?.15:.03))drops.push({kind:rnd()<.6?'potHP2':'potMP2'});
-  if(rnd()<(boss?.3:el?.035:.004))drops.push({id:ITEMID++,kind:['gemIce','gemFire','gemShock','gemStr','gemAgi','gemVit','gemEne'][rint(0,6)]});
+  if(rnd()<(boss?1:el?.25:.05))drops.push({id:ITEMID++,kind:['gemIce','gemFire','gemShock','gemStr','gemAgi','gemVit','gemEne'][rint(0,6)]});
   if(rnd()<(boss?.5:el?.03:.002))drops.push({id:ITEMID++,kind:rnd()<.5?'lscrollW':'lscrollA'});
   if(boss){const g=m.t.zn,n=zb>=2?10:6;for(let k=0;k<n;k++){const mi=zb>=2?rint(1,15):(g-1)*5+rint(1,5);drops.push({kind:'mat',mat:'zm'+mi,amount:rint(3,6)});}
     drops.push({kind:'mat',mat:'zess',amount:rint(3,6)*(zb>=2?3:1)});for(let k=0;k<(zb>=2?3:1);k++)drops.push({id:ITEMID++,kind:rnd()<.5?'zscrollW':'zscrollA'});
@@ -1943,7 +1943,7 @@ function gdLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,gi=m.t.gi,gb=m.t.gd
   if(m.type==='gd16'&&rnd()<(el?1:.22))drops.push({kind:'mat',mat:'gm15',amount:el?rint(2,4):1});
   if(rnd()<(boss?1:el?.12:.02))drops.push({id:ITEMID++,kind:rnd()<.5?'zscrollW':'zscrollA'});
   if(rnd()<(el?.15:.03))drops.push({kind:rnd()<.6?'potHP2':'potMP2'});
-  if(rnd()<(boss?.3:el?.035:.004))drops.push({id:ITEMID++,kind:['gemIce','gemFire','gemShock','gemStr','gemAgi','gemVit','gemEne'][rint(0,6)]});
+  if(rnd()<(boss?1:el?.25:.05))drops.push({id:ITEMID++,kind:['gemIce','gemFire','gemShock','gemStr','gemAgi','gemVit','gemEne'][rint(0,6)]});
   if(boss&&m.type==='gdb1'&&rnd()<.2){drops.push(makeEternal());setTimeout(()=>banner(tr('AMŽINYBĖS PAKABUKAS!','PENDANT OF ETERNITY!'),tr('Galingiausias pakabukas žaidime iškrito!','The mightiest pendant in the game has dropped!'),'#ffe9a0'),2400);}
   if(boss){const base=g*5+1,n=6;for(let k=0;k<n;k++){const mi=base+rint(0,4);drops.push({kind:'mat',mat:'gm'+mi,amount:rint(3,6)});}
     if(rnd()<.2){const left=GDREC_KINDS.filter(k=>!(P.gdrec&&P.gdrec[k]));const part=(left.length?left:GDREC_KINDS)[rint(0,(left.length?left:GDREC_KINDS).length-1)];drops.push({id:ITEMID++,kind:'gdrecipe',part});}}
