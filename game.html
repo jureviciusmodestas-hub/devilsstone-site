@@ -1062,24 +1062,30 @@ function itemName(it){if(it.curse==='egle')return tx(['Eglės klumpės',"Eglė's
   if(it.kind==='weapon')n=tx(it.starter?STARTER[it.cls]:WNAMES[it.cls][it.tier]);
   else if(isJewel(it))n=LANG==='en'?TIERS[it.tier].set[1]+' '+SLOT_N[it.kind][1]:TIERS[it.tier].set[0]+' '+SLOT_N[it.kind][0].toLowerCase();
   else n=LANG==='en'?TIERS[it.tier].set[1]+' '+SLOT_N[it.kind][1]:TIERS[it.tier].set[0]+' '+SLOT_N[it.kind][0].toLowerCase();
-  return(it.exc?'★ ':'')+n+(it.plus?' +'+it.plus:'');}
+  const rl=rarLvl(it);return(rl>=1?RARITY_INFO[rl].pre:'')+n+(it.plus?' +'+it.plus:'');}
 function plusColor(p){return p>=16?`hsl(${(time*120)%360},100%,70%)`:p>=13?'#d07bff':p>=10?'#ff9a3c':p>=7?'#ffe066':p>=4?'#86c2ff':'#f0ece0';}
-function itemColor(it){if(it.curse==='egle')return'#ff9a6a';if(it.unique)return`hsl(${(Math.sin(time*3)*8+360)%360},100%,${58+Math.sin(time*4)*8}%)`;if(it.kind==='qitem')return'#ff9a6a';if(it.kind==='tmap')return'#ffcf6a';if(it.kind==='gdrecipe')return'#ffe9a0';if(it.kind==='xpscroll')return'#c99bff';if(it.kind==='sscrollW'||it.kind==='sscrollA')return'#5dffb0';if(it.kind==='zscrollW'||it.kind==='zscrollA')return'#6fffe8';if(it.kind==='mat')return'#d8b07a';if(isScroll(it))return it.kind[0]==='b'?'#ffd86a':'#d6c3ff';if(isPot(it))return it.kind==='potHP2'?'#ff5a7a':it.kind==='potMP2'?'#5a9aff':it.kind==='potHP'?'#ff8a7a':'#7ab0ff';if(it.exc)return'#5dff7a';return plusColor(it.plus);}
+// Daiktų retumas virš "puikaus" (žalio): it.rar 2=Epinis, 3=Legendinis. Seni daiktai be .rar lauko
+// elgiasi lygiai taip pat kaip anksčiau (rarLvl grąžina 1, jei it.exc, kitaip 0) – jokio poveikio senoms santaupoms.
+function rarLvl(it){return it.rar||(it.exc?1:0);}
+function rarMul(it,excMul){const l=rarLvl(it);return l>=3?2:l>=2?1.5:l>=1?excMul:1;}
+const RARITY_INFO={1:{col:'#5dff7a',pre:'★ ',n:['Puikus','Excellent']},2:{col:'#b24bff',pre:'✦ ',n:['Epinis','Epic']},3:{col:'#ff9a1a',pre:'👑 ',n:['Legendinis','Legendary']}};
+function itemColor(it){if(it.curse==='egle')return'#ff9a6a';if(it.unique)return`hsl(${(Math.sin(time*3)*8+360)%360},100%,${58+Math.sin(time*4)*8}%)`;if(it.kind==='qitem')return'#ff9a6a';if(it.kind==='tmap')return'#ffcf6a';if(it.kind==='gdrecipe')return'#ffe9a0';if(it.kind==='xpscroll')return'#c99bff';if(it.kind==='sscrollW'||it.kind==='sscrollA')return'#5dffb0';if(it.kind==='zscrollW'||it.kind==='zscrollA')return'#6fffe8';if(it.kind==='mat')return'#d8b07a';if(isScroll(it))return it.kind[0]==='b'?'#ffd86a':'#d6c3ff';if(isPot(it))return it.kind==='potHP2'?'#ff5a7a':it.kind==='potMP2'?'#5a9aff':it.kind==='potHP'?'#ff8a7a':'#7ab0ff';const rl=rarLvl(it);if(rl>=1)return RARITY_INFO[rl].col;return plusColor(it.plus);}
 function itemIcon(it){if(it.kind==='gdrecipe')return'📜';if(isScroll(it))return SCROLLS[it.kind].ico;if(isPot(it))return isHpPot(it)?'❤️':'💧';return it.kind==='weapon'?WICO[it.cls]:SLOT_ICO[it.kind];}
 function reqLvl(it){if(it.curse==='egle')return 0;if(it.unique==='baubas')return 50;if(it.unique==='eternal')return 160;if(it.unique==='warden')return 160;if(it.kind==='mat'||it.kind==='tmap'||it.kind==='xpscroll')return 0;if(it.kind==='qitem')return 0;if(it.kind==='gdrecipe')return 0;return isScroll(it)||isPot(it)||it.starter?0:it.tier>=12?125+(it.tier-12)*10:it.tier>=10?95+(it.tier-10)*15:it.tier*7;}
 function itemPower(it){const p=it.plus;
-  if(it.kind==='weapon'){let v=it.starter?3:7+it.tier*9+(it.tier>=12?(it.tier-11)*14:0)+(it.goat?25:0);v+=Math.min(p,3)*2+Math.max(0,Math.min(p,10)-3)*4+Math.max(0,p-10)*7;if(it.exc)v=Math.round(v*1.2);return v;}
-  if(it.kind==='ring'){let v=3+it.tier*4+p;if(it.exc)v=Math.round(v*1.25);return v;}
+  if(it.kind==='weapon'){let v=it.starter?3:7+it.tier*9+(it.tier>=12?(it.tier-11)*14:0)+(it.goat?25:0);v+=Math.min(p,3)*2+Math.max(0,Math.min(p,10)-3)*4+Math.max(0,p-10)*7;v=Math.round(v*rarMul(it,1.2));return v;}
+  if(it.kind==='ring'){let v=3+it.tier*4+p;v=Math.round(v*rarMul(it,1.25));return v;}
   if(it.kind==='amulet'&&it.unique==='eternal')return 60+p*3;
   if(it.kind==='amulet'&&it.unique)return 30+p*2;
-  if(it.kind==='amulet'){let v=3+it.tier*2+p;if(it.exc)v=Math.round(v*1.25);return v;}
-  let v=3+it.tier*4+(it.tier>=12?(it.tier-11)*6:0)+p*2+Math.max(0,p-6)*3;if(it.exc)v=Math.round(v*1.25);return v;}
+  if(it.kind==='amulet'){let v=3+it.tier*2+p;v=Math.round(v*rarMul(it,1.25));return v;}
+  let v=3+it.tier*4+(it.tier>=12?(it.tier-11)*6:0)+p*2+Math.max(0,p-6)*3;v=Math.round(v*rarMul(it,1.25));return v;}
 const amuletDmg=it=>it.unique==='eternal'?35+it.plus*2:it.unique?18+it.plus:2+it.tier+Math.floor(it.plus/2);
 function sellPrice(it){return sellPrice1(it)*(isScroll(it)?(it.n||1):1);}
 function sellPrice1(it){if(it.curse==='egle')return 0;if(it.unique)return 100000;if(it.kind==='mat'&&MATS[it.mat]&&MATS[it.mat].z)return(it.n||1)*(it.mat==='zess'?400:120);if(it.kind==='mat')return(it.n||1)*({leather:4,thread:3,cloth:6,ore:10,essence:25,venom:5,fang:8,bone:12,crystal:20,soul:30,feather:35,ember:40,gwood:3,gstone:6,gfish:8,gherb:5}[it.mat]||5);if(it.kind==='qitem')return 0;if(it.kind==='gdrecipe')return 0;if(it.kind==='tmap')return 40;if(it.kind==='xpscroll')return 500;if(isScroll(it))return Math.round(SCROLLS[it.kind].price/10);if(it.starter)return 5;
   // geresni ir labiau pliusinti daiktai parduodami gerokai brangiau
   const t=it.tier|0,p=it.plus|0,base=Math.max(15+t*35,15+12*Math.pow(1.62,t)),pm=1+p*.35+Math.max(0,p-6)*Math.max(0,p-6)*.25,km=isJewel(it)?1.5:it.kind==='weapon'?1.3:1,sm=1+((it.sock&&it.sock.filter(Boolean).length)||0)*.25;
-  return Math.round(base*pm*km*sm*(it.exc?3:1)*(it.goat?5:1)/5)*5;}
+  const rl0=rarLvl(it),rarSell=rl0>=3?8:rl0>=2?5:rl0>=1?3:1;
+  return Math.round(base*pm*km*sm*rarSell*(it.goat?5:1)/5)*5;}
 const TIER_PRICE=[60,700,5000,25000];
 function buyPrice(it){if(isPot(it))return POT_PRICE*(it.kind.endsWith('2')?5:1);if(isScroll(it))return SCROLLS[it.kind].price;const b=TIER_PRICE[Math.min(it.tier,3)]*Math.pow(6,Math.max(0,Math.min(it.tier,11)-3));
   if(isJewel(it)&&it.tier===1)return it.kind==='ring'?4000:5000;if(isJewel(it))return Math.round(b*20);if(it.kind==='weapon')return Math.round(b*1.6);if(it.kind==='armor')return Math.round(b*1.4);return b;}
@@ -1095,7 +1101,10 @@ function randomDrop(mlvl,elite,realm,an){
   const tier=an===2?11:an?(rnd()<(elite?.6:.3)?10:9):realm?clamp((mlvl>=75?9:8)+(elite&&rnd()<.25?1:0)-(rnd()<.2?1:0),8,9):clamp(Math.floor(mlvl/7)+(rnd()<(elite?.4:.12)?1:0)-(rnd()<(elite?.15:.35)?1:0),0,7);
   const kinds=['weapon','helm','armor','pants','gloves','boots'];const jr=rnd();const kind=an?(jr<.06?'ring':jr<.1?'amulet':jr<.42?'weapon':kinds[rint(1,5)]):jr<.09?'ring':jr<.14?'amulet':kinds[rint(0,5)];
   const it=makeItem(kind,tier,kind==='weapon'?(rnd()<(an?.85:.6)&&P?P.cls:CLS_ALL[rint(0,3)]):null);
-  const r=rnd();it.plus=realm?(r<.3?1:r<.6?2:r<.85?3:r<.96?4:5):elite?(r<.45?0:r<.75?1:r<.93?2:3):(r<.88?0:r<.97?1:2);it.exc=rnd()<(elite?.25:.02);if(kind==='weapon'&&reqLvl(it)>=40&&elite&&it.sock&&it.sock.length<3&&rnd()<.4)it.sock.push(null);return it;}
+  const r=rnd();it.plus=realm?(r<.3?1:r<.6?2:r<.85?3:r<.96?4:5):elite?(r<.45?0:r<.75?1:r<.93?2:3):(r<.88?0:r<.97?1:2);it.exc=rnd()<(elite?.25:.02);if(kind==='weapon'&&reqLvl(it)>=40&&elite&&it.sock&&it.sock.length<3&&rnd()<.4)it.sock.push(null);
+  // Retumo lygiai virš "puikaus": nedidelis šansas, kad daiktas kris Epinis arba, dar rečiau, Legendinis.
+  const rr=rnd();if(rr<(elite?.008:.0008))it.rar=3;else if(rr<(elite?.05:.006))it.rar=2;
+  return it;}
 
 /* ================= TALENTAI ================= */
 const pc=v=>Math.round(v*100);
@@ -1917,6 +1926,8 @@ function znLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,zi=m.t.zi,zb=m.t.zb
     if(zb===2&&rnd()<.25){drops.push(makeWardenRing());setTimeout(()=>banner(tr('AMŽINOJO SARGO ŽIEDAS!','RING OF THE ETERNAL WARDEN!'),tr('Galingiausias gynybos žiedas žaidime iškrito!','The mightiest defensive ring in the game has dropped!'),'#7fffe8'),2400);}
     if(zb===3&&rnd()<.2){drops.push({id:ITEMID++,kind:'boarm'});setTimeout(()=>banner('🐗 '+tr('ŠERNO BALNAS!','BOAR SADDLE!'),tr('Pakelk jį – galėsi joti šernu (+25% greičio)','Pick it up – you can ride a boar (+25% speed)'),'#ffb07a'),2400);}
     if(zb===4){const w=makeItem('weapon',15,P?P.cls:'knight');w.exc=true;w.plus=5;w.goat=1;drops.push(w);setTimeout(()=>banner('🐐 GOAT 🐐',tr('Praamžius nugalėtas! Geriausias ginklas žaidime – tavo.','Praamžius is defeated! The best weapon in the game is yours.'),'#ffffff'),2400);}}
+  // Labai mažas šansas, kad vietoj (ar be) gamybos iš medžiagų iškris paruoštas ginklas/šarvas/žiedas/pakabukas.
+  if(rnd()<(boss?.12:el?.015:.004))drops.push(randomDrop(m.t.lvl,boss||el,true,0));
   drops.forEach((it,i)=>{const a=i*2.4+rnd()*6,r=i===0?.25:.5+rnd()*.9;let gx=m.x+Math.cos(a)*r,gy=m.y+Math.sin(a)*r;if(!walkable(gx,gy)){gx=m.x+(rnd()-.5)*.4;gy=m.y+(rnd()-.5)*.4;}ground.push({id:ITEMID++,item:it,x:gx,y:gy,t:0});
     if(it.tier!==undefined||isScroll(it))log(tr('Iškrito: ','Dropped: ')+itemName(it),itemColor(it));});}
 function gdLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,gi=m.t.gi,gb=m.t.gdboss|0,g=m.t.gd<=2?0:m.t.gd===3?1:2;
@@ -1932,6 +1943,8 @@ function gdLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,gi=m.t.gi,gb=m.t.gd
   if(boss&&m.type==='gdb1'&&rnd()<.2){drops.push(makeEternal());setTimeout(()=>banner(tr('AMŽINYBĖS PAKABUKAS!','PENDANT OF ETERNITY!'),tr('Galingiausias pakabukas žaidime iškrito!','The mightiest pendant in the game has dropped!'),'#ffe9a0'),2400);}
   if(boss){const base=g*5+1,n=6;for(let k=0;k<n;k++){const mi=base+rint(0,4);drops.push({kind:'mat',mat:'gm'+mi,amount:rint(3,6)});}
     if(rnd()<.2){const left=GDREC_KINDS.filter(k=>!(P.gdrec&&P.gdrec[k]));const part=(left.length?left:GDREC_KINDS)[rint(0,(left.length?left:GDREC_KINDS).length-1)];drops.push({id:ITEMID++,kind:'gdrecipe',part});}}
+  // Labai mažas šansas, kad vietoj (ar be) gamybos iš medžiagų iškris paruoštas ginklas/šarvas/žiedas/pakabukas.
+  if(rnd()<(boss?.12:el?.015:.004))drops.push(randomDrop(m.t.lvl,boss||el,true,0));
   drops.forEach((it,i)=>{const a=i*2.4+rnd()*6,r=i===0?.25:.5+rnd()*.9;let gx=m.x+Math.cos(a)*r,gy=m.y+Math.sin(a)*r;if(!walkable(gx,gy)){gx=m.x+(rnd()-.5)*.4;gy=m.y+(rnd()-.5)*.4;}ground.push({id:ITEMID++,item:it,x:gx,y:gy,t:0});
     if(it.tier!==undefined||isScroll(it)||it.kind==='gdrecipe')log(tr('Iškrito: ','Dropped: ')+itemName(it),itemColor(it));});}
 function dropLoot(m){if(m.t.gd){gdLoot(m);return;}if(m.t.zn){znLoot(m);return;}if(!BOOK_NO[m.type]&&!m.arena&&P&&(P.bookK=(P.bookK|0)+1)&&(rnd()<1/450||P.bookK>=700)){P.bookK=0;ground.push({id:ITEMID++,item:{kind:'sbook'},x:m.x+.3,y:m.y-.2,t:0});}if(m.type==='ozys'){for(let k=0;k<2;k++)ground.push({id:ITEMID++,item:{id:ITEMID++,kind:'scrollA'},x:m.x+(k?.35:-.35),y:m.y+.2,t:0});}const an=m.t.an?1:0,L=m.t.lvl,boss=!!m.t.boss,el=m.elite,rare=!!m.rare,rl=!!m.t.realm,dn=!!m.t.dungeon||rl,mul=rare?16:el?7:dn?4:1,drops=[];
@@ -6673,7 +6686,7 @@ function itemTip(it,shop){if(it.curse==='egle')return`<img src="${iconURL(it)}" 
     if(it.kind==='ring')h+=it.stat?`<div>+${itemPower(it)} ${tx(STAT_N[it.stat])}</div>${statUseless(it.stat)?`<div style="color:#ff9a6a">⚠ ${tr('Ši savybė jūsų klasei ('+tx(CLASSES[P.cls].name)+') nieko neduoda','This stat does nothing for your class ('+tx(CLASSES[P.cls].name)+')')}</div>`:''}`:`<div>+${itemPower(it)} ${tr('atsitiktinės statistikos','to a random stat')}</div>`;
     if(it.kind==='ring'){if(it.plus)h+=`<div class="sub2">${tr('iš jų pliusas','of which enchant')} +${it.plus}: <span style="color:#9cff9c">+${itemPower(it)-itemPower(Object.assign({},it,{plus:0}))}</span></div>`;}
     else h+=`<div>+${itemPower(it)}% ${tr('gyvybės','health')}</div><div>+${amuletDmg(it)}% ${tr('žalos','damage')}</div>`+(it.plus?`<div class="sub2">${tr('iš jų pliusas','of which enchant')} +${it.plus}: <span style="color:#9cff9c">+${itemPower(it)-itemPower(Object.assign({},it,{plus:0}))}% ${tr('gyvybės','health')}, +${amuletDmg(it)-amuletDmg(Object.assign({},it,{plus:0}))}% ${tr('žalos','damage')}</span></div>`:'')+(it.unique==='devil'?`<div style="color:#ff5a3a;font-weight:700">${tr('Unikalus artefaktas','Unique artifact')}: +8% ${tr('kritinio smūgio','critical strike')}</div><div class="sub2">${tr('Sakoma, kad jame įkalinta paties Velnio dalis…','They say a fragment of the Devil himself is trapped inside…')}</div>`:'')+(it.unique==='eternal'?`<div style="color:#ffe9a0;font-weight:700">${tr('Unikalus pakabukas','Unique pendant')}: ${tr('galingiausias pakabukas žaidime','the mightiest pendant in the game')}</div><div class="sub2">${tr('Nukaltas Akmeninių katakombų gelmėse, saugantis didžiulį gyvybės kiekį.',"Forged deep in the Marble Catacombs, holding a vast reserve of life.")}</div>`:'');
-    if(it.exc)h+=`<div style="color:#5dff7a">${tr('Puikus daiktas: +25%','Excellent item: +25%')}</div>`;
+    {const rl=rarLvl(it);if(rl>=1){const pct=Math.round((rarMul(it,1.25)-1)*100);h+=`<div style="color:${RARITY_INFO[rl].col}">${tx(RARITY_INFO[rl].n)} ${tr('daiktas','item')}: +${pct}%</div>`;}}
     if(it.plus<MAXA)h+=`<div style="color:#c9a45c">${tr('Kito pliuso sėkmė','Next enchant chance')}: ${Math.round(enchantChance(it.plus)*100)}% (${tr('šarvų ritinys','armor scroll')})</div>`;
     const rq=reqLvl(it);h+=`<div style="color:${P.lvl>=rq?'#bbb':'#ff6b6b'}">${tr('Reikalingas lygis','Required level')}: ${rq}</div>`;}
   else if(isScroll(it)&&SCROLLS[it.kind].gem){const g=SCROLLS[it.kind].gem;h+=`<div style="color:${GEM_INFO[g].c}">${tr('Įdedamas į ginklo lizdą','Goes into a weapon socket')}</div><div>${tr('Poveikis smūgiui','On hit')}: ${GEM_INFO[g].d(1)}</div><div class="sub2">${tr('Kuo daugiau to paties akmens, tuo stipresnis poveikis. Paspauskite akmenį, tada ginklą.','More gems of the same kind – stronger effect. Click the gem, then the weapon.')}</div>`;}
@@ -6689,7 +6702,7 @@ function itemTip(it,shop){if(it.curse==='egle')return`<img src="${iconURL(it)}" 
     if(w&&it.sock&&it.sock.length){h+=`<div style="margin-top:3px">${tr('Lizdai','Sockets')}: ${it.sock.map(g=>g?`<span style="color:${GEM_INFO[gemBase(g)].c};font-size:15px">●${gemLvl(g)>1?gemLvl(g):''}</span>`:'<span style="color:#888;font-size:15px">○</span>').join(' ')}</div>`;const cnt={};it.sock.forEach(g=>{if(g){const b=gemBase(g);cnt[b]=(cnt[b]||0)+gemWeight(gemLvl(g));}});for(const b in cnt)h+=`<div style="color:${GEM_INFO[b].c}">${tx(GEM_INFO[b].n)}: ${GEM_INFO[b].d(cnt[b])}</div>`;if(it.sock.includes(null))h+=`<div class="sub2">${tr('Tuščius lizdus užpildykite ledo, ugnies ar žaibo akmenimis.','Fill empty sockets with ice, fire or lightning gems.')}</div>`;}
     if(!w&&ARMOR_KINDS.has(it.kind)&&it.sock&&it.sock.length){h+=`<div style="margin-top:3px">${tr('Lizdai','Sockets')}: ${it.sock.map(g=>g?`<span style="color:${STAT_GEM_INFO[gemBase(g)].c};font-size:15px">●${gemLvl(g)>1?gemLvl(g):''}</span>`:'<span style="color:#888;font-size:15px">○</span>').join(' ')}</div>`;it.sock.forEach(g=>{if(g){const b=gemBase(g);h+=`<div style="color:${STAT_GEM_INFO[b].c}">${STAT_GEM_INFO[b].d(gemLvl(g))}</div>`;}});if(it.sock.includes(null))h+=`<div class="sub2">${tr('Tuščius lizdus užpildykite jėgos, vikrumo, gyvybingumo ar intelekto akmenimis.','Fill empty sockets with strength, agility, vitality or intellect gems.')}</div>`;}
     if(it.crafted)h+=`<div style="color:#d8b07a">${tr('Meistro Jurgio darbas','Crafted by Jurgis')}</div>`;
-    if(it.exc)h+=`<div style="color:#5dff7a">${tr('Puikus daiktas','Excellent item')}: ${w?tr('+20% žalos','+20% damage'):tr('+25% gynybos','+25% defense')}</div>`;
+    {const rl=rarLvl(it);if(rl>=1){const pct=Math.round((rarMul(it,w?1.2:1.25)-1)*100);h+=`<div style="color:${RARITY_INFO[rl].col}">${tx(RARITY_INFO[rl].n)}: +${pct}% ${w?tr('žalos','damage'):tr('gynybos','defense')}</div>`;}}
     if(!w&&ZSETB[it.tier]){const b=ZSETB[it.tier],zb=zSetBonus();h+=`<div style="margin-top:4px;color:#6fffe8">✦ +${Math.round(b.spd*100)}% ${tr('atakos greičio','attack speed')}</div><div style="color:${zb.n===5?'#6fffe8':'#8a9a98'}">✦ ${tr('Visos 5 Užmaršties žemių šarvų dalys','All 5 Lands of Oblivion armor pieces')}: +${Math.round(b.dmg*100)}% ${tr('žalos','damage')} <span class="sub2">(${zb.n}/5)</span></div>`;}
     const max=w?MAXW:MAXA;if(it.plus<max)h+=`<div style="color:#c9a45c">${tr('Kito pliuso sėkmė','Next enchant chance')}: ${Math.round(enchantChance(it.plus)*100)}%</div>`;else h+=`<div style="color:#ffe066">${tr('Maksimalus lygis','Maximum level')}</div>`;
     const rq=reqLvl(it);h+=`<div style="color:${P.lvl>=rq?'#bbb':'#ff6b6b'}">${tr('Reikalingas lygis','Required level')}: ${rq}</div>`;
@@ -7286,8 +7299,8 @@ const BADW=['fuck','shit','bitch','cunt','nigg','niga','fagg','dick','pussy','wh
 function netClean(t){t=String(t||'').slice(0,140);let low=t.toLowerCase();for(const w of BADW){let i=low.indexOf(w);while(i>=0){t=t.slice(0,i)+'*'.repeat(w.trim().length)+t.slice(i+w.trim().length);low=t.toLowerCase();i=low.indexOf(w,i+1);}}return t;}
 function netArea(){if(!P)return'';const d=inDun()?dunAt(P.x,P.y):null;if(d)return'd'+DUNGEONS.indexOf(d);if(inRealmP())return'r';if(inPZP())return'z';if(inLRP())return'L';if(inANP())return'A';if(inZNP())return'U';if(inGDP())return'G';return'w';}
 const NET_SL={we:'weapon',he:'helm',ar:'armor',pa:'pants',gl:'gloves',bo:'boots'};
-function netEq(){const o={};for(const k in NET_SL){const it=P.eq[NET_SL[k]];if(it)o[k]=[it.tier|0,it.plus|0,it.exc?1:0,it.starter?1:0];}return o;}
-function netEqObj(e){const o={weapon:null,helm:null,armor:null,pants:null,gloves:null,boots:null,ring1:null,amulet:null,ring2:null};if(e)for(const k in e){const v=e[k],sl=NET_SL[k];if(!sl||!Array.isArray(v))continue;o[sl]={id:0,kind:sl,tier:clamp(v[0]|0,0,TIERS.length-1),plus:clamp(v[1]|0,0,16),exc:!!v[2],starter:!!v[3]};}return o;}
+function netEq(){const o={};for(const k in NET_SL){const it=P.eq[NET_SL[k]];if(it)o[k]=[it.tier|0,it.plus|0,it.exc?1:0,it.starter?1:0,it.rar|0];}return o;}
+function netEqObj(e){const o={weapon:null,helm:null,armor:null,pants:null,gloves:null,boots:null,ring1:null,amulet:null,ring2:null};if(e)for(const k in e){const v=e[k],sl=NET_SL[k];if(!sl||!Array.isArray(v))continue;o[sl]={id:0,kind:sl,tier:clamp(v[0]|0,0,TIERS.length-1),plus:clamp(v[1]|0,0,16),exc:!!v[2],starter:!!v[3],rar:v[4]|0};}return o;}
 function netApply(path,data){const parts=path.split('/').filter(Boolean);if(!parts.length){NET.tree=data&&typeof data==='object'?data:{};return;}let o=NET.tree;for(let i=0;i<parts.length-1;i++){if(!o[parts[i]]||typeof o[parts[i]]!=='object')o[parts[i]]={};o=o[parts[i]];}const k=parts[parts.length-1];if(data===null)delete o[k];else o[k]=data;}
 const BAN={ids:{},names:{},ok:false};
 function banLoad(cb){const db=String(window.ONLINE_DB||'').replace(/\/+$/,'');if(!db){cb&&cb();return;}
