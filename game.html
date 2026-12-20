@@ -3937,7 +3937,7 @@ function drawMonster(m,cx,cy){const s=mSize(m);let alpha=1;if(m.dead){alpha=1-m.
     ell(12,-5,4.4,3.2,'#62803a');circ(13.6,-6.2,.9,'#ffd040');ctx.strokeStyle='#d02020';ctx.lineWidth=.8;line(16.2,-5,19,-5+Math.sin(time*20));break;}
   case'boar':{ctx.fillStyle='#3a2a1e';for(const[x,o]of[[-8,sw],[-4,-sw],[5,-sw],[9,sw]])ctx.fillRect(x+o*2,-8,3,8);ell(0,-12,13,8,'#5a4232');poly([-12,-17,-6,-21,0,-19,6,-21,10,-17],'#3e2c20');
     ell(12,-11,6,5.5,'#5a4232');ell(17,-9,2.6,2.2,'#8a6a5a');poly([15,-7,19,-12,17,-6],'#f0e8d0');circ(13,-13,1,'#111');poly([9,-16,11,-21,13,-16],'#4a3424');break;}
-  case'bandit':{ctx.fillStyle='#2a2420';ctx.fillRect(-4+sw*2,-14,3.5,14);ctx.fillRect(1-sw*2,-14,3.5,14);poly([-8,-12,8,-12,6,-32,-6,-32],'#6a2a22');ctx.fillStyle='#3a2a1a';ctx.fillRect(-7,-17,14,2.5);
+  case'bandit':case'ragana':{ctx.fillStyle='#2a2420';ctx.fillRect(-4+sw*2,-14,3.5,14);ctx.fillRect(1-sw*2,-14,3.5,14);poly([-8,-12,8,-12,6,-32,-6,-32],'#6a2a22');ctx.fillStyle='#3a2a1a';ctx.fillRect(-7,-17,14,2.5);
     circ(0,-37,6,'#c99a72');ctx.fillStyle='#2a1a14';ctx.beginPath();ctx.arc(0,-38,7,Math.PI*1.05,Math.PI*1.95);ctx.lineTo(7,-32);ctx.lineTo(-7,-32);ctx.fill();ctx.fillStyle='#1a1410';ctx.fillRect(-1,-38,8,3);circ(3,-37,1,'#eee');
     ctx.save();ctx.translate(8,-20);ctx.rotate(-.6+(m.atk>0?m.atk*5:0));poly([-1.2,0,1.2,0,.5,-12,-.5,-12],'#b0b6c0');ctx.fillStyle='#4a3a2a';ctx.fillRect(-2.5,0,5,2);ctx.restore();break;}
   case'kaukas':{ctx.fillStyle='#3a2a1a';ctx.fillRect(-3+sw*1.5,-8,3,8);ctx.fillRect(1-sw*1.5,-8,3,8);ell(0,-14,7,8,'#4a5a2a');poly([-6,-18,6,-18,4,-6,0,-3,-4,-6],'#d8d0b8');circ(0,-22,5.5,'#c8a080');
