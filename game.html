@@ -1038,7 +1038,8 @@ const SCROLLS={scrollW:{name:['Ginklo pliusinimo ritinys','Scroll: Enchant Weapo
 const MAXW=16,MAXA=10,SAFE=3,POT_PRICE=75;
 let ITEMID=1;
 const LOOTBUFF={gxp:{ico:'📜',col:'#c99bff',v:.30,dur:3600,n:['Išminties ritinys','Scroll of Wisdom'],d:['+30% patirties','+30% experience']},lhp:{ico:'🐱',col:'#ffb070',v:.10,dur:120,n:['Priusės murkimas',"Priuse's Purr"],d:['+10% gyvybės','+10% health']},lmp:{ico:'🐶',col:'#7ab0ff',v:.10,dur:120,n:['Lokio džiaugsmas',"Lokis' Joy"],d:['+10% manos','+10% mana']},ldmg:{ico:'⚔️',col:'#ff6a4a',v:.10,n:['Žalos palaima','Blessing of Might'],d:['+10% žalos','+10% damage']},ldef:{ico:'🛡️',col:'#6ab0ff',v:.10,n:['Gynybos palaima','Blessing of Guard'],d:['+10% gynybos','+10% defense']},lspd:{ico:'💨',col:'#9cff9c',v:.10,n:['Greičio palaima','Blessing of Haste'],d:['+10% atakos greičio','+10% attack speed']},lxp:{ico:'✨',col:'#c99bff',v:.20,n:['Išminties palaima','Blessing of Wisdom'],d:['+20% patirties','+20% experience']},gapple:{ico:'🍎',col:'#ffd23b',v:.15,dur:180,n:['Auksinis obuolys','Golden Apple'],d:['+15% patirties','+15% experience']},
-  chp:{ico:'🍲',col:'#ff9a6a',v:.10,dur:300,n:['Kepta žuvis','Fried Fish'],d:['+10% gyvybės','+10% health']},cmp:{ico:'🍵',col:'#7ab0ff',v:.10,dur:300,n:['Žolelių arbata','Herb Tea'],d:['+10% manos','+10% mana']},cxp:{ico:'🍜',col:'#c99bff',v:.10,dur:300,n:['Ypatinga sriuba','Special Soup'],d:['+10% patirties','+10% experience']}};const LBUFF_DUR=180;
+  chp:{ico:'🍲',col:'#ff9a6a',v:.10,dur:300,n:['Kepta žuvis','Fried Fish'],d:['+10% gyvybės','+10% health']},cmp:{ico:'🍵',col:'#7ab0ff',v:.10,dur:300,n:['Žolelių arbata','Herb Tea'],d:['+10% manos','+10% mana']},cxp:{ico:'🍜',col:'#c99bff',v:.10,dur:300,n:['Ypatinga sriuba','Special Soup'],d:['+10% patirties','+10% experience']},
+  bdmg:{ico:'🔥',col:'#ff6a4a',v:.15,dur:720,n:['Kovos troškinys','Battle Stew'],d:['+15% žalos','+15% damage']},bdef:{ico:'🛡️',col:'#6ab0ff',v:.15,dur:720,n:['Gynybos troškinys','Guard Stew'],d:['+15% gynybos','+15% defense']},bspd:{ico:'💨',col:'#9cff9c',v:.15,dur:720,n:['Greičio troškinys','Haste Stew'],d:['+15% atakos greičio','+15% attack speed']},bcrit:{ico:'🎯',col:'#ffd23b',v:.08,dur:720,n:['Taiklumo troškinys','Precision Stew'],d:['+8% kritinio smūgio','+8% critical hit']}};const LBUFF_DUR=180;
 const isPot=it=>it&&(it.kind==='potHP'||it.kind==='potMP'||it.kind==='potHP2'||it.kind==='potMP2');const isHpPot=it=>it.kind==='potHP'||it.kind==='potHP2';
 function isScroll(it){return!!(it&&SCROLLS[it.kind]);}
 function stackInto(arr,it){if(!isScroll(it)||!arr)return false;const ex=arr.find(x=>x&&x!==it&&x.kind===it.kind&&isScroll(x));if(!ex)return false;ex.n=(ex.n||1)+(it.n||1);return true;}
@@ -1752,8 +1753,8 @@ function stats(){const c=CLASSES[P.cls],T=talentSum();let w=0,def=0,crit=.05+T.c
   const st=setTier();if(st!==null)def=def*1.15;if(P.eq.amulet&&P.eq.amulet.unique==='devil')crit+=.08;
   let mn,mx;if(P.cls==='knight'){mn=STR/6;mx=STR/4;}else if(P.cls==='wizard'){mn=ENE/9;mx=ENE/4;}else if(P.cls==='shaman'){mn=ENE/11+VIT/16;mx=ENE/5+VIT/10;}else{mn=STR/14+AGI/7;mx=STR/8+AGI/4;}
   const hasRing=u=>(P.eq.ring1&&P.eq.ring1.unique===u)||(P.eq.ring2&&P.eq.ring2.unique===u);
-  const bf=P.buffs||{},bd=(bf.dmg?bf.dmg.v:0)+(bf.ldmg?bf.ldmg.v:0)+(P.tattoo?.25:0)+(hasRing('baubas')?.15:0),bdef=(bf.def?bf.def.v:0)+(bf.ldef?bf.ldef.v:0)+(hasRing('warden')?.15:0),bspd=(bf.lspd?bf.lspd.v:0);
-  const ZB=zSetBonus(),CR=craftEff();crit+=CR.crit;mn=Math.floor((mn+w*.75)*(1+T.dmg+jDmg+bd+ZB.dmg+CR.dmg));mx=Math.floor((mx+w)*(1+T.dmg+jDmg+bd+ZB.dmg+CR.dmg));
+  const bf=P.buffs||{},bd=(bf.dmg?bf.dmg.v:0)+(bf.ldmg?bf.ldmg.v:0)+(bf.bdmg?bf.bdmg.v:0)+(P.tattoo?.25:0)+(hasRing('baubas')?.15:0),bdef=(bf.def?bf.def.v:0)+(bf.ldef?bf.ldef.v:0)+(bf.bdef?bf.bdef.v:0)+(hasRing('warden')?.15:0),bspd=(bf.lspd?bf.lspd.v:0)+(bf.bspd?bf.bspd.v:0);
+  const ZB=zSetBonus(),CR=craftEff();crit+=CR.crit+(bf.bcrit?bf.bcrit.v:0);mn=Math.floor((mn+w*.75)*(1+T.dmg+jDmg+bd+ZB.dmg+CR.dmg));mx=Math.floor((mx+w)*(1+T.dmg+jDmg+bd+ZB.dmg+CR.dmg));
   def=Math.round((def+Math.floor(AGI/(P.cls==='knight'?3:4)))*(1+T.def+bdef));
   return{B,mn,mx:Math.max(mx,mn+1),def,maxHp:Math.round((20+P.lvl*2+VIT*c.hpV)*(1+T.hp+jHp+(bf.lhp?bf.lhp.v:0)+(bf.chp?bf.chp.v:0)+CR.hp)),maxMp:Math.round((10+P.lvl+ENE*c.mpE)*(1+T.mp+(bf.lmp?bf.lmp.v:0)+(bf.cmp?bf.cmp.v:0)+CR.mp)),
     atkCd:Math.max(.2,(.9-AGI*.003)/(1+T.atkSpd+bspd+ZB.spd+CR.atkSpd)),crit,critMul:1.5+T.critDmg,range:c.range+T.range,set:st,T,gems:GEMS,zb:ZB};}
@@ -5083,11 +5084,24 @@ const KATILA_RECIPES=[
   {id:'cmp',need:[['gherb',2]],name:['Žolelių arbata','Herb Tea'],ico:'🍵',desc:['+10% manos, 5 min','+10% mana, 5 min']},
   {id:'cxp',need:[['gfish',1],['gherb',1]],name:['Ypatinga sriuba','Special Soup'],ico:'🍜',desc:['+10% patirties, 5 min','+10% experience, 5 min']}
 ];
+// "Prieš bosą" receptai – didesnės medžiagų sąnaudos, stiprūs ir ilgi (12 min) kovos buffai.
+const KATILA_BOSS_RECIPES=[
+  {id:'kdmg',need:[['gwood',10],['gstone',6]],name:['Kovos troškinys','Battle Stew'],ico:'🔥',desc:['+15% žalos, 12 min','+15% damage, 12 min'],xp:24},
+  {id:'kdef',need:[['gstone',10],['gherb',6]],name:['Gynybos troškinys','Guard Stew'],ico:'🛡️',desc:['+15% gynybos, 12 min','+15% defense, 12 min'],xp:24},
+  {id:'kspd',need:[['gfish',10],['gwood',6]],name:['Greičio troškinys','Haste Stew'],ico:'💨',desc:['+15% atakos greičio, 12 min','+15% attack speed, 12 min'],xp:24},
+  {id:'kcrit',need:[['gherb',10],['gfish',6]],name:['Taiklumo troškinys','Precision Stew'],ico:'🎯',desc:['+8% kritinio smūgio, 12 min','+8% critical hit, 12 min'],xp:24},
+  {id:'kfeast',need:[['gwood',10],['gstone',10],['gfish',10],['gherb',10]],name:['Didžioji puota','Grand Feast'],ico:'🍖',desc:['+15% žalos, gynybos, atakos greičio ir +8% kritinio – visi kartu, 12 min','+15% damage, defense, attack speed and +8% critical – all at once, 12 min'],xp:60}
+];
 function openKatilas(n){shopOpen=n;let h=`<h2>🍲 ${tr('Katilas','Cauldron')} <button class="x" data-close="panelShop">×</button></h2><div class="qbox">`;
   h+=`<div style="margin-bottom:8px">${tr('Suvirk žuvį ar žolelę ir gauk naudingą buffą.','Cook fish or herbs for a useful buff.')}</div>`;
   for(const r of KATILA_RECIPES){const have=r.need.every(([k,c])=>matCount(k)>=c);
     h+=`<div class="statrow2" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;margin-bottom:4px">
       <div>${r.ico} <b>${tx(r.name)}</b><br><span style="font-size:11px;color:#cdbb95">${tx(r.desc)} · ${r.need.map(([k,c])=>c+'×'+MATS[k].ico).join(' + ')}</span></div>
+      <button ${have?'':'disabled'} data-cook="${r.id}">${tr('Virti','Cook')}</button></div>`;}
+  h+=`<div style="margin:12px 0 6px;border-top:1px solid rgba(201,164,92,.3);padding-top:8px"><div class="title" style="color:#ffb070">⚔️ ${tr('Prieš bosą','Before a boss')}</div><div class="sub2">${tr('Didesnės medžiagų sąnaudos, bet stiprūs ir ilgai trunkantys buffai – pasiruošk prieš sunkų mūšį.','Bigger material cost, but strong and long-lasting buffs – prepare before a tough fight.')}</div></div>`;
+  for(const r of KATILA_BOSS_RECIPES){const have=r.need.every(([k,c])=>matCount(k)>=c);
+    h+=`<div class="statrow2" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;margin-bottom:4px">
+      <div>${r.ico} <b>${tx(r.name)}</b><br><span style="font-size:11px;color:#cdbb95">${tx(r.desc)}<br>${r.need.map(([k,c])=>(matCount(k)>=c?'':'<span style="color:#ff8a7a">')+c+'×'+MATS[k].ico+(matCount(k)>=c?'':'</span>')).join(' + ')}</span></div>
       <button ${have?'':'disabled'} data-cook="${r.id}">${tr('Virti','Cook')}</button></div>`;}
   h+=`<div style="margin:10px 0 4px;border-top:1px solid rgba(201,164,92,.3);padding-top:8px;font-size:12px">${tr('Arba suvalgyk žalią – greita, bet trumpiau ir silpniau:','Or eat it raw – quick, but shorter and weaker:')}</div>`;
   h+=`<div style="display:flex;gap:8px;margin-top:4px">
@@ -5097,8 +5111,10 @@ function openKatilas(n){shopOpen=n;let h=`<h2>🍲 ${tr('Katilas','Cauldron')} <
 function doCook(id){if(!P)return;
   if(id==='raw_fish'){if(matCount('gfish')<1)return;takeMat('gfish',1);applyLootBuff('lhp');openKatilas(shopOpen);refreshInv();save();return;}
   if(id==='raw_herb'){if(matCount('gherb')<1)return;takeMat('gherb',1);applyLootBuff('lmp');openKatilas(shopOpen);refreshInv();save();return;}
-  const r=KATILA_RECIPES.find(x=>x.id===id);if(!r||!r.need.every(([k,c])=>matCount(k)>=c))return;
-  for(const[k,c]of r.need)takeMat(k,c);applyLootBuff(id);gainCraftXp('cook',12);openKatilas(shopOpen);refreshInv();save();}
+  if(id==='kfeast'){const r=KATILA_BOSS_RECIPES.find(x=>x.id==='kfeast');if(!r||!r.need.every(([k,c])=>matCount(k)>=c))return;
+    for(const[k,c]of r.need)takeMat(k,c);for(const bk of['bdmg','bdef','bspd','bcrit'])applyLootBuff(bk);gainCraftXp('cook',r.xp||60);openKatilas(shopOpen);refreshInv();save();return;}
+  const r=KATILA_RECIPES.find(x=>x.id===id)||KATILA_BOSS_RECIPES.find(x=>x.id===id);if(!r||!r.need.every(([k,c])=>matCount(k)>=c))return;
+  for(const[k,c]of r.need)takeMat(k,c);applyLootBuff(id==='kdmg'?'bdmg':id==='kdef'?'bdef':id==='kspd'?'bspd':id==='kcrit'?'bcrit':id);gainCraftXp('cook',r.xp||12);openKatilas(shopOpen);refreshInv();save();}
 
 // ===== Gamintojas (Užmaršties žemės) =====
 const ZCRAFT={name:['Gamintojas Dievaitis','Dievaitis the Crafter'],role:['Užmaršties daiktai','Oblivion gear'],x:0,y:0,shop:'zcraft'};
