@@ -89,6 +89,10 @@ const ITEM_MATCH = [
   { kw: "kaledine kepur", itemId: "hat_santa" },
   { kw: "santa hat", itemId: "hat_santa" },
   { kw: "hat_santa", itemId: "hat_santa" },
+  // nz_access (Raktas į Anapus Dievų / Key to Beyond the Gods, €5.99)
+  { kw: "anapus", itemId: "nz_access" },
+  { kw: "beyond the gods", itemId: "nz_access" },
+  { kw: "nz_access", itemId: "nz_access" },
 ];
 
 function matchItemId(text) {
@@ -119,6 +123,7 @@ const ITEM_PRICES_EUR = {
   zn_access: 2.0,
   gd_access: 2.99,
   hat_santa: 2.5,
+  nz_access: 5.99,
 };
 function matchItemIdByAmount(amountValue, currencyCode) {
   if (String(currencyCode || "").toUpperCase() !== "EUR") return null;

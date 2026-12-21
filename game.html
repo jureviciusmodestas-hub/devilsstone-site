@@ -658,7 +658,7 @@ body.touch .zcgrid{grid-template-columns:repeat(4,1fr)}body.touch .zcc{padding:6
 <script>window.IS_PWA=1;window.SUPPORT_URL='https://www.paypal.com/ncp/payment/LTQDPXRN95TRL';</script>
 <script>window.ONLINE_DB='https://devil-s-stone-default-rtdb.europe-west1.firebasedatabase.app';</script>
 <script>
-window.PREM_LINKS={mount_perkuno:'https://www.paypal.com/ncp/payment/S329N3QFF8C7N',skin_auksinis:'https://www.paypal.com/ncp/payment/QLBXFZ47LBED4',pet_turtle:'https://www.paypal.com/ncp/payment/MAJ58Q7F4NDUW',zn_access:'https://www.paypal.com/ncp/payment/X5B7VM3V77NXW',gd_access:'https://www.paypal.com/ncp/payment/FUPG7FH9HPDQY',hat_santa:'https://www.paypal.com/ncp/payment/H7ZKA8WGDB758'};
+window.PREM_LINKS={mount_perkuno:'https://www.paypal.com/ncp/payment/S329N3QFF8C7N',skin_auksinis:'https://www.paypal.com/ncp/payment/QLBXFZ47LBED4',pet_turtle:'https://www.paypal.com/ncp/payment/MAJ58Q7F4NDUW',zn_access:'https://www.paypal.com/ncp/payment/X5B7VM3V77NXW',gd_access:'https://www.paypal.com/ncp/payment/FUPG7FH9HPDQY',hat_santa:'https://www.paypal.com/ncp/payment/H7ZKA8WGDB758',nz_access:'REPLACE_NZ_ACCESS'};
 window.REDEEM_FN='https://europe-west1-devil-s-stone.cloudfunctions.net/redeemCode';
 </script>
 <script>
@@ -1344,6 +1344,7 @@ function updateGates(){if(P.dead||P.tpCd>0)return;
   }catch(e){}
   if(inNZP()){if(dist(P.x,P.y,GATES.nzBack.x,GATES.nzBack.y)<.8){P.x=GATES.nz.x;P.y=GATES.nz.y+1.6;P.path=[];P.target=null;P.tpCd=1.5;sfx('portal');lastZone=tx(LR_Z.name);}return;}
   if(inLRP()&&dist(P.x,P.y,GATES.nz.x,GATES.nz.y)<.8){if(!P.gdFinal){P.tpCd=2;P.x=GATES.nz.x;P.y=GATES.nz.y+1.6;P.path=[];sfx('enchant_fail');banner('👑 '+tr('Anapus Dievų','Beyond the Gods')+' 👑',tr('Įeiti gali tik 👑 Dievų Valdovai, užbaigę visą Dievų zoną.','Only 👑 Rulers of the Gods who have completed the whole Realm of the Gods may enter.'),'#ffd86a');return;}
+    if(!hasPrem('nz_access')){P.tpCd=2;P.x=GATES.nz.x;P.y=GATES.nz.y+1.6;P.path=[];sfx('enchant_fail');askConfirm('👑 '+tr('Anapus Dievų','Beyond the Gods'),tr('Esi vertas – tapai 👑 Dievų Valdovu! Toliau prasideda <b>papildoma žaidimo dalis</b> su nauju turiniu (5 požemiai, 5 bosai, 3 nauji rinkiniai) – ją atrakina vienkartinis <b>€5.99</b> raktas, galiojantis visam laikui.<br><br>Iki šios vietos žaidimas visada liks nemokamas.','You are worthy – you have become a 👑 Ruler of the Gods! What follows is an <b>extra part of the game</b> with new content (5 dungeons, 5 bosses, 3 new sets) – unlocked by a one-time <b>€5.99</b> key, valid forever.<br><br>Up to this point the game always stays free.'),'🗝️ '+tr('Pirkti – €5.99','Buy – €5.99'),()=>openPremLink('nz_access'));$i('cfNo').textContent=tr('Gal vėliau','Maybe later');return;}
     P.x=NZ_ENT.x;P.y=NZ_ENT.y;P.path=[];P.target=null;P.tpCd=1.5;sfx('portal');effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:1.2,col:'#ffd86a'});lastZone=tx(NZ_Z.name);
     banner('👑 '+tr('Anapus Dievų','Beyond the Gods')+' 👑',tr('Čia laukia tie, kurie stovi virš pačių dievų. 5 požemiai, kiekvienas su savo bosu.','Here wait those who stand above the gods themselves. 5 dungeons, each with its own boss.'),'#ffd86a');return;}
   if(inZNP()){if(dist(P.x,P.y,GATES.znBack.x,GATES.znBack.y)<.8){P.x=GATES.zn.x;P.y=GATES.zn.y+1.6;P.path=[];P.target=null;P.tpCd=1.5;sfx('portal');lastZone=tx(LR_Z.name);}return;}
@@ -6032,6 +6033,8 @@ const PREMIUM={
 ,
   gd_access:{name:tr('Raktas \u012f Diev\u0173 zon\u0105','Key to the Realm of the Gods'),desc:tr('Visam laikui atrakina Portal\u0105 \u012f Diev\u0173 zon\u0105 \u2013 sunkiausi\u0105 \u017eaidimo turin\u012f tiems, kurie tapo \u2609 Dievais.','Permanently unlocks the Portal to the Realm of the Gods \u2013 the hardest content in the game, for those who became \u2609 Gods.'),price:'\u20ac2.99',type:'key',ico:'\u2600\ufe0f\ud83d\udddd\ufe0f'}
 ,
+  nz_access:{name:tr('Raktas \u012f Anapus Diev\u0173','Key to Beyond the Gods'),desc:tr('Visam laikui atrakina Portal\u0105 \u012f Anapus Diev\u0173 \u2013 nauj\u0105 zon\u0105 su 5 po\u017eemiais ir bosais tiems, kurie tapo \ud83d\udc51 Diev\u0173 Valdovais.','Permanently unlocks the Portal to Beyond the Gods \u2013 a new zone with 5 dungeons and bosses, for those who became \ud83d\udc51 Rulers of the Gods.'),price:'\u20ac5.99',type:'key',ico:'\ud83d\udc51\ud83d\udddd\ufe0f'}
+,
   hat_santa:{name:tr('Kal\u0117din\u0117 kepur\u0117','Santa Hat'),desc:tr('Raudona Kal\u0117din\u0117 kepur\u0117 su baltu gumbuliuku \u2013 kosmetinis aksesuaras, veikia visoms klas\u0117ms.','A red Santa hat with a white pompom \u2013 a cosmetic accessory, works for every class.'),price:'\u20ac2.50',type:'hat',ico:'\ud83c\udf85'}
 };
 function hasPrem(id){return !!(P&&P.premiumItems&&P.premiumItems.indexOf(id)>=0);}
@@ -6064,7 +6067,7 @@ function openPremiumShop(){shopOpen={shop:'premium',name:[tr('\ud83d\udc8e Pardu
   const row=(id)=>{const it=PREMIUM[id],own=hasPrem(id),link=(window.PREM_LINKS||{})[id],ready=link&&!/REPLACE/.test(link);return `<div class="shoprow"><span class="sico" style="font-size:22px">${it.ico}</span><span class="n">${tx(it.name)}<br><span class="sub2">${tx(it.desc)}</span></span>${own?`<b style="color:#9cff9c">${tr('Turima','Owned')}</b>`:ready?`<button class="sbtn" data-prembuy="${id}">${it.price}</button>`:`<b style="color:#8a8070">${tr('Netrukus','Coming soon')}</b>`}</div>`;};
   let h=`<h2>\ud83d\udc8e ${tr('Parduotuv\u0117','Premium Shop')} <button class="x" data-close="panelShop">\u00d7</button></h2>
   <div class="sub2" style="margin-bottom:8px">${tr('Kosmetinis turinys \u2013 nepaveikia \u017eaidimo balanso. Paspaudus \u201ePirkti\u201c atsidarys PayPal apmok\u0117jimo puslapis; po apmok\u0117jimo gausite kod\u0105, kur\u012f \u012fveskite \u017eemiau.','Cosmetic content only \u2013 does not affect game balance. Clicking \u201cBuy\u201d opens a PayPal payment page; after payment you will get a code to enter below.')}</div>
-  ${Object.keys(PREMIUM).filter(id=>(id!=='zn_access'||(P&&P.superLegend))&&(id!=='gd_access'||(P&&P.god))).map(row).join('')}
+  ${Object.keys(PREMIUM).filter(id=>(id!=='zn_access'||(P&&P.superLegend))&&(id!=='gd_access'||(P&&P.god))&&(id!=='nz_access'||(P&&P.gdFinal))).map(row).join('')}
   <h3>\ud83d\udd11 ${tr('Turite kod\u0105?','Have a code?')}</h3>
   <div class="row"><input id="premCodeInp" type="text" placeholder="${tr('\u012eveskite kod\u0105','Enter code')}" style="flex:1;padding:6px;border-radius:6px;border:1px solid var(--line);background:#0a0806;color:#e9dfc8;text-transform:uppercase"><button class="sbtn" id="premRedeemBtn">${tr('Atrakinti','Redeem')}</button></div>
   <div id="premMsg" class="sub2" style="margin-top:4px"></div>`;
