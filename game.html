@@ -7808,7 +7808,7 @@ $i('tpad').addEventListener('pointerdown',e=>{const b=e.target.closest('.tb');if
   if(b.dataset.tk!=null){const sk=SKILLS[P.cls][+b.dataset.tk];if(sk&&!(knows(sk.id)&&P.lvl>=sk.lvl)){floatText(P.x,P.y,tr('Įgūdis dar neišmoktas','Skill not learned yet'),'#ffb0b0',12);return;}castAuto(+b.dataset.tk);}
   else if(b.dataset.tp==='hp')usePotion('hp');else if(b.dataset.tp==='mp')usePotion('mp');else usePotion(b.dataset.tp);},{passive:false});
 // pirmas bakstelėjimas – aprašymas, antras – veiksmas
-const ARM_SEL='[data-inv],[data-eq],[data-tt],[data-si],[data-craft],[data-ach],[data-learn]';
+const ARM_SEL='[data-inv],[data-eq],[data-tt],[data-gt],[data-si],[data-craft],[data-ach],[data-learn]';
 let LP_TIP=0,lpSkT=null;
 document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;if(LP_TIP){LP_TIP=0;hideTip();}const r=e.target.closest&&e.target.closest('[data-tsk]');clearTimeout(lpSkT);if(!r||!P)return;
   lpSkT=setTimeout(()=>{LP_TIP=1;lpFired=true;showTip(skillTip(SKILLS[P.cls][+r.dataset.tsk]),{clientX:e.clientX,clientY:e.clientY});if(navigator.vibrate)navigator.vibrate(20);},450);},true);
