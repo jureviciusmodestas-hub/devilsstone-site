@@ -6180,7 +6180,7 @@ function legendList(cb){const local=()=>SLOTS_DATA.filter(d=>d&&d.legend&&!LEG_H
 function placeLegendStatues(){for(const n of LEG_NPC){const i=NPCS.indexOf(n);if(i>=0)NPCS.splice(i,1);}LEG_NPC.length=0;
   const cx=Math.floor(LR_TOP.x),PIL=[];for(const px of[cx-6,cx+6])for(let y=LRY+4;y<LRY+LRS-3;y+=4)PIL.push([px,y]);
   LEGENDS.slice(0,PIL.length).forEach((L,k)=>{const[px,py]=PIL[k],x=px+.52,y=py+.52;
-    const rl=L.g?['GOAT','GOAT']:L.s?['Super legenda','Super Legend']:['Legenda','Legend'],n={name:[L.n,L.n],role:L.f?['👑 Dievų Valdovas','👑 Ruler of the Gods']:L.d?['Dievas','God']:rl,x,y,shop:'legstat',statue:true,leg:L,first:k===0,pillar:true,god:!!L.d};LEG_NPC.push(n);NPCS.push(n);});}
+    const rl=L.g?['GOAT','GOAT']:L.s?['Super legenda','Super Legend']:['Legenda','Legend'],n={name:[L.n,L.n],role:L.f?['👑 Dievų Valdovas','👑 Ruler of the Gods']:L.d?['Dievas','God']:rl,x,y,shop:'legstat',statue:true,leg:L,first:k===0,pillar:true,god:!!(L.d||L.f)};LEG_NPC.push(n);NPCS.push(n);});}
 function becomeLegend(){if(P.legend||noLegend())return;P.legend=Date.now();if(!(P.supN||[]).includes('devil')){P.supN=(P.supN||[]).concat('devil');P.supQ='devil';P.supQT=Date.now();}sfx('levelup');effects.push({type:'levelup',x:P.x,y:P.y,t:0,dur:2});
   setTimeout(()=>banner('★ '+tr('Tapote legenda!','You have become a Legend!'),tr('Jūsų statula stovi Legendų menėje','Your statue now stands in the Hall of Legends'),'#ffd86a'),2600);
   log(tr('Velnias nugalėtas! Nuo šiol virš jūsų galvos – Legendos titulas, o jūsų vardas įrašytas ant Legendų statulos kaime.','The Devil is slain! From now on you bear the title of Legend, and your name is carved on the Statue of Legends in the village.'),'#ffd86a');netPostLegend();LEG_T=0;save();}
@@ -6248,14 +6248,16 @@ function statueSprite(c,stone){const key=c+stone.join();let cv=STAT_C.get(key);i
   const sil=document.createElement('canvas');sil.width=cv.width;sil.height=cv.height;const sx=sil.getContext('2d');sx.drawImage(cv,0,0);sx.globalCompositeOperation='source-in';sx.fillStyle=`rgb(${Dk.map(v=>v*.45|0)})`;sx.fillRect(0,0,sil.width,sil.height);
   const out=document.createElement('canvas');out.width=cv.width;out.height=cv.height;const ox=out.getContext('2d');for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1],[-.7,-.7],[.7,.7],[.7,-.7],[-.7,.7]])ox.drawImage(sil,a*D*.9,b*D*.9);ox.drawImage(cv,0,0);
   STAT_C.set(key,out);return out;}
-function drawGodStatue(n,cx,cy){const L=n.leg,sc=1,lift=26;ctx.save();ctx.translate(cx,cy);
+function drawGodStatue(n,cx,cy){const L=n.leg,sc=1,lift=26,fin=!!(L&&L.f);ctx.save();ctx.translate(cx,cy);
   ctx.translate(0,-lift);
   if(GFX_HI){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(0,-50,4,0,-50,70);g.addColorStop(0,'rgba(255,240,170,.16)');g.addColorStop(1,'rgba(255,200,80,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,-50,46,0,6.283);ctx.fill();
     ctx.restore();}
   ctx.scale(sc,sc);ctx.save();ctx.translate(0,8);ctx.scale(.72,.72);ctx.globalAlpha=.75;try{drawWings();}catch(e){}ctx.restore();
   const stone=['#efe0b0','#a8884a','#fff6d8'];if(GFX_HI){const sp=statueSprite(L.c,stone);ctx.drawImage(sp,-45,-104,90,110);}else{poly([-9,0,9,0,8,-30,-8,-30],stone[1]);poly([-6,0,6,0,6,-30,-6,-30],stone[0]);circ(0,-38,8,stone[0]);}
-  ctx.strokeStyle='rgba(255,224,138,.8)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,-52,8,2.6,0,0,6.283);ctx.stroke();
-  ctx.restore();const top=cy-lift-112*sc;label('☀ '+tr('DIEVAS','GOD')+' ☀',cx,top-6,`hsl(${45+10*Math.sin(time*2)},100%,72%)`,'bold 14px Almendra,serif');label('☀ '+L.n,cx,top+9,'#ffe9a0','bold 14px "Alegreya",sans-serif');label(tr('lygis ','level ')+L.l,cx,top+23,'#e8dcc0');}
+  ctx.strokeStyle=`rgba(${fin?'255,184,106':'255,224,138'},.8)`;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,-52,8,2.6,0,0,6.283);ctx.stroke();
+  ctx.restore();const top=cy-lift-112*sc;
+  // Pataisymas 2026-12-21: anksčiau ši funkcija VISADA rodydavo "DIEVAS", net ir 👑 Dievų Valdovams (gdFinal) – dabar skiria pagal L.f.
+  label(fin?'👑 '+tr('DIEVŲ VALDOVAS','RULER OF THE GODS')+' 👑':'☀ '+tr('DIEVAS','GOD')+' ☀',cx,top-6,fin?`hsl(${38+8*Math.sin(time*2)},95%,68%)`:`hsl(${45+10*Math.sin(time*2)},100%,72%)`,'bold 14px Almendra,serif');label((fin?'👑 ':'☀ ')+L.n,cx,top+9,fin?'#ffb86a':'#ffe9a0','bold 14px "Alegreya",sans-serif');label(tr('lygis ','level ')+L.l,cx,top+23,'#e8dcc0');}
 function drawLegStatue(n,cx,cy){if(n.god&&n.leg){drawGodStatue(n,cx,cy);return;}if(Date.now()-LEG_T>60000&&!LEG_LOADING){LEG_LOADING=1;legendList(()=>{LEG_LOADING=0;LEG_T=Date.now();placeLegendStatues();});}ctx.save();ctx.translate(cx,cy);const L=n.leg,gold=!L||n.first,goat=L&&L.g,sup=L&&L.s,stone=goat?['#bff4ff','#4aa8c0','#ffffff']:sup?['#efe4ff','#b49ad8','#ffffff']:gold?['#e8d38a','#b8994a','#fff2b8']:['#d8d4cc','#9e9a92','#f4f1ea'],sc=n.big?1.15:1;
   if(n.pillar){ctx.translate(0,-20);}else{shadow(26,10);poly([-22,0,0,10,22,0,0,-10],'#6a665e');poly([-22,0,0,10,0,-6,-22,-16],'#7c786f');poly([0,10,22,0,22,-16,0,-6],'#8e8a80');poly([-22,-16,0,-6,22,-16,0,-26],'#a6a298');
   ctx.translate(0,-22);}ctx.scale(sc,sc);const c=L?L.c:'knight',[f,d,h]=stone;
