@@ -1634,8 +1634,7 @@ function dgLevelAsk(dg){DG_ASK=dg;const unlocked=!!(P.dgLvl2&&P.dgLvl2[dg.id]);
   const y=$i('cfYes');if(y)y.style.display='none';}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dglvl]');if(!b||b.disabled)return;e.stopPropagation();const lvl=+b.dataset.dglvl,dg=DG_ASK;$i('confirm').classList.add('hidden');pending=null;PORTAL_PEND=null;if(dg)enterDungeon(dg,lvl);},true);
 function portalPendingTick(){if(!PORTAL_PEND)return false;const cf=$i('confirm');
-  if(cf.classList.contains('hidden')){PORTAL_PEND=null;return false;}
-  if(dist(P.x,P.y,PORTAL_PEND.x,PORTAL_PEND.y)>1.6){cf.classList.add('hidden');pending=null;PORTAL_PEND=null;return false;}
+  if(dist(P.x,P.y,PORTAL_PEND.x,PORTAL_PEND.y)>1.6){if(!cf.classList.contains('hidden')){cf.classList.add('hidden');pending=null;}PORTAL_PEND=null;return false;}
   return true;}
 function updateDungeons(dt){if(P.dead)return;if(P.tpCd>0){P.tpCd-=dt;return;}
   if(portalPendingTick())return;
