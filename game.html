@@ -7548,10 +7548,10 @@ function partyGotHit(k,h){if(!PARTY.leader||!PARTY.ok||PARTY.hseen[k]||!h||typeo
   m.hp-=dmg;m.flash=.12;m.aggroed=true;if(m.state!=='return'||!(m.evadeT>0))m.state='chase';floatText(m.x,m.y,String(Math.round(dmg)),'#ffd8a0',13);if(m.hp<=0)killMonster(m);}
 function partyGotState(s){if(PARTY.leader||!PARTY.ok||!s||!Array.isArray(s.m))return;const now=pNow();PARTY.lastS=now;
   for(const e of s.m){if(!Array.isArray(e))continue;const i=e[0]|0,m=monsters[i];if(!m||i>=BASE_N)continue;m.netT=now;m.nx=e[1]/10;m.ny=e[2]/10;
-    const hp=+e[3];if(e[6]!==undefined&&!!e[6]!==m.elite&&!m.dead){m.elite=!!e[6];m.maxHp=Math.round(m.t.hp*(m.elite?3:1));}
+    const hp=+e[3];const nDg=e[7]===2?2:1;if(((e[6]!==undefined&&!!e[6]!==m.elite)||nDg!==(m.dgLvl||1))&&!m.dead){if(e[6]!==undefined)m.elite=!!e[6];m.dgLvl=nDg;m.maxHp=Math.round(m.t.hp*(m.elite?3:1)*(m.dgLvl===2?1.8:1));}else m.dgLvl=nDg;
     if(hp<0){if(!m.dead){m.hp=0;killMonster(m);}continue;}
-    if(m.dead){Object.assign(m,{dead:false,deadT:0,x:m.nx,y:m.ny,aggroed:false});m.elite=!!e[6];m.maxHp=Math.round(m.t.hp*(m.elite?3:1));}
-    if(dist(m.x,m.y,m.nx,m.ny)>6){m.x=m.nx;m.y=m.ny;}{if(m.netHp!=null&&hp<=m.netHp){let o=m.netHp-hp-(m._my||0);if(o<0){m._my=-o;o=0;}else m._my=0;if(o>=1&&P&&dist(m.x,m.y,P.x,P.y)<16){floatText(m.x+(Math.random()-.5)*.6,m.y,String(Math.round(o)),'#b8c8ff',13);m.flash=.1;}}else m._my=0;m.netHp=hp;}m.hp=Math.min(m.maxHp,hp);m.state=['idle','chase','return'][e[4]|0]||'idle';m.face=e[5]<0?-1:1;if(e[7])m.shieldT=e[7]/10;}
+    if(m.dead){Object.assign(m,{dead:false,deadT:0,x:m.nx,y:m.ny,aggroed:false});m.elite=!!e[6];m.dgLvl=nDg;m.maxHp=Math.round(m.t.hp*(m.elite?3:1)*(m.dgLvl===2?1.8:1));}
+    if(dist(m.x,m.y,m.nx,m.ny)>6){m.x=m.nx;m.y=m.ny;}{if(m.netHp!=null&&hp<=m.netHp){let o=m.netHp-hp-(m._my||0);if(o<0){m._my=-o;o=0;}else m._my=0;if(o>=1&&P&&dist(m.x,m.y,P.x,P.y)<16){floatText(m.x+(Math.random()-.5)*.6,m.y,String(Math.round(o)),'#b8c8ff',13);m.flash=.1;}}else m._my=0;m.netHp=hp;}m.hp=Math.min(m.maxHp,hp);m.state=['idle','chase','return'][e[4]|0]||'idle';m.face=e[5]<0?-1:1;if(e[8])m.shieldT=e[8]/10;}
   if(Array.isArray(s.e))for(const ev of s.e){if(!Array.isArray(ev))continue;const q=ev[0]|0;if(PARTY.lastEv<0){PARTY.lastEv=Math.max(PARTY.lastEv,q);continue;}if(q<=PARTY.lastEv)continue;PARTY.lastEv=q;
     if(ev[2]&&ev[2]!==NET.id)continue;const m=monsters[ev[1]|0];if(m&&!m.dead&&P&&!P.dead&&dist(m.x,m.y,P.x,P.y)<4.5){m.atk=.3;m.face=((P.x-P.y)-(m.x-m.y))>=0?1:-1;playerHit(m);}}
   if(PARTY.lastEv<0)PARTY.lastEv=0;
@@ -7584,7 +7584,7 @@ function partyTick(dt){if(!NET.on||!P){if(PARTY.ok||PARTY.joining)partyEnd();ret
   PARTY.renderT=(PARTY.renderT||0)-dt;if(PARTY.renderT<=0){PARTY.renderT=.5;renderParty();}
   if(PARTY.leader&&PARTY.sync){PARTY.sendT-=dt;if(PARTY.sendT<=0&&!PARTY.busy){PARTY.sendT=.3;
     const list=[];for(let i=0;i<BASE_N;i++){const m=monsters[i];if(!(dist(m.x,m.y,P.x,P.y)<24||near.some(o=>dist(m.x,m.y,o.rx,o.ry)<24)))continue;
-      const e=[i,Math.round(m.x*10),Math.round(m.y*10),m.dead?-1:Math.round(m.hp),m.state==='chase'?1:m.state==='return'?2:0,m.face<0?-1:1,m.elite?1:0];if(m.shieldT>0)e.push(Math.round(m.shieldT*10));list.push(e);}
+      const e=[i,Math.round(m.x*10),Math.round(m.y*10),m.dead?-1:Math.round(m.hp),m.state==='chase'?1:m.state==='return'?2:0,m.face<0?-1:1,m.elite?1:0,m.dgLvl===2?2:0];if(m.shieldT>0)e.push(Math.round(m.shieldT*10));list.push(e);}
     PARTY.evq=PARTY.evq.filter(e=>now-e[2]<2500);PARTY.zq=PARTY.zq.filter(z=>now-z[11]<2500);PARTY.busy=true;
     try{fetch(NET.db+'/q/'+NET.id+'/s.json',{method:'PUT',body:JSON.stringify({t:now,k:PARTY.mem[0]||'',m:list,e:PARTY.evq.map(e=>e[3]?[e[0],e[1],e[3]]:[e[0],e[1]]),z:PARTY.zq})}).catch(()=>{}).finally(()=>{PARTY.busy=false;});}catch(e){PARTY.busy=false;}}}}
 function partyPlace(){const el=$i('partyBox'),q=$i('qtrack');if(!el)return;let top=32;if(q){const cs=getComputedStyle(q);if(cs.display!=='none'&&cs.visibility!=='hidden'){const r=q.getBoundingClientRect();if(r.height>0)top=Math.round(r.bottom+8);}}const v=top+'px';if(el.style.top!==v)el.style.top=v;partyChatFit();}
