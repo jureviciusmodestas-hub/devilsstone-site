@@ -1254,7 +1254,7 @@ const monsters=[];let MID=1;
 const RARE_ELITE_COOLDOWN=2*3600*1000,RARE_ELITE_CHANCE=.12;
 function rollElite(m){m.elite=!m.t.boss&&!m.t.noElite&&!m.event&&rnd()<.03;m.rare=false;
   try{if(m.elite&&P&&(!P.rareLast||Date.now()-P.rareLast>=RARE_ELITE_COOLDOWN)&&rnd()<RARE_ELITE_CHANCE){m.rare=true;P.rareLast=Date.now();}}catch(e){}
-  m.maxHp=Math.round(m.t.hp*(m.rare?9:m.elite?3:1));m.hp=m.maxHp;}
+  m.maxHp=Math.round(m.t.hp*(m.rare?9:m.elite?3:1)*(m.dgLvl===2?1.8:1));m.hp=m.maxHp;}
 const mDef=m=>Math.round(m.t.def*(m.rare?1.7:m.elite?1.3:1));
 const mSize=m=>m.t.size*(m.rare?1.5:m.elite?1.2:1);
 const mName=m=>(m.rare?tr('Retas elitinis ','Rare Elite '):m.elite?tr('Elitinis ','Elite '):'')+tx(m.t.name);
@@ -1618,13 +1618,21 @@ function drawDecor(t,x,y){const[cx0,cy0]=toScreen(x+.5,y+.5);if(cx0<-60||cx0>W+6
 (function populateDungeons(){DUNGEONS.forEach(dg=>{dg.rooms.forEach((r,i)=>{if(i===0)return;const last=i===dg.rooms.length-1;
   if(last){spawnMonster(dg.boss,r.c.x+.5,r.c.y+.5);}
   const n=!dg.mob?0:last?1:2;for(let k=0;k<n;k++){const x=r.x+1+Math.floor(hash(i*7+k,r.x)*(r.w-2)),y=r.y+1+Math.floor(hash(r.y,i*5+k)*(r.h-2));if(walkable(x,y))spawnMonster(dg.mob,x+.5,y+.5);}});});})();
-function enterDungeon(dg){setTimeout(adBreak,50);sfx('portal');P.x=dg.start.x;P.y=dg.start.y;P.path=[];P.target=null;P.tpCd=1.5;effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:.9,col:'#a46cf0'});
-  banner(tx(dg.name),tr('Rekomenduojamas lygis ','Recommended level ')+dg.lvl,'#c48cff');log(tr('Įėjote į požemį: ','Entered dungeon: ')+tx(dg.name),'#c48cff');lastZone=tx(dg.name);}
+function enterDungeon(dg,lvl){setTimeout(adBreak,50);sfx('portal');P.x=dg.start.x;P.y=dg.start.y;P.path=[];P.target=null;P.tpCd=1.5;effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:.9,col:'#a46cf0'});
+  if(!dg.raid){dg.curLvl=(lvl===2&&P.dgLvl2&&P.dgLvl2[dg.id])?2:1;for(const m of monsters)if(dunAt(m.sx,m.sy)===dg){m.dgLvl=dg.curLvl;if(!m.dead)rollElite(m);}}
+  banner(tx(dg.name)+(dg.curLvl===2?' · 2 '+tr('lygis','level'):''),tr('Rekomenduojamas lygis ','Recommended level ')+dg.lvl,'#c48cff');log(tr('Įėjote į požemį: ','Entered dungeon: ')+tx(dg.name),'#c48cff');lastZone=tx(dg.name);}
 function exitDungeon(dg){sfx('portal');P.x=dg.exit.x;P.y=dg.exit.y;P.path=[];P.target=null;P.tpCd=1.5;effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:.9,col:'#a46cf0'});}
 let PORTAL_PEND=null;
 function portalAsk(x,y,action,leaving){if(PORTAL_PEND&&PORTAL_PEND.x===x&&PORTAL_PEND.y===y)return;
   if(PORTAL_PEND){const cf=$i('confirm');if(!cf.classList.contains('hidden')){cf.classList.add('hidden');pending=null;}}
   PORTAL_PEND={x,y};askConfirm('🌀 '+tr('Portalas','Portal'),leaving?tr('Išeiti?','Leave?'):tr('Įeiti?','Enter?'),leaving?tr('Išeiti','Leave'):tr('Įeiti','Enter'),()=>{PORTAL_PEND=null;action();});}
+let DG_ASK=null;
+function dgLevelAsk(dg){DG_ASK=dg;const unlocked=!!(P.dgLvl2&&P.dgLvl2[dg.id]);
+  const row=(lvl,on)=>`<button data-dglvl="${lvl}" ${on?'':'disabled'} style="display:block;width:100%;margin:6px 0;padding:10px;border-radius:8px;border:1px solid ${on?'#6a5a3a':'#443a30'};background:${on?'#2e2620':'#201a16'};color:${on?'#ffe9a0':'#6a6058'};font-size:15px;cursor:${on?'pointer':'not-allowed'}">${lvl===1?tr('1 lygis','Level 1'):tr('2 lygis','Level 2')}${on?'':' 🔒'}</button>`;
+  PORTAL_PEND={x:dg.ent.x,y:dg.ent.y};
+  askConfirm('🕯️ '+tx(dg.name),row(1,true)+row(2,unlocked)+(unlocked?'':`<div style="margin-top:6px;color:#9a8a6a;font-size:12px">${tr('2 lygis atrakinamas nugalėjus 1 lygio bosą','Level 2 unlocks after defeating the Level 1 boss')}</div>`),'',()=>{});
+  const y=$i('cfYes');if(y)y.style.display='none';}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dglvl]');if(!b||b.disabled)return;e.stopPropagation();const lvl=+b.dataset.dglvl,dg=DG_ASK;$i('confirm').classList.add('hidden');pending=null;PORTAL_PEND=null;if(dg)enterDungeon(dg,lvl);},true);
 function portalPendingTick(){if(!PORTAL_PEND)return false;const cf=$i('confirm');
   if(cf.classList.contains('hidden')){PORTAL_PEND=null;return false;}
   if(dist(P.x,P.y,PORTAL_PEND.x,PORTAL_PEND.y)>1.6){cf.classList.add('hidden');pending=null;PORTAL_PEND=null;return false;}
@@ -1638,7 +1646,7 @@ function updateDungeons(dt){if(P.dead)return;if(P.tpCd>0){P.tpCd-=dt;return;}
     return;}
   for(const dg of DUNGEONS){if(!inDun()&&(dist(P.x,P.y,dg.ent.x,dg.ent.y)<1.25||dist(P.x,P.y,dg.cave.x+.5,dg.cave.y+.5)<1.3)){
     if(dg.gd&&(GD_COMING_SOON||!P.god)){P.tpCd=2;P.x=dg.exit.x;P.y=dg.exit.y;P.path=[];sfx('enchant_fail');banner('☀ '+tr('Dievų zona','Realm of the Gods')+' ☀',GD_COMING_SOON?tr('Turinys dar ruošiamas – netrukus!','Content still being prepared – coming soon!'):tr('Įeiti gali tik ☀ Dievai, antrą kartą New Game+ režimu įveikę Praamžių.','Only ☀ Gods who defeated Praamžius a second time in New Game+ may enter.'),'#ffd86a');return;}
-    if((dg.raid||dg.party3)&&partySize()<3){P.tpCd=2;P.x=dg.exit.x;P.y=dg.exit.y;P.path=[];banner('🔥 '+tx(dg.name),tr('Įeiti gali tik 3 žaidėjų grupė','Only a party of 3 players may enter'),'#ff8a5a');log(tr('Baubo urvas: įeiti gali tik 3 žaidėjų grupė. Sukurkite grupę ir ateikite kartu.',"Baubas' Lair: only a party of 3 players may enter. Form a party and come together."),'#ff8a5a');sfx('enchant_fail');return;}portalAsk(dg.ent.x,dg.ent.y,()=>enterDungeon(dg));return;}if(inDun()&&dunAt(P.x,P.y)===dg&&dist(P.x,P.y,dg.portal.x,dg.portal.y)<.7){portalAsk(dg.portal.x,dg.portal.y,()=>exitDungeon(dg),true);return;}
+    if((dg.raid||dg.party3)&&partySize()<3){P.tpCd=2;P.x=dg.exit.x;P.y=dg.exit.y;P.path=[];banner('🔥 '+tx(dg.name),tr('Įeiti gali tik 3 žaidėjų grupė','Only a party of 3 players may enter'),'#ff8a5a');log(tr('Baubo urvas: įeiti gali tik 3 žaidėjų grupė. Sukurkite grupę ir ateikite kartu.',"Baubas' Lair: only a party of 3 players may enter. Form a party and come together."),'#ff8a5a');sfx('enchant_fail');return;}if(dg.raid){portalAsk(dg.ent.x,dg.ent.y,()=>enterDungeon(dg));return;}dgLevelAsk(dg);return;}if(inDun()&&dunAt(P.x,P.y)===dg&&dist(P.x,P.y,dg.portal.x,dg.portal.y)<.7){portalAsk(dg.portal.x,dg.portal.y,()=>exitDungeon(dg),true);return;}
     if(dg.bexit&&dg.bexitM&&!dg.bexitM.dead)dg.bexit=null;
     if(dg.bexit&&inDun()&&dunAt(P.x,P.y)===dg&&dist(P.x,P.y,dg.bexit.x,dg.bexit.y)<.7){portalAsk(dg.bexit.x,dg.bexit.y,()=>exitDungeon(dg),true);return;}}}
 function drawDungeonMarks(){try{if(P&&legState().unlocked&&!inLEGP()&&!inDun()&&dist(P.x,P.y,LEG_ENTRANCE.ent.x,LEG_ENTRANCE.ent.y)<40){const[sx,sy]=toScreen(LEG_ENTRANCE.x+.5,LEG_ENTRANCE.y+.5);
@@ -1845,7 +1853,7 @@ setTimeout(()=>{try{for(const d of SLOTS_DATA)if(d&&d.name)claimName(d.name);}ca
 function writeSlots(){try{for(const d of SLOTS_DATA)if(d)d._s=slotSig(d);const j=JSON.stringify(SLOTS_DATA);localStorage.setItem(SAVE_KEY,j);SZ_STOK=(localStorage.getItem(SAVE_KEY)===j);}catch(e){SZ_STOK=false;}if(SZ_STOK===false)sz_warnNoSave();}
 function sz_testStorage(){try{const k='__sz_t'+Date.now();localStorage.setItem(k,'1');const ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return ok;}catch(e){return false;}}
 let SZ_STOK=null;
-function save(){if(!P||P.slot==null)return;const d={};for(const k of['ngB','goatK','ngSeen2','gift24','dly','wk','helpDay','helpN','helpPot','supQ','boarM','onBoar','goat','gtPost','gdPost','peakLvl','znSeen','potHP2','potMP2','skUp','axe','bookK','supc','supN','statues','statueDone','tmapId','intro','name','cls','lvl','xp','pts','tp','tal','quest','qdone','letters','lround','mats','side','skills','rmb','stats','dausos','ach','arena','gq','bank','str','agi','vit','ene','hp','mp','gold','potHP','potMP','inv','eq','gift1','giftMsg','gift2','giftMsg2','mk','ek','legend','lgPost','superLegend','slPost','anSeen','lgPost2','slPost2','rs','renamed1','horse','mounted','tattoo','premiumItems','kiss1','gift3','giftMsg3','gift4','giftMsg4','gift5','giftMsg5','gift6','giftMsg6','uniMsg','mbag','godBack','lvset','lvsetMsg','books','ng','god','godFix','ngRuns','ngSeen','bgComp','bgMsg','setDone','invExt','met','lore','gtal','gtp','gtpMig','gdrec','giftIzideThx','giftPincThx','giftIzideMount','giftPincTurtle','giftBarygansKey','giftBarygansTurtle','giftBarygansMount','giftBarygansGold','giftIzideSet','giftMsgIzideSet','giftRabarbarasHat','giftIzideTurtle','giftPincTurtle2','giftVilouzTurtle','giftAmauryTurtle','giftAmauryGdFinalFix','giftAlexitoGd','giftPinciukasZn','giftIzideZn','giftSkerysGd','xmasGift2026','xmasSnow','xmasSnowDone','gdFinal','fPost','giftPincTotem','giftDziumbrasGold','giftLdkRestore','giftDegustatoreRestore','giftVydmaZn','giftVydmaHelm','giftKrepsiorasZn','giftAmauryGd','giftVejunasZn','craft','tools','toolOn','nodeCd','rareLast','leg'])d[k]=P[k];d.itemId=ITEMID;if(!P.dead&&!DUEL&&!inArena(P.x,P.y)&&walkable(P.x,P.y)){d.px=Math.round(P.x*100)/100;d.py=Math.round(P.y*100)/100;}else{d.px=null;d.py=null;}if(!slotOk(d)){P.cheat=true;return;}SLOTS_DATA[P.slot]=d;writeSlots();}
+function save(){if(!P||P.slot==null)return;const d={};for(const k of['ngB','goatK','ngSeen2','gift24','dly','wk','helpDay','helpN','helpPot','supQ','boarM','onBoar','goat','gtPost','gdPost','peakLvl','znSeen','potHP2','potMP2','skUp','axe','bookK','supc','supN','statues','statueDone','tmapId','intro','name','cls','lvl','xp','pts','tp','tal','quest','qdone','letters','lround','mats','side','skills','rmb','stats','dausos','ach','arena','gq','bank','str','agi','vit','ene','hp','mp','gold','potHP','potMP','inv','eq','gift1','giftMsg','gift2','giftMsg2','mk','ek','legend','lgPost','superLegend','slPost','anSeen','lgPost2','slPost2','rs','renamed1','horse','mounted','tattoo','premiumItems','kiss1','gift3','giftMsg3','gift4','giftMsg4','gift5','giftMsg5','gift6','giftMsg6','uniMsg','mbag','godBack','lvset','lvsetMsg','books','ng','god','godFix','ngRuns','ngSeen','bgComp','bgMsg','setDone','invExt','met','lore','gtal','gtp','gtpMig','gdrec','giftIzideThx','giftPincThx','giftIzideMount','giftPincTurtle','giftBarygansKey','giftBarygansTurtle','giftBarygansMount','giftBarygansGold','giftIzideSet','giftMsgIzideSet','giftRabarbarasHat','giftIzideTurtle','giftPincTurtle2','giftVilouzTurtle','giftAmauryTurtle','giftAmauryGdFinalFix','giftAlexitoGd','giftPinciukasZn','giftIzideZn','giftSkerysGd','xmasGift2026','xmasSnow','xmasSnowDone','gdFinal','fPost','giftPincTotem','giftDziumbrasGold','giftLdkRestore','giftDegustatoreRestore','giftVydmaZn','giftVydmaHelm','giftKrepsiorasZn','giftAmauryGd','giftVejunasZn','craft','tools','toolOn','nodeCd','rareLast','leg','dgLvl2'])d[k]=P[k];d.itemId=ITEMID;if(!P.dead&&!DUEL&&!inArena(P.x,P.y)&&walkable(P.x,P.y)){d.px=Math.round(P.x*100)/100;d.py=Math.round(P.y*100)/100;}else{d.px=null;d.py=null;}if(!slotOk(d)){P.cheat=true;return;}SLOTS_DATA[P.slot]=d;writeSlots();}
 setInterval(save,15000);setInterval(()=>{try{if(P&&invNorm())refreshInv();}catch(e){}},1000);setInterval(()=>{if(P&&!document.hidden)try{refreshQuest();}catch(e){}},60000);setInterval(()=>{try{if(P)partyChatFit();}catch(e){}},700);setInterval(()=>{try{if(P&&P.legend)netPostLegend();}catch(e){}},60000);setInterval(()=>{try{const el=$i('mode');if(NET.on&&P){el.textContent='🌐 '+tr('Prisijungę: ','Online: ')+NET.online;el.style.color='#9cff9c';}}catch(e){}},1000);setInterval(()=>{try{if(P&&typeof EVENT!=='undefined'&&EVENT.m&&!EVENT.m.dead)refreshQuest();}catch(e){}},1000);addEventListener('beforeunload',save);
 
 /* ================= KELIO PAIEŠKA (A*) ================= */
@@ -1907,9 +1915,9 @@ function hitMonster(m,d){if(m.pl){pvpHit(m,d);return;}if(m.dead)return;if(PARTY.
 function killMonster(m){if(m.dummy){m.hp=m.maxHp;m.dead=false;return;}if(m.arena){m.hp=0;sfx('die');endDuel(true);return;}sfx(m.t.boss?'bossdie':'die');fxHitstop(m.t.boss?.08:m.elite||m.rare?.06:.035);fxDeath(m);for(let i=0;i<14;i++)sparks.push({wx:m.x,wy:m.y,ox:(rnd()-.5)*24,oy:-10-rnd()*20,vx:(rnd()-.5)*30,vy:-20-rnd()*40,life:.9,max:.9,col:m.rare?'#ff6a1a':m.elite?'#ffcf4a':m.t.boss?'#c060ff':'#8a7a9a',g:-8,soft:true});m.dead=true;m.deadT=0;m.burnT=0;m.burnD=0;m._bA=0;m.slowT=0;m.respawnT=(!m.t.boss&&dunAt(m.sx,m.sy))?180:(m.t.respawn||60);m.hp=0;
   {const _mi=monsters.indexOf(m);if(P&&_mi>=0&&_mi<BASE_N){if(!P.mk)P.mk={};P.mk[_mi]=Date.now()+m.respawnT*1000;if(m.elite){const W=eliteWin();if(!P.ek||P.ek.w!==W)P.ek={w:W,l:[]};if(!P.ek.l.includes(_mi))P.ek.l.push(_mi);}}}
   if(m.type==='ozys'&&P){const gx=Math.round(need(P.lvl)*.05/1.725);setTimeout(()=>{if(!P)return;gainXp(gx);banner(tr('Laukinis ožys!','Wild Goat!'),tr('+5 % patirties ir 2 šarvų pliusavimo ritinėliai','+5% experience and 2 armor enchant scrolls'),'#ffd86a');sfx('quest');},200);}
-  const f=clamp(1-(P.lvl-m.t.lvl)*.08,.1,1.3);const xp=Math.max(1,Math.round(m.t.xp*f*(m.rare?10:m.elite?4:1)));gainXp(xp);try{dlyKill(m);}catch(e){}
+  const f=clamp(1-(P.lvl-m.t.lvl)*.08,.1,1.3);const xp=Math.max(1,Math.round(m.t.xp*f*(m.rare?10:m.elite?4:1)*(m.dgLvl===2?1.5:1)));gainXp(xp);try{dlyKill(m);}catch(e){}
   if(S.T.killHeal)P.hp=Math.min(S.maxHp,P.hp+S.maxHp*S.T.killHeal);
-  if(P.target&&P.target.m===m)P.target=null;dropLoot(m);eventKill(m);questKill(m);if(m.t.boss&&m.type!=='slibinas'){bClear(m);m.bInit=0;}if(m.type==='velnias')becomeLegend();if(m.type==='slibinas')becomeSuperLegend();if(m.type==='zgoat'){const first=!P.goatK;P.goatK=1;if(P.ng&&!P.god)becomeGod();save();}if(m.type==='gdb4'||m.type==='gdb4s')becomeGdFinal();gKill(m);sideKill(m);helpKill(m);trackKill(m);try{legKill(m);}catch(e){}{const bdg=m.t.boss?dunAt(m.sx,m.sy):null;if(bdg&&bdg.portal){let sp=null;for(let r=2;r<=4&&!sp;r++)for(let k=0;k<16&&!sp;k++){const a=k/16*6.283,x=m.sx+Math.cos(a)*r,y=m.sy+Math.sin(a)*r;if(walkable(x,y)&&dunAt(x,y)===bdg&&!CHESTS.some(c=>c.boss===m&&dist(c.x,c.y,x,y)<1.5))sp={x:Math.floor(x)+.5,y:Math.floor(y)+.5};}bdg.bexit=sp||{x:m.sx,y:m.sy};bdg.bexitM=m;log(tr('Atsivėrė išėjimo portalas!','An exit portal has opened!'),'#c8b8ff');}}
+  if(P.target&&P.target.m===m)P.target=null;dropLoot(m);eventKill(m);questKill(m);if(m.t.boss&&m.type!=='slibinas'){bClear(m);m.bInit=0;}if(m.type==='velnias')becomeLegend();if(m.type==='slibinas')becomeSuperLegend();if(m.type==='zgoat'){const first=!P.goatK;P.goatK=1;if(P.ng&&!P.god)becomeGod();save();}if(m.type==='gdb4'||m.type==='gdb4s')becomeGdFinal();gKill(m);sideKill(m);helpKill(m);trackKill(m);try{legKill(m);}catch(e){}{const bdg=m.t.boss?dunAt(m.sx,m.sy):null;if(bdg&&!bdg.raid&&bdg.curLvl!==2){if(!P.dgLvl2)P.dgLvl2={};if(!P.dgLvl2[bdg.id]){P.dgLvl2[bdg.id]=true;save();setTimeout(()=>banner('🔓 '+tr('Atrakintas 2 lygis!','Level 2 unlocked!'),tx(bdg.name),'#ffd86a'),1600);}}if(bdg&&bdg.portal){let sp=null;for(let r=2;r<=4&&!sp;r++)for(let k=0;k<16&&!sp;k++){const a=k/16*6.283,x=m.sx+Math.cos(a)*r,y=m.sy+Math.sin(a)*r;if(walkable(x,y)&&dunAt(x,y)===bdg&&!CHESTS.some(c=>c.boss===m&&dist(c.x,c.y,x,y)<1.5))sp={x:Math.floor(x)+.5,y:Math.floor(y)+.5};}bdg.bexit=sp||{x:m.sx,y:m.sy};bdg.bexitM=m;log(tr('Atsivėrė išėjimo portalas!','An exit portal has opened!'),'#c8b8ff');}}
   for(const c of CHESTS)if(c.boss===m){c.ready=true;c.open=false;c.t=0;effects.push({type:'buff',x:c.x,y:c.y,t:0,dur:1.2,col:'#ffd86a'});log(tr('Bosų kambaryje atsirado skrynia!','A chest has appeared in the boss room!'),'#ffd86a');}
   if(m.rare){log(tr('Nugalėtas RETAS ELITINIS priešas: ','RARE ELITE enemy slain: ')+tx(m.t.name),'#ff6a1a');banner('🔶 '+tr('Retas elitas nugalėtas!','Rare Elite defeated!'),tx(m.t.name),'#ff6a1a');}
   else if(m.elite)log(tr('Nugalėtas elitinis priešas: ','Elite enemy slain: ')+tx(m.t.name),'#ffcf4a');
@@ -1926,13 +1934,13 @@ function gainXp(v){v=Math.round(v*1.725*(P.buffs&&P.buffs.lxp?1+P.buffs.lxp.v:1)
 const BOOK_NO={spider:1,cspider:1,snake:1,boar:1,rabbit:1,ozys:1},BOOK_N=5;
 
 function makeEternal(){return{id:ITEMID++,kind:'amulet',tier:12,plus:0,exc:true,unique:'eternal'};}
-function znLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,zi=m.t.zi,zb=m.t.zboss|0;
-  drops.push({kind:'gold',amount:rint(800,2000)*(boss?60:el?4:1)});
-  if(zi&&rnd()<(el?1:.42))drops.push({kind:'mat',mat:'zm'+zi,amount:el?rint(2,4):1});
-  if(rnd()<(el?.08:.008))drops.push({kind:'mat',mat:'zess',amount:1});
-  if(rnd()<(boss?1:el?.12:.02))drops.push({id:ITEMID++,kind:rnd()<.5?'zscrollW':'zscrollA'});
-  if(rnd()<(el?.15:.03))drops.push({kind:rnd()<.6?'potHP2':'potMP2'});
-  if(rnd()<(boss?1:el?.25:.05))drops.push({id:ITEMID++,kind:['gemIce','gemFire','gemShock','gemStr','gemAgi','gemVit','gemEne'][rint(0,6)]});
+function znLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,zi=m.t.zi,zb=m.t.zboss|0,dm=m.dgLvl===2?1.5:1;
+  drops.push({kind:'gold',amount:Math.round(rint(800,2000)*(boss?60:el?4:1)*dm)});
+  if(zi&&rnd()<(el?1:.42)*dm)drops.push({kind:'mat',mat:'zm'+zi,amount:Math.round((el?rint(2,4):1)*dm)});
+  if(rnd()<(el?.08:.008)*dm)drops.push({kind:'mat',mat:'zess',amount:1});
+  if(rnd()<(boss?1:el?.12:.02)*dm)drops.push({id:ITEMID++,kind:rnd()<.5?'zscrollW':'zscrollA'});
+  if(rnd()<(el?.15:.03)*dm)drops.push({kind:rnd()<.6?'potHP2':'potMP2'});
+  if(rnd()<(boss?1:el?.25:.05)*dm)drops.push({id:ITEMID++,kind:['gemIce','gemFire','gemShock','gemStr','gemAgi','gemVit','gemEne'][rint(0,6)]});
   if(rnd()<(boss?.5:el?.03:.002))drops.push({id:ITEMID++,kind:rnd()<.5?'lscrollW':'lscrollA'});
   if(boss){const g=m.t.zn,n=zb>=2?10:6;for(let k=0;k<n;k++){const mi=zb>=2?rint(1,15):(g-1)*5+rint(1,5);drops.push({kind:'mat',mat:'zm'+mi,amount:rint(3,6)});}
     drops.push({kind:'mat',mat:'zess',amount:rint(3,6)*(zb>=2?3:1)});for(let k=0;k<(zb>=2?3:1);k++)drops.push({id:ITEMID++,kind:rnd()<.5?'zscrollW':'zscrollA'});
@@ -1943,17 +1951,17 @@ function znLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,zi=m.t.zi,zb=m.t.zb
   if(rnd()<(boss?.4:el?.05:.012)){const _rd=randomDrop(m.t.lvl,boss||el,true,0);_rd.tier=12+clamp((m.t.zn|0)-1,0,2);addSock(_rd);drops.push(_rd);sfx('enchant_ok');floatText(m.x,m.y,'✨ '+itemName(_rd),itemColor(_rd),15);}
   drops.forEach((it,i)=>{const a=i*2.4+rnd()*6,r=i===0?.25:.5+rnd()*.9;let gx=m.x+Math.cos(a)*r,gy=m.y+Math.sin(a)*r;if(!walkable(gx,gy)){gx=m.x+(rnd()-.5)*.4;gy=m.y+(rnd()-.5)*.4;}ground.push({id:ITEMID++,item:it,x:gx,y:gy,t:0});
     if(it.tier!==undefined||isScroll(it))log(tr('Iškrito: ','Dropped: ')+itemName(it),itemColor(it));});}
-function gdLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,gi=m.t.gi,gb=m.t.gdboss|0,g=m.t.gd<=2?0:m.t.gd===3?1:2;
-  drops.push({kind:'gold',amount:rint(1200,2800)*(boss?60:el?4:1)});
-  if(gi&&rnd()<(el?1:.42))drops.push({kind:'mat',mat:'gm'+gi,amount:el?rint(2,4):1});
+function gdLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,gi=m.t.gi,gb=m.t.gdboss|0,g=m.t.gd<=2?0:m.t.gd===3?1:2,dm=m.dgLvl===2?1.5:1;
+  drops.push({kind:'gold',amount:Math.round(rint(1200,2800)*(boss?60:el?4:1)*dm)});
+  if(gi&&rnd()<(el?1:.42)*dm)drops.push({kind:'mat',mat:'gm'+gi,amount:Math.round((el?rint(2,4):1)*dm)});
   // 16 gd-zonos padarų neužtenka tolygiai padengti 5 medžiagas kiekvienam iš 3 rinkinio lygių (8+4+4),
   // todėl "Speigo pūkas" (gm10) ir "Pelenų dulkės" (gm15) neturėjo jokio paprasto šaltinio - tik bosų RNG.
   // Receptams reikia VISŲ 5-ių tam tikro lygio medžiagų (ypač ginklui), tad be šito jų tiesiog neįmanoma surinkti.
   if(m.type==='gd14'&&rnd()<(el?1:.22))drops.push({kind:'mat',mat:'gm10',amount:el?rint(2,4):1});
   if(m.type==='gd16'&&rnd()<(el?1:.22))drops.push({kind:'mat',mat:'gm15',amount:el?rint(2,4):1});
-  if(rnd()<(boss?1:el?.12:.02))drops.push({id:ITEMID++,kind:rnd()<.5?'zscrollW':'zscrollA'});
-  if(rnd()<(el?.15:.03))drops.push({kind:rnd()<.6?'potHP2':'potMP2'});
-  if(rnd()<(boss?1:el?.25:.05))drops.push({id:ITEMID++,kind:['gemIce','gemFire','gemShock','gemStr','gemAgi','gemVit','gemEne'][rint(0,6)]});
+  if(rnd()<(boss?1:el?.12:.02)*dm)drops.push({id:ITEMID++,kind:rnd()<.5?'zscrollW':'zscrollA'});
+  if(rnd()<(el?.15:.03)*dm)drops.push({kind:rnd()<.6?'potHP2':'potMP2'});
+  if(rnd()<(boss?1:el?.25:.05)*dm)drops.push({id:ITEMID++,kind:['gemIce','gemFire','gemShock','gemStr','gemAgi','gemVit','gemEne'][rint(0,6)]});
   if(boss&&m.type==='gdb1'&&rnd()<.2){drops.push(makeEternal());setTimeout(()=>banner(tr('AMŽINYBĖS PAKABUKAS!','PENDANT OF ETERNITY!'),tr('Galingiausias pakabukas žaidime iškrito!','The mightiest pendant in the game has dropped!'),'#ffe9a0'),2400);}
   if(boss){const base=g*5+1,n=6;for(let k=0;k<n;k++){const mi=base+rint(0,4);drops.push({kind:'mat',mat:'gm'+mi,amount:rint(3,6)});}
     if(rnd()<.2){const left=GDREC_KINDS.filter(k=>!(P.gdrec&&P.gdrec[k]));const part=(left.length?left:GDREC_KINDS)[rint(0,(left.length?left:GDREC_KINDS).length-1)];drops.push({id:ITEMID++,kind:'gdrecipe',part});}}
@@ -1961,7 +1969,7 @@ function gdLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,gi=m.t.gi,gb=m.t.gd
   if(rnd()<(boss?.4:el?.05:.012)){const _rd=randomDrop(m.t.lvl,boss||el,true,0);_rd.tier=GDT0+g;addSock(_rd);drops.push(_rd);sfx('enchant_ok');floatText(m.x,m.y,'✨ '+itemName(_rd),itemColor(_rd),15);}
   drops.forEach((it,i)=>{const a=i*2.4+rnd()*6,r=i===0?.25:.5+rnd()*.9;let gx=m.x+Math.cos(a)*r,gy=m.y+Math.sin(a)*r;if(!walkable(gx,gy)){gx=m.x+(rnd()-.5)*.4;gy=m.y+(rnd()-.5)*.4;}ground.push({id:ITEMID++,item:it,x:gx,y:gy,t:0});
     if(it.tier!==undefined||isScroll(it)||it.kind==='gdrecipe')log(tr('Iškrito: ','Dropped: ')+itemName(it),itemColor(it));});}
-function dropLoot(m){if(m.t.gd){gdLoot(m);return;}if(m.t.zn){znLoot(m);return;}if(!BOOK_NO[m.type]&&!m.arena&&P&&(P.bookK=(P.bookK|0)+1)&&(rnd()<1/450||P.bookK>=700)){P.bookK=0;ground.push({id:ITEMID++,item:{kind:'sbook'},x:m.x+.3,y:m.y-.2,t:0});}if(m.type==='ozys'){for(let k=0;k<2;k++)ground.push({id:ITEMID++,item:{id:ITEMID++,kind:'scrollA'},x:m.x+(k?.35:-.35),y:m.y+.2,t:0});}const an=m.t.an?1:0,L=m.t.lvl,boss=!!m.t.boss,el=m.elite,rare=!!m.rare,rl=!!m.t.realm,dn=!!m.t.dungeon||rl,mul=rare?16:el?7:dn?4:1,drops=[];
+function dropLoot(m){if(m.t.gd){gdLoot(m);return;}if(m.t.zn){znLoot(m);return;}if(!BOOK_NO[m.type]&&!m.arena&&P&&(P.bookK=(P.bookK|0)+1)&&(rnd()<1/450||P.bookK>=700)){P.bookK=0;ground.push({id:ITEMID++,item:{kind:'sbook'},x:m.x+.3,y:m.y-.2,t:0});}if(m.type==='ozys'){for(let k=0;k<2;k++)ground.push({id:ITEMID++,item:{id:ITEMID++,kind:'scrollA'},x:m.x+(k?.35:-.35),y:m.y+.2,t:0});}const an=m.t.an?1:0,L=m.t.lvl,boss=!!m.t.boss,el=m.elite,rare=!!m.rare,rl=!!m.t.realm,dn=!!m.t.dungeon||rl,mul=(rare?16:el?7:dn?4:1)*(m.dgLvl===2?1.5:1),drops=[];
   if(boss||el||dn||rnd()<.6)drops.push({kind:'gold',amount:rint(L,L*3)*(boss?40:rare?10:el?4:dn?3:1)});
   if(rnd()<.06*(rare?6:el?3:1))drops.push({kind:rnd()<.65?'potHP':'potMP'});
   if(rnd()<(boss?.25:rare?.14:el?.06:m.type==='rabbit'?.005:.012)){const ks=Object.keys(LOOTBUFF);drops.push({kind:'lbuff',b:ks[Math.floor(rnd()*ks.length)]});}
@@ -2036,7 +2044,7 @@ function updateRecall(dt){const r=P.recall;if(!r)return;if(P.dead){P.recall=null
   if(r.t<=0){P.recall=null;effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:.9,col:'#9fd8ff'});P.x=START.x;P.y=START.y;P.path=[];P.target=null;sfx('portal');effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:1.1,col:'#9fd8ff'});banner(tr('Aušros kaimelis','Dawn Village'),tr('Sveiki sugrįžę!','Welcome back!'),'#9fd8ff');save();}}
 $i('bHome').onclick=()=>{startRecall();$i('bHome').blur();};
 function playerHit(m){if(PARTY.proxy){partyEv(m);return;}if(P.dead)return;P.hurtT=Date.now();if(P.recall)cancelRecall(tr('Puolimas nutraukė grįžimą!','Attacked – recall interrupted!'));if(rnd()<.08+S.T.dodge){floatText(P.x,P.y,tr('Išvengta','Dodge'),'#bbb',13);return;}
-  const d=Math.max(1,Math.round(rint(m.t.dmg[0],m.t.dmg[1])*(m.rare?2.4:m.elite?1.6:1)*(m.dmgMul||1)*(1-defMit(S.def,m.t.lvl))));let d2=d;if(P.buffs.mshield){const ab=Math.min(P.mp,Math.floor(d*P.buffs.mshield.v));P.mp-=ab;d2=d-ab;}P.hp-=d2;P.flash=.12;sfx('hurt');floatText(P.x,P.y,String(d),'#ff4b4b',15);fxShake(Math.min(2.2,.5+d2/S.maxHp*6));
+  const d=Math.max(1,Math.round(rint(m.t.dmg[0],m.t.dmg[1])*(m.rare?2.4:m.elite?1.6:1)*(m.dgLvl===2?1.3:1)*(m.dmgMul||1)*(1-defMit(S.def,m.t.lvl))));let d2=d;if(P.buffs.mshield){const ab=Math.min(P.mp,Math.floor(d*P.buffs.mshield.v));P.mp-=ab;d2=d-ab;}P.hp-=d2;P.flash=.12;sfx('hurt');floatText(P.x,P.y,String(d),'#ff4b4b',15);fxShake(Math.min(2.2,.5+d2/S.maxHp*6));
   if(TURTLE&&hasPrem('pet_turtle')&&TURTLE.cd<=0&&TURTLE.healT>=999&&P.hp<S.maxHp)TURTLE.healT=4;
   if(m.t.onHitSlow){P.slowT=Math.max(P.slowT||0,m.t.onHitSlow);}
   if(m.t.onHitBurn){P.dotT=Math.max(P.dotT||0,m.t.onHitBurn);}
