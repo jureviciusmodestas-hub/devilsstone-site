@@ -1995,7 +1995,7 @@ function toggleBoar(){if(!P||!P.boarM)return;P.onBoar=!P.onBoar;if(P.onBoar)P.mo
 function boarBtn(){const b=$i('bBoar');if(b)b.classList.toggle('hidden',!(P&&P.boarM));}
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#bBoar'))toggleBoar();});
 const MAG_R=3.2;
-function magOK(g){const it=g.item;if(!it||!it.kind)return false;if(CMP_KINDS.includes(it.kind)||it.goat||it.unique)return false;if(it.kind==='qitem'){const q=SIDEQ[it.q];if(g.perm&&q&&(q.hidden||q.axe))return false;}return true;}
+function magOK(g){const it=g.item;if(!it||!it.kind)return false;if(CMP_KINDS.includes(it.kind)||it.goat||it.unique)return false;if(it.kind==='qitem'){const q=SIDEQ[it.q];if(g.perm&&q&&(q.hidden||q.axe))return false;}if(PICK_JUNK_OFF&&isPlainJunk(it))return false;return true;}
 function magnetTick(dt){if(!P||P.dead||P.sit)return;const now=time;for(let i=ground.length-1;i>=0;i--){const g=ground[i];if(!g||(g.noMag&&g.noMag>now)||!magOK(g))continue;const d=dist(g.x,g.y,P.x,P.y);if(d>MAG_R)continue;
   if(d<.45){pickup(g);if(ground.includes(g))g.noMag=now+6;continue;}const sp=Math.min(d,(3+(MAG_R-d)*4)*dt);g.x+=(P.x-g.x)/d*sp;g.y+=(P.y-g.y)/d*sp;g.mag=1;}}
 function pickup(g){const it=g.item;if(it.introWeapon){delete it.introWeapon;let si=P.inv.indexOf(null);if(si<0)si=0;P.inv[si]=it;sfx('pickup');
@@ -2118,7 +2118,7 @@ function update(dt){
   for(let i=floats.length-1;i>=0;i--){floats[i].t+=dt;if(floats[i].t>floats[i].dur)floats.splice(i,1);}
   for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.life-=dt;if(s.life<=0){sparks.splice(i,1);continue;}s.ox+=s.vx*dt;s.oy+=s.vy*dt;s.vy+=s.g*dt;}
   if(sparks.length>500)sparks.splice(0,sparks.length-500);
-  for(let i=ground.length-1;i>=0;i--){const g=ground[i];g.t+=dt;if(g.t>120&&!g.perm){ground.splice(i,1);continue;}if(P&&!P.dead&&g.t>(g.item.kind==='gold'?.25:.45)&&!(g.apT>time)&&dist(g.x,g.y,P.x,P.y)<.85){g.apT=time+6;if(P.target&&P.target.g===g)P.target=null;pickup(g);}}
+  for(let i=ground.length-1;i>=0;i--){const g=ground[i];g.t+=dt;if(g.t>120&&!g.perm){ground.splice(i,1);continue;}if(P&&!P.dead&&g.t>(g.item.kind==='gold'?.25:.45)&&!(g.apT>time)&&dist(g.x,g.y,P.x,P.y)<.85){if(PICK_JUNK_OFF&&isPlainJunk(g.item))continue;g.apT=time+6;if(P.target&&P.target.g===g)P.target=null;pickup(g);}}
   updateCat(dt);updateDog(dt);updateFolk(dt);updateGDFolk(dt);updateAllies(dt);updateRecall(dt);netTick(dt);partyTick(dt);slibTick(dt);appleTick(dt);updateLetters();updateFeatures(dt);updateHarvest(dt);
   const z=tx(zoneAt(P.x,P.y).name);if(z!==lastZone){if(lastZone)banner(z);lastZone=z;}}
 function chaseStep(m,dP,dt){const ox=m.x,oy=m.y,sp=m.t.spd*(m.spdMul||1)*dt;m.repath=(m.repath||0)-dt;
@@ -7031,6 +7031,10 @@ $i('panelAch').addEventListener('mousemove',e=>{const c=e.target.closest('[data-
 $i('panelLore').addEventListener('mousemove',e=>{const c=e.target.closest('[data-lore]');if(!c){hideTip();return;}const a=LORE.find(x=>x[0]===c.dataset.lore);const on=P.lore&&P.lore[a[0]];showTip(on?`<div style="font-weight:700;color:#ffd86a">${a[1]} ${tx(a[2])}</div><div>${tx(a[3])}</div>`:`<div style="font-weight:700;color:#aaa">${tr('Dar nesutikta','Not met yet')}</div>`,e);});$i('panelLore').addEventListener('mouseleave',hideTip);$i('bRank').onclick=()=>{$i('panelRank').classList.toggle('hidden');refreshRank();};$i('bInv').onclick=()=>toggle(pInv);$i('bTal').onclick=()=>toggle(pTal);$i('bHelp').onclick=()=>$i('help').classList.toggle('hidden');
 $i('bLang').onclick=()=>setLang(LANG==='lt'?'en':'lt');
 let HPBAR=(()=>{try{return localStorage.getItem('sz_hpbar')==='1';}catch(e){return false;}})();
+let PICK_JUNK_OFF=(()=>{try{return localStorage.getItem('sz_pickjunk')==='1';}catch(e){return false;}})();
+function isPlainJunk(it){if(!it)return false;if(it.kind==='gdrecipe')return!!(P&&P.gdrec&&P.gdrec[it.part]);
+  if(!['weapon','helm','armor','pants','gloves','boots','ring','amulet','waist'].includes(it.kind))return false;
+  if(it.unique||it.exc||it.starter||it.introWeapon||(it.plus|0)>0)return false;return rarLvl(it)===0;}
 function drawOwnBars(cx,cy){const mo=P.mounted?30:0,w=44,x=cx-w/2,y=cy-76-mo;ctx.save();
   const bar=(yy,h,f,c1,c2)=>{ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(x-1,yy-1,w+2,h+2);ctx.fillStyle='#2a1a12';ctx.fillRect(x,yy,w,h);const g=ctx.createLinearGradient(0,yy,0,yy+h);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(x,yy,Math.max(0,Math.min(1,f))*w,h);};
   bar(y,4,P.hp/S.maxHp,'#ff6a6a','#b01a28');bar(y+5,3,P.mp/S.maxMp,'#7ab8ff','#1f4fb0');ctx.restore();}
@@ -7053,6 +7057,9 @@ function renderSnd(){const el=$i('panelSnd');const sl=(k,lbl)=>`<div class="row"
   ${(TOUCH||HAS_TOUCH)?`<div class="row"><span>🕹️ ${tr('Judėjimas','Movement')}</span><div class="opts">${on(CTRL_MODE!=='joy',tr('Prisilietimas','Tap to move'),'data-ctrl="tap"')}${on(CTRL_MODE==='joy',tr('Vairalazdė','Joystick'),'data-ctrl="joy"')}</div></div>`:''}
   <div class="row"><span>⛶ ${tr('Visas ekranas','Fullscreen')}</span><div class="opts">${on(fs,fs?tr('Išjungti','Exit'):tr('Įjungti','Enter'),'data-fs="1"')}</div></div>
   <div class="row"><span>🌐 ${tr('Kalba','Language')}</span><div class="opts">${on(LANG==='lt','Lietuvių','data-lg="lt"')}${on(LANG==='en','English','data-lg="en"')}</div></div>
+  <h3>🎒 ${tr('Daiktų rinkimas','Item pickup')}</h3>
+  <div class="row"><span>⚪ ${tr('Nerinkti paprastų daiktų','Skip plain items')}</span><div class="opts">${on(!PICK_JUNK_OFF,tr('Išjungta','Off'),'data-pickjunk="0"')}${on(PICK_JUNK_OFF,tr('Įjungta','On'),'data-pickjunk="1"')}</div></div>
+  <div class="hint" style="font-size:12px">${tr('Automatiškai nebesirenka paprastų (baltų, be pliuso) ginklų/šarvų ir jau išmoktų receptų ritinėlių – vis tiek galima paimti ranka, paspaudus ant jų.','No longer auto-picks up plain (white, unenchanted) weapons/armor and already-learned recipe scrolls – you can still grab them by hand by clicking them.')}</div>
   <h3>📲 ${tr('Perkelti veikėją','Transfer character')}</h3>
   <div class="hint" style="font-size:12px;margin-bottom:6px">${tr('Norite žaisti tuo pačiu veikėju kitame įrenginyje (telefone, kompiuteryje)? Gaukite kodą ir įklijuokite jį kitame įrenginyje.','Want to play the same character on another device (phone, PC)? Get a code and paste it on the other device.')}</div>
   <div class="row"><div class="opts"><button class="sbtn" data-xfer="1">📲 ${tr('Perkelti veikėją į kitą įrenginį','Transfer character to another device')}</button></div></div>
@@ -7065,6 +7072,7 @@ $i('panelSnd').addEventListener('click',e=>{const b=e.target.closest('button');i
   else if(b.dataset.hs!==undefined){setHudSz(HUDSZ_LV[+b.dataset.hs]);try{layoutChat();layoutLog();}catch(x){}re=true;}
   else if(b.dataset.gfx!==undefined){setGfx(b.dataset.gfx);re=true;}
   else if(b.dataset.hpb!==undefined){HPBAR=b.dataset.hpb==='1';try{localStorage.setItem('sz_hpbar',HPBAR?'1':'0');}catch(x){}re=true;}
+  else if(b.dataset.pickjunk!==undefined){PICK_JUNK_OFF=b.dataset.pickjunk==='1';try{localStorage.setItem('sz_pickjunk',PICK_JUNK_OFF?'1':'0');}catch(x){}re=true;}
   else if(b.dataset.fs){toggleFs();setTimeout(()=>{if(!$i('panelSnd').classList.contains('hidden'))renderSnd();},500);}
   else if(b.dataset.lg){if(LANG!==b.dataset.lg)setLang(b.dataset.lg);re=true;}
   else if(b.dataset.ctrl!==undefined){CTRL_MODE=b.dataset.ctrl;try{localStorage.setItem('sz_ctrl',CTRL_MODE);}catch(x){}re=true;}
