@@ -5499,8 +5499,9 @@ function drawGNodes(){if(!P||!GATHER_LAYERS.has(layerOf(P.x,P.y))||!P.toolOn)ret
   arr.forEach((nd,idx)=>{const i=type==='fish'?nd.i:idx;const d=dist(P.x,P.y,nd.x,nd.y);if(d>16)return;const[sx,sy]=toScreen(nd.x,nd.y);if(sx<-40||sx>W+40||sy<-60||sy>H+40)return;
     const locked=P.craft[type].lvl<nd.req,cd=!locked&&!nodeReady(type,i),pu=.6+.4*Math.sin(time*3+idx);
     if(type==='herb'&&cd){ctx.save();ctx.fillStyle='rgba(20,14,8,.55)';ctx.beginPath();ctx.ellipse(sx,sy,8,3.4,0,0,6.283);ctx.fill();ctx.fillStyle='rgba(60,42,24,.4)';ctx.beginPath();ctx.ellipse(sx,sy-1,5,2,0,0,6.283);ctx.fill();ctx.restore();return;}
-    ctx.save();ctx.globalAlpha=locked||cd?.4:1;ctx.font='22px sans-serif';ctx.textAlign='center';
-    if(!locked&&!cd){ctx.shadowColor='#ffd86a';ctx.shadowBlur=10*pu;addLight(sx,sy-14,44,.4);}
+    ctx.save();ctx.globalAlpha=locked||cd?.45:1;const fsz=TOUCH?27:22;ctx.font=fsz+'px sans-serif';ctx.textAlign='center';
+    ctx.fillStyle='rgba(16,11,6,.58)';ctx.beginPath();ctx.ellipse(sx,sy-26,TOUCH?16:13,TOUCH?16:13,0,0,6.283);ctx.fill();
+    if(!locked&&!cd){ctx.shadowColor='#ffd86a';ctx.shadowBlur=10*pu;ctx.strokeStyle=`rgba(255,216,106,${.55+.4*pu})`;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(sx,sy-26,(TOUCH?15:12),0,6.283);ctx.stroke();addLight(sx,sy-14,44,.4);}
     ctx.fillText(info.ico,sx,sy-26);ctx.restore();
     if(locked)label(tr('Reikia ','Needs ')+nd.req+tr(' lyg.',' lvl'),sx,sy-44,'#ff9a6a','bold 10px "Alegreya",sans-serif');});
   if(P.harvest&&P.harvest.type===type){const nd=nodeAt(type,P.harvest.i);if(nd){const[sx,sy]=toScreen(nd.x,nd.y),f=clamp(P.harvest.t/P.harvest.dur,0,1);
