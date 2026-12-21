@@ -913,10 +913,22 @@ const GD_LAIR={name:['Pavargusio Dievo sostas',"Throne of the Weary God"],gd:4,l
 const gdBand=(x,y)=>{const d=dist(x,y,GD_ENT.x,GD_ENT.y);return d<15?0:d<55?1:d<95?2:d<135?3:4;};
 function gdZone(x,y){if(dist(x,y,GD_BOSS.x,GD_BOSS.y)<13)return GD_LAIR;return GDZONES[gdBand(x,y)];}
 function anZone(x,y){if(dist(x,y,AN_BOSS.x,AN_BOSS.y)<12)return AN_LAIR;const d=dist(x,y,AN_ENT.x,AN_ENT.y);let z=ANZONES[0];for(const q of ANZONES)if(d>=q.d)z=q;return z;}
-function isSafeZone(x,y){let _inLeg=false;try{_inLeg=inLEG(x,y);}catch(e){}if(_inLeg)return true;if(inCELL(x,y))return true;if(inAN(x,y))return dist(x,y,AN_ENT.x,AN_ENT.y)<4;if(inLR(x,y))return true;if(inPZ(x,y))return pzSafe(x,y);return inTown(x,y)||onTrail(x,y)||zoneAt(x,y).m==='spider'||(zoneAt(x,y)===ARENA_Z&&!inArena(x,y));}
+/* Anapus Dievų – nauja kišeninė zona tik 👑 Dievų Valdovams (pridėta 2026-12-21). Tuščia (jokių priešų lauke),
+   tik portalų aikštė; 5 būsimų požemių/bosų žymės kol kas tik „netrukus" (dar nepastatyti patys požemiai). */
+const NZX=450,NZY=300,NZS=34,NZ_ENT={x:NZX+NZS/2,y:NZY+NZS-4};
+const inNZ=(x,y)=>x>=NZX&&x<NZX+NZS&&y>=NZY&&y<NZY+NZS;const inNZP=()=>!!(P&&inNZ(P.x,P.y));
+const NZ_Z={name:['Anapus Dievų','Beyond the Gods'],safe:true};
+const NZ_BOSSES=[
+  {name:['Vėjopatis','Vėjopatis, Lord of Winds']},
+  {name:['Dalia','Dalia, Weaver of Fate']},
+  {name:['Vakarinė','Vakarinė, the Evening Star']},
+  {name:['Žvorūna','Žvorūna, Mistress of the Wilds']},
+  {name:['Aukštėjas','Aukštėjas, the Highest One']}];
+(()=>{const cx=NZX+NZS/2,cy=NZY+NZS/2,r=NZS/2-6.5;for(let i=0;i<5;i++){const a=-Math.PI/2+i*(2*Math.PI/5);NZ_BOSSES[i].x=cx+Math.cos(a)*r;NZ_BOSSES[i].y=cy+Math.sin(a)*r;}})();
+function isSafeZone(x,y){let _inLeg=false;try{_inLeg=inLEG(x,y);}catch(e){}if(_inLeg)return true;if(inCELL(x,y))return true;if(inNZ(x,y))return true;if(inAN(x,y))return dist(x,y,AN_ENT.x,AN_ENT.y)<4;if(inLR(x,y))return true;if(inPZ(x,y))return pzSafe(x,y);return inTown(x,y)||onTrail(x,y)||zoneAt(x,y).m==='spider'||(zoneAt(x,y)===ARENA_Z&&!inArena(x,y));}
 function canPvp(a,b){return a.lvl>=PVP_LVL&&b.lvl>=PVP_LVL&&!isSafeZone(a.x,a.y)&&!isSafeZone(b.x,b.y);}
 const ARENA_Z={name:['Arena','Arena']};
-function zoneAt(x,y){let _inLeg=false;try{_inLeg=inLEG(x,y);}catch(e){}if(_inLeg)return LEG_ZONE_NAME;if(inCELL(x,y))return CELL_Z;if(inGD(x,y))return gdZone(x,y);if(inZN(x,y))return znZone(x,y);if(inAN(x,y))return anZone(x,y);if(inLR(x,y))return LR_Z;if(inPZ(x,y))return PZ_Z;if(inRealm(x,y))return realmZone(x,y);if(dist(x,y,AC.x,AC.y)<7)return ARENA_Z;if(x>=WORLD){const dg=dunAt(x,y);return dg?dg.zone:THRONE;}if(nearHut(x,y))return HUT_Z;if(inTown(x,y))return ZONES[0];if(onTrail(x,y))return TRAIL;if(dist(x,y,BOSS_POS.x,BOSS_POS.y)<8)return THRONE;const d=dist(x,y,TOWN.x,TOWN.y);let z=ZONES[1];for(const q of ZONES)if(q.m&&d>=q.d)z=q;return z;}
+function zoneAt(x,y){let _inLeg=false;try{_inLeg=inLEG(x,y);}catch(e){}if(_inLeg)return LEG_ZONE_NAME;if(inCELL(x,y))return CELL_Z;if(inNZ(x,y))return NZ_Z;if(inGD(x,y))return gdZone(x,y);if(inZN(x,y))return znZone(x,y);if(inAN(x,y))return anZone(x,y);if(inLR(x,y))return LR_Z;if(inPZ(x,y))return PZ_Z;if(inRealm(x,y))return realmZone(x,y);if(dist(x,y,AC.x,AC.y)<7)return ARENA_Z;if(x>=WORLD){const dg=dunAt(x,y);return dg?dg.zone:THRONE;}if(nearHut(x,y))return HUT_Z;if(inTown(x,y))return ZONES[0];if(onTrail(x,y))return TRAIL;if(dist(x,y,BOSS_POS.x,BOSS_POS.y)<8)return THRONE;const d=dist(x,y,TOWN.x,TOWN.y);let z=ZONES[1];for(const q of ZONES)if(q.m&&d>=q.d)z=q;return z;}
 // kaimelio pastatai
 const BUILDINGS=[
   {x:27,y:7,w:3,d:2,h:52,roof:'#6e665c',roofD:'#4a443c',v2:true,chim:true,log:true,lt:1,shut:'#2e5a8a'},
@@ -1297,7 +1309,7 @@ const BOSS_M=monsters[monsters.length-1];
   spawnMonster('velnias',REALM.boss.x,REALM.boss.y);})();
 const VELNIAS_M=monsters[monsters.length-1];
 // vartai
-const GATES={throne:{x:BOSS_POS.x,y:BOSS_POS.y+4},village:{x:18.5,y:12.5},realm:{x:REALM.start.x,y:REALM.start.y-2},pz:{x:14.5,y:4.6},pzBack:{x:PZX+3.5,y:PZY+3.5},lrBack:{x:LRX+13,y:LRY+23.6},anap:{x:LRX+13,y:LRY+2.8},anBack:{x:ANX+5.5,y:ANY+5.5},zn:{x:LRX+17.5,y:LRY+2.8},gods:{x:LRX+8.5,y:LRY+2.8},znBack:{x:ZX+6.5,y:ZY+6.5},gdBack:{x:GDX+6.5,y:GDY+6.5}};
+const GATES={throne:{x:BOSS_POS.x,y:BOSS_POS.y+4},village:{x:18.5,y:12.5},realm:{x:REALM.start.x,y:REALM.start.y-2},pz:{x:14.5,y:4.6},pzBack:{x:PZX+3.5,y:PZY+3.5},lrBack:{x:LRX+13,y:LRY+23.6},anap:{x:LRX+13,y:LRY+2.8},anBack:{x:ANX+5.5,y:ANY+5.5},zn:{x:LRX+17.5,y:LRY+2.8},gods:{x:LRX+8.5,y:LRY+2.8},znBack:{x:ZX+6.5,y:ZY+6.5},gdBack:{x:GDX+6.5,y:GDY+6.5},nz:{x:LRX+22,y:LRY+2.8},nzBack:{x:NZX+NZS/2,y:NZY+2.5}};
 const ZN_START={x:ZX+9.5,y:ZY+9.5};
 function enterRealm(){sfx('portal');P.x=REALM.start.x;P.y=REALM.start.y+1.5;P.path=[];P.target=null;P.tpCd=1.5;effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:1,col:'#7fd0ff'});banner(tr('Dausos','Dausos'),tr('Mirusiųjų pasaulis','The realm of the dead'),'#9fd8ff');lastZone=tx(realmZone(P.x,P.y).name);}
 function updateGates(){if(P.dead||P.tpCd>0)return;
@@ -1306,6 +1318,10 @@ function updateGates(){if(P.dead||P.tpCd>0)return;
     if(inLEGP()){if(dist(P.x,P.y,LEG_GATE.x,LEG_GATE.y)<.8){P.x=LEG_ENTRANCE.ent.x;P.y=LEG_ENTRANCE.ent.y+1;P.path=[];P.target=null;P.tpCd=1.5;sfx('portal');effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:1,col:'#7fd0ff'});}return;}
     if(legState().unlocked&&!inDun()&&!inRealmP()&&dist(P.x,P.y,LEG_ENTRANCE.ent.x,LEG_ENTRANCE.ent.y)<.8){P.x=LEG_START.x;P.y=LEG_START.y;P.path=[];P.target=null;P.tpCd=1.5;sfx('portal');effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:1,col:'#7fd0ff'});banner(tr('Prie Žalčių ežero','By the Serpent Lake'),tr('Eglė tavęs laukia.','Eglė is waiting for you.'),'#7fd0ff');return;}
   }catch(e){}
+  if(inNZP()){if(dist(P.x,P.y,GATES.nzBack.x,GATES.nzBack.y)<.8){P.x=GATES.nz.x;P.y=GATES.nz.y+1.6;P.path=[];P.target=null;P.tpCd=1.5;sfx('portal');lastZone=tx(LR_Z.name);}return;}
+  if(inLRP()&&dist(P.x,P.y,GATES.nz.x,GATES.nz.y)<.8){if(!P.gdFinal){P.tpCd=2;P.x=GATES.nz.x;P.y=GATES.nz.y+1.6;P.path=[];sfx('enchant_fail');banner('👑 '+tr('Anapus Dievų','Beyond the Gods')+' 👑',tr('Įeiti gali tik 👑 Dievų Valdovai, užbaigę visą Dievų zoną.','Only 👑 Rulers of the Gods who have completed the whole Realm of the Gods may enter.'),'#ffd86a');return;}
+    P.x=NZ_ENT.x;P.y=NZ_ENT.y;P.path=[];P.target=null;P.tpCd=1.5;sfx('portal');effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:1.2,col:'#ffd86a'});lastZone=tx(NZ_Z.name);
+    banner('👑 '+tr('Anapus Dievų','Beyond the Gods')+' 👑',tr('Čia laukia tie, kurie stovi virš pačių dievų. Turinys dar ruošiamas – netrukus!','Here wait those who stand above the gods themselves. Content still being prepared – coming soon!'),'#ffd86a');return;}
   if(inZNP()){if(dist(P.x,P.y,GATES.znBack.x,GATES.znBack.y)<.8){P.x=GATES.zn.x;P.y=GATES.zn.y+1.6;P.path=[];P.target=null;P.tpCd=1.5;sfx('portal');lastZone=tx(LR_Z.name);}return;}
   if(inGDP()){if(dist(P.x,P.y,GATES.gdBack.x,GATES.gdBack.y)<.8){P.x=GATES.gods.x;P.y=GATES.gods.y+1.6;P.path=[];P.target=null;P.tpCd=1.5;sfx('portal');lastZone=tx(LR_Z.name);}return;}
   if(inLRP()&&dist(P.x,P.y,GATES.gods.x,GATES.gods.y)<.8){if(GD_COMING_SOON){P.tpCd=2;P.x=GATES.gods.x;P.y=GATES.gods.y+1.6;P.path=[];sfx('enchant_fail');banner('☀ '+tr('Dievų zona','Realm of the Gods')+' ☀',tr('Turinys dar ruošiamas – netrukus!','Content still being prepared – coming soon!'),'#ffd86a');return;}if(!P.god){P.tpCd=2;P.x=GATES.gods.x;P.y=GATES.gods.y+1.6;P.path=[];sfx('enchant_fail');banner('☀ '+tr('Dievų zona','Realm of the Gods')+' ☀',tr('Įeiti gali tik ☀ Dievai, antrą kartą New Game+ režimu įveikę Praamžių.','Only ☀ Gods who defeated Praamžius a second time in New Game+ may enter.'),'#ffd86a');return;}
@@ -1338,7 +1354,7 @@ let GQ=null;function drawGate(g,open,lbl,sub,below){if(GQ){GQ.push({d:g.x+g.y,ga
   ctx.restore();addLight(sx,sy-28,open?150:50,open?.9:.3);if(below){SIGNS.push([sx,sy,lbl,sub]);return;}
   GLBL.push([lbl,sx,sy,open,sub]);}
 const GLBL=[];function drawGateLabels(){for(const[lbl,sx,sy,open,sub]of GLBL){label(lbl,sx,sy-76,open==='god'?'#ffd86a':open?'#9fd8ff':'#888','bold 13px "Alegreya",sans-serif');if(sub)label(sub,sx,sy-63,open==='god'?'#fff0b0':'#cdbb95',open==='god'?'bold 11px "Alegreya",sans-serif':'11px "Alegreya",sans-serif');}GLBL.length=0;}
-function drawGates(){if(inGDP()){drawGate(GATES.gdBack,true,tr('Portalas į Legendų menę','Portal to the Hall of Legends'));return;}if(inZNP()){drawGate(GATES.znBack,true,tr('Portalas į Legendų menę','Portal to the Hall of Legends'));return;}if(inANP()){drawGate(GATES.anBack,true,tr('Portalas į Legendų menę','Portal to the Hall of Legends'));return;}if(inDun())return;if(inLRP()){drawGate(GATES.lrBack,true,tr('Vartai į kaimelį','Gate to the village'));drawGate(GATES.gods,!!P.god&&!GD_COMING_SOON,tr('Dievų zona','Realm of the Gods'),GD_COMING_SOON?tr('☀ Ruošiama – netrukus','☀ Coming soon'):P.god?tr('☀ Tik Dievams · naujas turinys','☀ Gods only · new content'):tr('Užrakinta – reikia ☀ Dievo titulo','Sealed – requires the ☀ God title'));drawGate(GATES.anap,true,tr('Portalas į Anapilį','Portal to Anapilis'),tr('Tęsk kelionę · 95–130 lygiai','Continue the journey · levels 95–130'));drawGate(GATES.zn,!!P.superLegend,tr('Portalas į Užmaršties žemes','Portal to the Lands of Oblivion'),P.superLegend?tr('Tik Super legendoms · 130–175 lygiai','Super Legends only · levels 130–175'):tr('Užrakinta – nugalėk Slibiną','Sealed – slay the Dragon'));return;}if(inPZP()){drawGate(GATES.pzBack,true,tr('Vartai į kaimelį','Gate to the village'));return;}if(inRealmP()){drawGate(GATES.realm,true,tr('Vartai į kaimelį','Gate to the village'));return;}
+function drawGates(){if(inNZP()){drawGate(GATES.nzBack,true,tr('Portalas į Legendų menę','Portal to the Hall of Legends'));for(const b of NZ_BOSSES)drawGate(b,false,tx(b.name),'🔒 '+tr('Netrukus','Coming soon'));return;}if(inGDP()){drawGate(GATES.gdBack,true,tr('Portalas į Legendų menę','Portal to the Hall of Legends'));return;}if(inZNP()){drawGate(GATES.znBack,true,tr('Portalas į Legendų menę','Portal to the Hall of Legends'));return;}if(inANP()){drawGate(GATES.anBack,true,tr('Portalas į Legendų menę','Portal to the Hall of Legends'));return;}if(inDun())return;if(inLRP()){drawGate(GATES.lrBack,true,tr('Vartai į kaimelį','Gate to the village'));drawGate(GATES.gods,!!P.god&&!GD_COMING_SOON,tr('Dievų zona','Realm of the Gods'),GD_COMING_SOON?tr('☀ Ruošiama – netrukus','☀ Coming soon'):P.god?tr('☀ Tik Dievams · naujas turinys','☀ Gods only · new content'):tr('Užrakinta – reikia ☀ Dievo titulo','Sealed – requires the ☀ God title'));drawGate(GATES.anap,true,tr('Portalas į Anapilį','Portal to Anapilis'),tr('Tęsk kelionę · 95–130 lygiai','Continue the journey · levels 95–130'));drawGate(GATES.zn,!!P.superLegend,tr('Portalas į Užmaršties žemes','Portal to the Lands of Oblivion'),P.superLegend?tr('Tik Super legendoms · 130–175 lygiai','Super Legends only · levels 130–175'):tr('Užrakinta – nugalėk Slibiną','Sealed – slay the Dragon'));drawGate(GATES.nz,!!P.gdFinal,'👑 '+tr('Anapus Dievų','Beyond the Gods'),P.gdFinal?tr('Netrukus – naujas turinys','Coming soon – new content'):tr('Užrakinta – reikia 👑 Dievų Valdovo titulo','Sealed – requires the 👑 Ruler of the Gods title'));return;}if(inPZP()){drawGate(GATES.pzBack,true,tr('Vartai į kaimelį','Gate to the village'));return;}if(inRealmP()){drawGate(GATES.realm,true,tr('Vartai į kaimelį','Gate to the village'));return;}
   drawGate(GATES.throne,!!P.dausos,tr('Vartai į Dausas','Gate to Dausos'),P.dausos?'':tr('Užrakinta – reikia seniūno Kazimiero užduoties','Sealed – requires Elder Kazimieras’ quest'));
   if(P.dausos)drawGate(GATES.village,true,tr('Vartai į Dausas','Gate to Dausos'));
   drawGate(GATES.pz,true,'⚔️ '+tr('Kraujo laukai (PvP)','Blood Fields (PvP)'),tr(`Tik nuo ${PVP_LVL} lygio`,`Level ${PVP_LVL}+ only`),true);}
@@ -1405,6 +1421,15 @@ const inDun=()=>!!(P&&P.x>=WORLD&&!inAN(P.x,P.y)&&!inZN(P.x,P.y)&&!inGD(P.x,P.y)
   for(let y=CELLY+2;y<CELL_ROOMY0;y+=3){objs[I(CELL_CORX0-1,y)]=O_TORCH;objs[I(CELL_CORX1,y)]=O_TORCH;}
   // deglai kambaryje
   objs[I(CELLX+1,CELL_ROOMY0)]=O_TORCH;objs[I(CELLX+CELLW-2,CELL_ROOMY0)]=O_TORCH;
+})();
+(function genNZ(){const R=mulberry32(7331);
+  for(let y=NZY;y<NZY+NZS;y++)for(let x=NZX;x<NZX+NZS;x++){const i=I(x,y);
+    const edge=x<NZX+1||y<NZY+1||x>NZX+NZS-2||y>NZY+NZS-2;objs[i]=0;
+    tiles[i]=edge?T_VOID:T_STONE;if(edge)continue;
+    const ch=R();TCOL[i]=`hsl(${250+ch*12},${14+ch*8}%,${26+ch*8}%)`;
+    if(x===NZX+1||y===NZY+1||x===NZX+NZS-2||y===NZY+NZS-2)objs[i]=O_AWALL;}
+  for(let k=0;k<16;k++){const a=k/16*6.283,x=Math.floor(NZX+NZS/2+Math.cos(a)*(NZS/2-3.2)),y=Math.floor(NZY+NZS/2+Math.sin(a)*(NZS/2-3.2));if(inNZ(x,y)&&tiles[I(x,y)]!==T_VOID)objs[I(x,y)]=k%2?O_TORCH:O_AWALL;}
+  const gx=Math.floor(GATES.nzBack.x),gy=Math.floor(GATES.nzBack.y);objs[I(gx,gy)]=0;objs[I(gx-2,gy+1)]=O_TORCH;objs[I(gx+2,gy+1)]=O_TORCH;
 })();
 (function genAN(){const R=mulberry32(9090);
   for(let y=ANY;y<ANY+ANS;y++)for(let x=ANX;x<ANX+ANS;x++){const i=I(x,y);objs[i]=0;const edge=x<ANX+1||y<ANY+1||x>ANX+ANS-2||y>ANY+ANS-2;tiles[i]=edge?T_VOID:T_GRASS;const h=R();
@@ -2168,12 +2193,12 @@ let _lnAmt=null,_lnT=0;
 function smoothN(raw){const now=performance.now();const dt=_lnT?Math.min(.1,(now-_lnT)/1000):0;_lnT=now;if(_lnAmt===null)_lnAmt=raw;const k=1-Math.exp(-dt*2.2);_lnAmt+=(raw-_lnAmt)*k;return _lnAmt;}
 function drawLighting(){const out=!(inDun()||inRealmP()||inANP());
   if(out){/*Dienos/nakties ciklas visam laikui pašalintas lauko zonose – jokio mirksėjimo, jokio papildomo piešimo per kadrą.*/
-    let hz=null;if(P){if(P._hzT===undefined||FRAME-P._hzT>15){P._hzT=FRAME;const z=zoneAt(P.x,P.y);P._hz=z.lair?'rgba(150,20,10,.16)':z.an?'rgba(70,90,150,.12)':z.dungeon?z.dungeon.haze:z===RTHRONE?'rgba(140,10,10,.14)':z.realm?'rgba(80,60,160,.10)':z===THRONE?'rgba(110,20,140,.16)':z.m==='demon'?'rgba(140,25,10,.12)':z.m==='golem'?'rgba(150,150,165,.08)':z.m==='goblin'?'rgba(160,130,60,.05)':z===CELL_Z?'rgba(40,65,75,.10)':null;}hz=P._hz;}
+    let hz=null;if(P){if(P._hzT===undefined||FRAME-P._hzT>15){P._hzT=FRAME;const z=zoneAt(P.x,P.y);P._hz=z.lair?'rgba(150,20,10,.16)':z.an?'rgba(70,90,150,.12)':z.dungeon?z.dungeon.haze:z===RTHRONE?'rgba(140,10,10,.14)':z.realm?'rgba(80,60,160,.10)':z===THRONE?'rgba(110,20,140,.16)':z.m==='demon'?'rgba(140,25,10,.12)':z.m==='golem'?'rgba(150,150,165,.08)':z.m==='goblin'?'rgba(160,130,60,.05)':z===CELL_Z?'rgba(40,65,75,.10)':z===NZ_Z?'rgba(255,225,150,.10)':null;}hz=P._hz;}
     if(hz){ctx.fillStyle=hz;ctx.fillRect(0,0,W,H);}
     return;}
   const n0=inDun()?1:inRealmP()?.7:inANP()?.8:nightAmt(),n=smoothN(n0),dk=0,dw=0,gd=0;const p=dayPhase(),isDawn=p>=.75||p<.1;const a=.05+n*.6+dk*.08;
   const c0=[30,30,55],c1=isDawn?[95,55,100]:[115,45,22],c2=[8,16,50];const mix=(p,q,t)=>p.map((v,i)=>Math.round(v+(q[i]-v)*t));let col=mix(c0,c1,dk);col=mix(col,c2,n);
-  let hz=null;if(P){if(P._hzT===undefined||FRAME-P._hzT>15){P._hzT=FRAME;const z=zoneAt(P.x,P.y);P._hz=z.lair?'rgba(150,20,10,.16)':z.an?'rgba(70,90,150,.12)':z.dungeon?z.dungeon.haze:z===RTHRONE?'rgba(140,10,10,.14)':z.realm?'rgba(80,60,160,.10)':z===THRONE?'rgba(110,20,140,.16)':z.m==='demon'?'rgba(140,25,10,.12)':z.m==='golem'?'rgba(150,150,165,.08)':z.m==='goblin'?'rgba(160,130,60,.05)':z===CELL_Z?'rgba(40,65,75,.10)':null;}hz=P._hz;}
+  let hz=null;if(P){if(P._hzT===undefined||FRAME-P._hzT>15){P._hzT=FRAME;const z=zoneAt(P.x,P.y);P._hz=z.lair?'rgba(150,20,10,.16)':z.an?'rgba(70,90,150,.12)':z.dungeon?z.dungeon.haze:z===RTHRONE?'rgba(140,10,10,.14)':z.realm?'rgba(80,60,160,.10)':z===THRONE?'rgba(110,20,140,.16)':z.m==='demon'?'rgba(140,25,10,.12)':z.m==='golem'?'rgba(150,150,165,.08)':z.m==='goblin'?'rgba(160,130,60,.05)':z===CELL_Z?'rgba(40,65,75,.10)':z===NZ_Z?'rgba(255,225,150,.10)':null;}hz=P._hz;}
   if(a>.06){// viskas mažame sluoksnyje, į ekraną – vienas piešimas
     lctx.setTransform(1/LSC,0,0,1/LSC,0,0);lctx.globalCompositeOperation='source-over';lctx.globalAlpha=1;lctx.clearRect(0,0,W,H);lctx.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${a})`;lctx.fillRect(0,0,W,H);
     lctx.globalCompositeOperation='destination-out';
@@ -2195,7 +2220,7 @@ function drawClouds(){if(GFX_MID||inDun()||inRealmP()||inANP()||inZNP())return;c
 /* ---- aplinkos dalelės ---- */
 const AMB=[];const BFLY_COL=['#ffd27a','#ffe9f2','#ffb0e0','#cfe8ff','#fff27a'];
 function updateAmbient(dt){const z=zoneAt(P.x,P.y),n=nightAmt();let type=null,rate=0;
-  if(z.realm){type=z===RTHRONE?'ember':'soul';rate=z===RTHRONE?25:8;}else if(z.m==='demon'||z===THRONE){type='ember';rate=25;}else if(z.m==='spider'||z===ZONES[0]){type=n>.4?'firefly':'leaf';rate=n>.4?10:5;}else if(z.m==='wolf'){type=n>.4?'firefly':'leaf';rate=6;}else if(z.m==='goblin'){type='dust';rate=8;}else if(z.m==='golem'){type='fog';rate=2;}else if(z===CELL_Z){type='dust';rate=5;}
+  if(z.realm){type=z===RTHRONE?'ember':'soul';rate=z===RTHRONE?25:8;}else if(z.m==='demon'||z===THRONE){type='ember';rate=25;}else if(z.m==='spider'||z===ZONES[0]){type=n>.4?'firefly':'leaf';rate=n>.4?10:5;}else if(z.m==='wolf'){type=n>.4?'firefly':'leaf';rate=6;}else if(z.m==='goblin'){type='dust';rate=8;}else if(z.m==='golem'){type='fog';rate=2;}else if(z===CELL_Z){type='dust';rate=5;}else if(z===NZ_Z){type='firefly';rate=5;}
   if(!type&&!inDun()&&!inANP()&&!inZNP()){if(n>.45){type='firefly';rate=5;}else if(n<.1&&FXOK()){type=rnd()<.5?'mote':'butterfly';rate=3;}}
   if(type&&AMB.length<90&&rnd()<rate*dt){const a=rnd()*6.283,r=3+rnd()*13;AMB.push({type,x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,h:type==='leaf'?120+rnd()*60:type==='ember'?0:type==='butterfly'?12+rnd()*8:10+rnd()*40,t:0,life:type==='fog'?14:type==='butterfly'?9+rnd()*6:6+rnd()*5,ph:rnd()*6.28,vx:(rnd()-.5)*.6,vy:(rnd()-.5)*.6,col:type==='butterfly'?BFLY_COL[Math.floor(rnd()*BFLY_COL.length)]:null});}
   for(let i=AMB.length-1;i>=0;i--){const p=AMB[i];p.t+=dt;if(p.t>p.life||dist(p.x,p.y,P.x,P.y)>22){AMB.splice(i,1);continue;}
