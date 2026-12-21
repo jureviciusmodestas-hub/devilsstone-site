@@ -6820,7 +6820,7 @@ function controlsAsk(){if(!TOUCH)return;try{if(localStorage.getItem('sz_tlay'))r
   `<div style="margin-bottom:12px"><b style="display:block;margin-bottom:4px">${tr('Judėjimas','Movement')}</b>${ctrlHTML()}</div>`+
   `<div><b style="display:block;margin-bottom:4px">${tr('Įgūdžių mygtukai','Skill buttons')}</b>${tLayHTML()}</div>`,
   tr('Gerai','OK'),()=>{});$i('cfNo').style.display='none';},2500);}
-function askConfirm(title,html,yes,fn){{const n0=$i('cfNo');if(n0)n0.style.display='';}pending=fn;$i('cfNo').style.display='';$i('cfT').textContent=title;$i('cfP').innerHTML=html;$i('cfYes').textContent=yes;$i('cfNo').textContent=tx(UI.cfNo);$i('confirm').classList.remove('hidden');}
+function askConfirm(title,html,yes,fn){{const n0=$i('cfNo');if(n0)n0.style.display='';}pending=fn;$i('cfNo').style.display='';$i('cfYes').style.display='';$i('cfT').textContent=title;$i('cfP').innerHTML=html;$i('cfYes').textContent=yes;$i('cfNo').textContent=tx(UI.cfNo);$i('confirm').classList.remove('hidden');}
 function doEnchant(si,ref,ch,bl){const it=getRef(ref);if(!it||!P.inv[si])return;invDec(si);selScroll=null;
   if(rnd()<ch){sfx('enchant_ok');it.plus++;const col=plusColor(it.plus);effects.push({type:'enchant',x:P.x,y:P.y,t:0,dur:1,col:it.plus>=16?'#ffffff':col});
     if(it.plus>=4)banner(itemName(it),tr('Pliusinimas pavyko!','Enchant succeeded!'),col);log(tr('Pavyko! ','Success! ')+itemName(it),'#9cff9c');}
