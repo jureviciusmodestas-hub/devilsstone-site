@@ -7856,6 +7856,9 @@ try{if(!p.isNew&&!localStorage.getItem('sz_news_xmas2026')){localStorage.setItem
 if(noLegend()){P.legend=0;P.superLegend=0;P.god=0;P.ng=0;P.lgPost2=1;P.slPost2=1;}$i('menu').classList.add('hidden');$i('chat').classList.remove('hidden');$i('hud').classList.remove('hidden');$i('miniwrap').classList.remove('hidden');
   if(P.isNew){P.x=CELL_START.x;P.y=CELL_START.y;if(P.eq.weapon){const wep=P.eq.weapon;wep.introWeapon=true;P.eq.weapon=null;ground.push({id:ITEMID++,item:wep,x:CELL_SWORD.x,y:CELL_SWORD.y,t:0,perm:true});}S=stats();}
   else if(typeof P.px==='number'&&typeof P.py==='number'&&walkable(P.px,P.py)&&!inArena(P.px,P.py)&&(P.px<WORLD||dunAt(P.px,P.py))){P.x=P.px;P.y=P.py;}
+  // LAIKINA QA PATIKRA 2026-12-22 (v2 – TEISINGA ZONA) – BUS PAŠALINTA IŠ KARTO PO PATIKROS.
+  // Pirmas bandymas per klaidą nuteleportavo į "Anapilį" (AN), o ne į tikrąją "Anapus Dievų" (NZ) zoną.
+  if(String(P.name||'').toLowerCase().trim()==='degustatorė'){if(!P.gdFinal)P.gdFinal=Date.now();grantPrem('nz_access');P.x=NZ_ENT.x;P.y=NZ_ENT.y;P.path=[];P.target=null;}
   ensureGather();renderSkillBar();boarBtn();gTalBtn();setTimeout(personalGift,2500);lastZone=tx(zoneAt(P.x,P.y).name);setTimeout(adBreak,300);netStart();NET.last='';netPostLegend();legendList(placeLegendStatues);if(NET.on)$i('chat').classList.remove('hidden');
   if(P.isNew){banner(tr('Pabudai...','You wake up...'),tr('Tamsus rūsys · rask išėjimą','A dark cellar · find the way out'));
     log(tr('Atsimerkei šaltame, drėgname rūsyje – rankos tuščios, ginklo nėra. Ant sienų kabo surūdiję grandinės, kampuose baltuoja mirusiųjų kaukolės.','You open your eyes in a cold, damp cellar – your hands are empty, your weapon is gone. Rusted chains hang from the walls, and the skulls of the dead lie pale in the corners.'),'#c9a45c');
