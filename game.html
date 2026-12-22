@@ -7698,7 +7698,7 @@ function partyMenu(id){const o=NET.others[id];if(!o||!P)return;
   if(o.pa){log(tr('Šis žaidėjas jau yra grupėje.','This player is already in a party.'),'#cdbb95');return;}
   askConfirm(`${o.n} · ${tr('lygis','level')} ${o.l}`,tr(`Pakviesti šį žaidėją į grupę?<br><br>Grupėje (iki ${PARTY_MAX} žaidėjų) matysite tuos pačius priešus, mušite juos kartu, ir visi gausite patirtį bei užduočių progresą. Grobis – kiekvienam savas.`,`Invite this player to a party?<br><br>In a party (up to ${PARTY_MAX} players) you see the same enemies and fight them together, and everyone gets experience and quest progress. Loot is personal.`),tr('Pakviesti į grupę','Invite to party'),()=>{PARTY.inv=id;PARTY.invT=pNow();NET.last='';log(tr('Pakvietimas išsiųstas: ','Invite sent: ')+o.n,'#9fd8ff');});}
 function partyJoin(id){const o=NET.others[id];if(!o||PARTY.ok)return;PARTY.lid=id;PARTY.id=id;PARTY.joining=true;PARTY.leader=false;PARTY.name=o.n;PARTY.joinT=pNow();NET.last='';}
-function partyStart(leader){PARTY.ok=true;PARTY.joining=false;PARTY.leader=leader;if(leader){PARTY.lid=NET.id;}PARTY.id=PARTY.lid;PARTY.inv=null;PARTY.gone={};PARTY.lastEv=-1;PARTY.lastZ=-1;PARTY.evq=[];PARTY.zq=[];PARTY.hseen={};NET.last='';
+function partyStart(leader){PARTY.ok=true;PARTY.joining=false;PARTY.leader=leader;if(leader){PARTY.lid=NET.id;}PARTY.id=PARTY.lid;PARTY.inv=null;PARTY.gone={};PARTY.lastEv=-1;PARTY.lastZ=-1;PARTY.evq=[];PARTY.zq=[];PARTY.hseen={};PARTY.hitQ={};PARTY.hitSendT=0;PARTY.hitBusy=false;NET.last='';
   const lo=NET.others[PARTY.lid];PARTY.name=leader?P.name:(lo?lo.n:'?');
   sfx('quest');banner(tr('Grupė sukurta','Party formed'),leader?tr('Jūs – grupės vadas','You lead the party'):tr('Vadas: ','Leader: ')+PARTY.name,'#9fd8ff');log(tr('Jūs grupėje. Priešai ir patirtis – bendri.','You are in a party. Enemies and experience are shared.'),'#9fd8ff');
   try{if(leader){PARTY.hes=new EventSource(NET.db+'/q/'+NET.id+'/h.json');const h=ev=>{try{const d=JSON.parse(ev.data);if(!d)return;if(d.path==='/'){if(d.data&&typeof d.data==='object')for(const k in d.data)partyGotHit(k,d.data[k]);}else if(d.data)partyGotHit(d.path.replace(/^\//,''),d.data);}catch(e){}};PARTY.hes.addEventListener('put',h);PARTY.hes.addEventListener('patch',h);}
@@ -7706,7 +7706,7 @@ function partyStart(leader){PARTY.ok=true;PARTY.joining=false;PARTY.leader=leade
   renderParty();}
 function partyEnd(msg){if(!PARTY.ok&&!PARTY.inv&&!PARTY.joining)return;const wasLeader=PARTY.leader&&PARTY.ok;try{PARTY.es&&PARTY.es.close();PARTY.hes&&PARTY.hes.close();}catch(e){}
   if(wasLeader)try{fetch(NET.db+'/q/'+NET.id+'.json',{method:'DELETE'}).catch(()=>{});}catch(e){}
-  Object.assign(PARTY,{lid:null,id:null,leader:false,ok:false,joining:false,mem:[],inv:null,es:null,hes:null,sync:false,proxy:false,proxyId:null,G:[],gone:{}});for(const m of monsters)m.netT=0;NET.last='';
+  Object.assign(PARTY,{lid:null,id:null,leader:false,ok:false,joining:false,mem:[],inv:null,es:null,hes:null,sync:false,proxy:false,proxyId:null,G:[],gone:{},hitQ:{},hitSendT:0,hitBusy:false});for(const m of monsters)m.netT=0;NET.last='';
   try{if(TR.open)trClose();}catch(e){}
   if(msg)log(msg,'#cdbb95');renderParty();}
 
@@ -7730,11 +7730,13 @@ function partyHit(m,d){if(P&&!losClear(P.x,P.y,m.x,m.y)){floatText(m.x,m.y,tr('U
   sfx('hit');const dmg=Math.max(1,Math.round((d.v-mDef(m))*(m.shieldT>0?.25:1)));m.flash=.12;m.hp=Math.max(1,m.hp-dmg);m._my=(m._my||0)+dmg;floatText(m.x,m.y,String(dmg),d.crit?'#5ad1ff':'#ffb347',d.crit?19:15);
   if(S.T.lifesteal)P.hp=Math.min(S.maxHp,P.hp+dmg*S.T.lifesteal);
   for(let i=0;i<4;i++)sparks.push({wx:m.x,wy:m.y,ox:0,oy:-18*mSize(m),vx:(rnd()-.5)*90,vy:-rnd()*80,life:.35,max:.35,col:'#ffdca0',g:200});
-  try{fetch(NET.db+'/q/'+PARTY.lid+'/h.json',{method:'POST',body:JSON.stringify({i:monsters.indexOf(m),d:dmg,t:pNow()})}).catch(()=>{});}catch(e){}}
+  const _mi=monsters.indexOf(m);if(!PARTY.hitQ)PARTY.hitQ={};PARTY.hitQ[_mi]=(PARTY.hitQ[_mi]||0)+dmg;}
 function partyGotHit(k,h){if(!PARTY.leader||!PARTY.ok||PARTY.hseen[k]||!h||typeof h!=='object')return;PARTY.hseen[k]=1;
   try{fetch(NET.db+'/q/'+NET.id+'/h/'+encodeURIComponent(k)+'.json',{method:'DELETE'}).catch(()=>{});}catch(e){}
-  const i=h.i|0,m=monsters[i];if(!m||i>=BASE_N||m.dead)return;if(m.t.boss&&m.state==='return')return;if(m.t.raid&&!raidReady())return;const dmg=clamp(+h.d||0,0,m.maxHp);if(!dmg)return;
-  m.hp-=dmg;m.flash=.12;m.aggroed=true;if(m.state!=='return'||!(m.evadeT>0))m.state='chase';floatText(m.x,m.y,String(Math.round(dmg)),'#ffd8a0',13);if(m.hp<=0)killMonster(m);}
+  const apply=(mi,d)=>{const i=mi|0,m=monsters[i];if(!m||i>=BASE_N||m.dead)return;if(m.t.boss&&m.state==='return')return;if(m.t.raid&&!raidReady())return;const dmg=clamp(+d||0,0,m.maxHp);if(!dmg)return;
+    m.hp-=dmg;m.flash=.12;m.aggroed=true;if(m.state!=='return'||!(m.evadeT>0))m.state='chase';floatText(m.x,m.y,String(Math.round(dmg)),'#ffd8a0',13);if(m.hp<=0)killMonster(m);};
+  if(Array.isArray(h.b)){for(const row of h.b)apply(row[0],row[1]);return;}
+  apply(h.i,h.d);}
 function partyGotState(s){if(PARTY.leader||!PARTY.ok||!s||!Array.isArray(s.m))return;const now=pNow();PARTY.lastS=now;
   for(const e of s.m){if(!Array.isArray(e))continue;const i=e[0]|0,m=monsters[i];if(!m||i>=BASE_N)continue;m.netT=now;m.nx=e[1]/10;m.ny=e[2]/10;
     const hp=+e[3];const nDg=clamp(e[7]|0,1,7)||1;if(((e[6]!==undefined&&!!e[6]!==m.elite)||nDg!==(m.dgLvl||1))&&!m.dead){if(e[6]!==undefined)m.elite=!!e[6];m.dgLvl=nDg;m.maxHp=Math.round(m.t.hp*(m.elite?3:1)*DG_HP_MUL[m.dgLvl]);}else m.dgLvl=nDg;
@@ -7775,7 +7777,9 @@ function partyTick(dt){if(!NET.on||!P){if(PARTY.ok||PARTY.joining)partyEnd();ret
     const list=[];for(let i=0;i<BASE_N;i++){const m=monsters[i];if(!(dist(m.x,m.y,P.x,P.y)<24||near.some(o=>dist(m.x,m.y,o.rx,o.ry)<24)))continue;
       const e=[i,Math.round(m.x*10),Math.round(m.y*10),m.dead?-1:Math.round(m.hp),m.state==='chase'?1:m.state==='return'?2:0,m.face<0?-1:1,m.elite?1:0,m.dgLvl||1];if(m.shieldT>0)e.push(Math.round(m.shieldT*10));list.push(e);}
     PARTY.evq=PARTY.evq.filter(e=>now-e[2]<2500);PARTY.zq=PARTY.zq.filter(z=>now-z[11]<2500);PARTY.busy=true;
-    try{fetch(NET.db+'/q/'+NET.id+'/s.json',{method:'PUT',body:JSON.stringify({t:now,k:PARTY.mem[0]||'',m:list,e:PARTY.evq.map(e=>e[3]?[e[0],e[1],e[3]]:[e[0],e[1]]),z:PARTY.zq})}).catch(()=>{}).finally(()=>{PARTY.busy=false;});}catch(e){PARTY.busy=false;}}}}
+    try{fetch(NET.db+'/q/'+NET.id+'/s.json',{method:'PUT',body:JSON.stringify({t:now,k:PARTY.mem[0]||'',m:list,e:PARTY.evq.map(e=>e[3]?[e[0],e[1],e[3]]:[e[0],e[1]]),z:PARTY.zq})}).catch(()=>{}).finally(()=>{PARTY.busy=false;});}catch(e){PARTY.busy=false;}}}
+  if(!PARTY.leader&&PARTY.sync&&PARTY.hitQ){PARTY.hitSendT=(PARTY.hitSendT||0)-dt;if(PARTY.hitSendT<=0&&!PARTY.hitBusy){const keys=Object.keys(PARTY.hitQ);if(keys.length){PARTY.hitSendT=.25;const batch=keys.map(k=>[+k,PARTY.hitQ[k]]);PARTY.hitQ={};PARTY.hitBusy=true;
+    try{fetch(NET.db+'/q/'+PARTY.lid+'/h.json',{method:'POST',body:JSON.stringify({b:batch,t:pNow()})}).catch(()=>{}).finally(()=>{PARTY.hitBusy=false;});}catch(e){PARTY.hitBusy=false;}}else PARTY.hitSendT=.1;}}}
 function partyPlace(){const el=$i('partyBox'),q=$i('qtrack');if(!el)return;let top=32;if(q){const cs=getComputedStyle(q);if(cs.display!=='none'&&cs.visibility!=='hidden'){const r=q.getBoundingClientRect();if(r.height>0)top=Math.round(r.bottom+8);}}const v=top+'px';if(el.style.top!==v)el.style.top=v;partyChatFit();}
 function partyChatFit(){const cm=$i('chatMsgs');if(!cm)return;const el=$i('partyBox');const on=TOUCH&&el&&!el.classList.contains('hidden')&&!document.body.classList.contains('mchat');
   if(!on){if(cm.style.maxHeight)cm.style.maxHeight='';return;}const pb=el.getBoundingClientRect().bottom,r=cm.getBoundingClientRect();if(!r.height&&!cm.style.maxHeight)return;
