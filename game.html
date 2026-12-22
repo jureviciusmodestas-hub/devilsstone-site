@@ -4761,7 +4761,7 @@ function render(){FRAME++,MON3_B=0;
   const x0=clamp(Math.floor(Math.min(...cs.map(c=>c[0])))-2,0,MAP-1),x1=clamp(Math.ceil(Math.max(...cs.map(c=>c[0])))+2,0,MAP-1);
   const y0=clamp(Math.floor(Math.min(...cs.map(c=>c[1])))-2,0,MAP-1),y1=clamp(Math.ceil(Math.max(...cs.map(c=>c[1])))+2,0,MAP-1);
   DN=0;if(!window.sayQ)window.sayQ=[];const FXHI=GFX_HI&&!GFX_MID;
-  const curD=P&&inDun()?dunAt(P.x,P.y):null;const inR=P&&inRealmP();const inZ=P&&inPZP(),inL=P&&inLRP(),inA=P&&inANP(),inU=P&&inZNP(),inG=P&&inGDP(),inC=P&&inCELLP(),inLe=P&&inLEGP();const vis=(x,y)=>curD?dunAt(x,y)===curD:inR?inRealm(x,y):inZ?inPZ(x,y):inL?inLR(x,y):inA?inAN(x,y):inU?inZN(x,y):inG?inGD(x,y):inC?inCELL(x,y):inLe?inLEG(x,y):x<WORLD&&y<WORLD;
+  const curD=P&&inDun()?dunAt(P.x,P.y):null;const inR=P&&inRealmP();const inZ=P&&inPZP(),inL=P&&inLRP(),inA=P&&inANP(),inU=P&&inZNP(),inG=P&&inGDP(),inC=P&&inCELLP(),inLe=P&&inLEGP(),inN=P&&inNZP();const vis=(x,y)=>curD?dunAt(x,y)===curD:inR?inRealm(x,y):inZ?inPZ(x,y):inL?inLR(x,y):inA?inAN(x,y):inU?inZN(x,y):inG?inGD(x,y):inC?inCELL(x,y):inLe?inLEG(x,y):inN?inNZ(x,y):x<WORLD&&y<WORLD;
   const OW=P?!(curD||inR||inZ||inL||inA):true;let gcMiss=0;const GCD=OW||!!curD;if(GCD)gcMiss=gcDraw(x0,x1,y0,y1,curD);
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const[sx,sy]=toScreen(x,y);if(sx<-TW||sx>W+TW||sy<-TH*2||sy>H+TH)continue;if(!vis(x,y))continue;
     if(GCD){const t=tiles[I(x,y)];if(t===T_WATER)WQ.push(x,y,sx,sy);else if(gcMiss&&!GCACHE.has(gcKey(Math.floor(x/GCH),Math.floor(y/GCH))))drawTile(x,y);}else drawTile(x,y);
