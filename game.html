@@ -4708,7 +4708,13 @@ function dunMotes(){if(!P||!FXOK())return;const dg=dunAt(P.x,P.y);if(!dg)return;
   ctx.restore();}
 
 /* ===== Žemės talpykla (gabalais) ===== */
-const GCH=12,GPAD=18,GCACHE=new Map();let GC_DPR=0;let GC_ONLY=null;const gcKey=(cx,cy)=>cx+','+cy+(GC_ONLY?'|'+GC_ONLY.id:'');const gcOK=(x,y)=>GC_ONLY?(x>=WORLD&&inb(x,y)&&dunAt(x,y)===GC_ONLY):((x>=0&&y>=0&&x<WORLD&&y<WORLD)||inZN(x,y)||inLEG(x,y));
+const GCH=12,GPAD=18,GCACHE=new Map();let GC_DPR=0;let GC_ONLY=null;const gcKey=(cx,cy)=>cx+','+cy+(GC_ONLY?'|'+GC_ONLY.id:'');
+/* PATAISYTA 2026-12-22: pagrindinis žemės piešimo filtras (gcOK) leisdavo piešti tik įprastą pasaulį (x,y<WORLD),
+   Užmaršties žemes (inZN) ir Eglės kišeninę zoną (inLEG) – "Anapus Dievų" zona (inNZ – įėjimo salė, inAN – pati
+   zona su 5 naujais požemiais) buvo PAMIRŠTA šiame sąraše, todėl visi jos žemės/objektų laukeliai nepraeidavo
+   šio patikrinimo ir apskritai nebūdavo piešiami – vaizdas likdavo tuščias/juodas, net portalai nesimatydavo.
+   Pridėta inNZ ir inAN, lygiai taip pat kaip jau veikiantys inZN/inLEG. */
+const gcOK=(x,y)=>GC_ONLY?(x>=WORLD&&inb(x,y)&&dunAt(x,y)===GC_ONLY):((x>=0&&y>=0&&x<WORLD&&y<WORLD)||inZN(x,y)||inLEG(x,y)||inNZ(x,y)||inAN(x,y));
 function gcDpr(){return Math.min(DPR,1.25);}
 function gcBuild(cx,cy){const dpr=gcDpr(),x0=cx*GCH,y0=cy*GCH,OX=(x0-(y0+GCH-1))*TW/2-TW/2,OY=(x0+y0)*TH/2-GPAD,w=GCH*TW,h=GCH*TH+GPAD+4;
   const cv2=document.createElement('canvas');cv2.width=Math.ceil(w*dpr);cv2.height=Math.ceil(h*dpr);const c2=cv2.getContext('2d');c2.setTransform(dpr,0,0,dpr,-OX*dpr,-OY*dpr);const sv=ctx;ctx=c2;
