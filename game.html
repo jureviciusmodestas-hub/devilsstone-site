@@ -7862,7 +7862,7 @@ if(noLegend()){P.legend=0;P.superLegend=0;P.god=0;P.ng=0;P.lgPost2=1;P.slPost2=1
   // LAIKINA QA PATIKRA 2026-12-22 – BUS PAŠALINTA IŠ KARTO PO PATIKROS. Perkelta ČIA (po pozicijos
   // atstatymo iš P.px/P.py aukščiau), nes ankstesnė vieta buvo PER ANKSTI – P.px/P.py atstatymas
   // ją vis tiek perrašydavo atgal į paskutinę žinomą (miestelio) poziciją.
-  if(String(P.name||'').toLowerCase().trim()==='degustatorė'){P.x=ANX+5.5;P.y=ANY+5.5;P.path=[];P.target=null;}
+  if(String(P.name||'').toLowerCase().trim()==='degustatorė'){P.x=AN_ENT.x;P.y=AN_ENT.y;P.path=[];P.target=null;}
   ensureGather();renderSkillBar();boarBtn();gTalBtn();setTimeout(personalGift,2500);lastZone=tx(zoneAt(P.x,P.y).name);setTimeout(adBreak,300);netStart();NET.last='';netPostLegend();legendList(placeLegendStatues);if(NET.on)$i('chat').classList.remove('hidden');
   if(P.isNew){banner(tr('Pabudai...','You wake up...'),tr('Tamsus rūsys · rask išėjimą','A dark cellar · find the way out'));
     log(tr('Atsimerkei šaltame, drėgname rūsyje – rankos tuščios, ginklo nėra. Ant sienų kabo surūdiję grandinės, kampuose baltuoja mirusiųjų kaukolės.','You open your eyes in a cold, damp cellar – your hands are empty, your weapon is gone. Rusted chains hang from the walls, and the skulls of the dead lie pale in the corners.'),'#c9a45c');
