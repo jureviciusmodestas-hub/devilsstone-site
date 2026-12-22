@@ -153,33 +153,52 @@ function emailKey(email) {
     .replace(/[.#$[\]]/g, "_");
 }
 
-// Self-reported email fallback. PayPal's own data (webhook payload or
+// Same idea as emailKey, for the buyer's in-game character name — this is
+// what lets the game auto-grant a purchased item the next time that
+// character logs in, with no code or email lookup needed at all. Added
+// 2026-12-22.
+function nameKey(name) {
+  return String(name || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[.#$[\]]/g, "_");
+}
+
+// Self-reported buyer info fallback. PayPal's own data (webhook payload or
 // Transaction Search) frequently doesn't include the buyer's email at all —
 // in practice this has been observed for roughly half of all purchases
 // (guest/card checkouts, most likely). Confirmed 2026-12-11: zero webhook
 // events were ever delivered for this app's "Payment Link" purchases at
 // all (PayPal's own Event Logs showed nothing), so reconciliation is the
 // only path that ever runs, and it alone cannot be relied on for email
-// either. To make the email-based code lookup actually reliable, the game
-// now asks the buyer for their email BEFORE sending them to PayPal and
-// records it in `pendingBuys/<id>` = { itemId, email, ts, consumed }. When a
-// matching transaction shows up with no email of its own, we borrow the
-// oldest not-yet-consumed pending entry for that item instead.
-async function emailFromPending(itemId) {
+// either. To make lookup actually reliable, the game now records
+// `pendingBuys/<id>` = { itemId, email, name, ts, consumed } for every
+// purchase attempt (name is the character's in-game name, always known
+// client-side — no extra typing needed from the buyer). When a matching
+// transaction shows up with no email/name of its own, we borrow the oldest
+// not-yet-consumed pending entry for that item instead.
+//
+// IMPORTANT (2026-12-22): this returns BOTH email and name from the SAME
+// single entry, consumed exactly once. Two separate lookup calls (one for
+// email, one for name) would each consume their own "oldest unconsumed"
+// entry — for two concurrent buyers of the same item, that could silently
+// pair buyer A's email with buyer B's name. Always call this once per
+// granted code and use both fields from its result together.
+async function pendingBuyerInfo(itemId) {
   try {
     const snap = await db.ref("pendingBuys").orderByChild("itemId").equalTo(itemId).get();
-    if (!snap.exists()) return null;
+    if (!snap.exists()) return { email: null, name: null };
     const val = snap.val();
     const entries = Object.entries(val)
-      .filter(([, v]) => v && !v.consumed && v.email)
+      .filter(([, v]) => v && !v.consumed && (v.email || v.name))
       .sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
-    if (!entries.length) return null;
+    if (!entries.length) return { email: null, name: null };
     const [key, v] = entries[0];
     await db.ref("pendingBuys/" + key + "/consumed").set(true);
-    return v.email;
+    return { email: v.email || null, name: v.name || null };
   } catch (e) {
-    console.error("emailFromPending failed:", e);
-    return null;
+    console.error("pendingBuyerInfo failed:", e);
+    return { email: null, name: null };
   }
 }
 
@@ -305,7 +324,12 @@ exports.paypalWebhook = onRequest(
         return res.json({ received: true, matched: false });
       }
 
-      if (!payerEmail) payerEmail = await emailFromPending(itemId);
+      let buyerName = null;
+      if (!payerEmail) {
+        const pending = await pendingBuyerInfo(itemId);
+        payerEmail = pending.email;
+        buyerName = pending.name;
+      }
 
       const code = randomCode();
       await db.ref("premCodes/" + code).set({
@@ -319,6 +343,11 @@ exports.paypalWebhook = onRequest(
       if (payerEmail) {
         await db
           .ref("codesByEmail/" + emailKey(payerEmail) + "/" + code)
+          .set({ itemId, ts: admin.database.ServerValue.TIMESTAMP });
+      }
+      if (buyerName) {
+        await db
+          .ref("codesByName/" + nameKey(buyerName) + "/" + code)
           .set({ itemId, ts: admin.database.ServerValue.TIMESTAMP });
       }
       res.json({ received: true, matched: true, matchedBy });
@@ -448,8 +477,12 @@ async function runReconciliation(lookbackHours, debug) {
     }
 
     const code = randomCode();
-    let payerEmail = (t.payer_info && t.payer_info.email_address) || null;
-    if (!payerEmail) payerEmail = await emailFromPending(itemId);
+    // PayPal never tells us the buyer's in-game name (it has no idea such a
+    // thing exists), so the pending-buy record is consulted every time for
+    // that, regardless of whether PayPal already gave us an email.
+    const pending = await pendingBuyerInfo(itemId);
+    let payerEmail = (t.payer_info && t.payer_info.email_address) || pending.email;
+    const buyerName = pending.name;
     await db.ref("premCodes/" + code).set({
       itemId,
       used: false,
@@ -470,8 +503,13 @@ async function runReconciliation(lookbackHours, debug) {
         .ref("codesByEmail/" + emailKey(payerEmail) + "/" + code)
         .set({ itemId, ts: admin.database.ServerValue.TIMESTAMP });
     }
+    if (buyerName) {
+      await db
+        .ref("codesByName/" + nameKey(buyerName) + "/" + code)
+        .set({ itemId, ts: admin.database.ServerValue.TIMESTAMP });
+    }
     granted++;
-    if (debug) details.push({ txnId, reason: "granted", itemId, code, payerEmail });
+    if (debug) details.push({ txnId, reason: "granted", itemId, code, payerEmail, buyerName });
   }
 
   console.log(
@@ -559,6 +597,67 @@ exports.getCodeByEmail = onRequest({ region: "europe-west1", cors: true }, async
       .sort((a, b) => b.ts - a.ts)
       .slice(0, 10);
     res.json({ ok: true, codes });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, error: "internal" });
+  }
+});
+
+// GET /getCodeByName?name=<the character's in-game name>
+// -> { ok, codes: [{ code, itemId, ts }, ...] }
+//
+// Added 2026-12-22. Same idea as getCodeByEmail, but keyed by the buyer's
+// character name instead — the game already knows its own player's name with
+// no typing needed, so it can call this quietly on login and auto-redeem any
+// code it finds (see redeemCode below), with no action from the player at
+// all. Kept alongside getCodeByEmail/redeem.html as a fallback for anyone who
+// bought on a different device/character than the one the name matches.
+exports.getCodeByName = onRequest({ region: "europe-west1", cors: true }, async (req, res) => {
+  setCors(res);
+  if (req.method === "OPTIONS") return res.status(204).send("");
+  const name = String(req.query.name || "").trim();
+  if (!name) return res.status(400).json({ ok: false, error: "invalid_name" });
+  try {
+    const snap = await db.ref("codesByName/" + nameKey(name)).get();
+    if (!snap.exists()) return res.json({ ok: true, codes: [] });
+    const val = snap.val();
+    const codes = Object.keys(val)
+      .map((code) => ({ code, itemId: val[code].itemId, ts: val[code].ts || 0 }))
+      .sort((a, b) => b.ts - a.ts)
+      .slice(0, 10);
+    res.json({ ok: true, codes });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, error: "internal" });
+  }
+});
+
+// POST /claimName  { name } -> { ok: true } or { ok: false, taken: true }
+//
+// Added 2026-12-22. Global, account-wide name reservation. Character names
+// used to only be checked against the SAME device's own save slots, so two
+// different players on two different computers could end up with identical
+// names — harmless on its own, but it would make name-based premium-code
+// delivery (getCodeByName above) ambiguous between them. An atomic Firebase
+// transaction on takenNames/<nameKey> means only one claim can ever win a
+// given name, however many requests race for it at once.
+exports.claimName = onRequest({ region: "europe-west1", cors: true }, async (req, res) => {
+  setCors(res);
+  if (req.method === "OPTIONS") return res.status(204).send("");
+  if (req.method !== "POST") return res.status(405).json({ ok: false });
+  const name = String((req.body && req.body.name) || "").trim();
+  if (!name || name.length < 3) return res.status(400).json({ ok: false, error: "invalid_name" });
+  const key = nameKey(name);
+  if (!key) return res.status(400).json({ ok: false, error: "invalid_name" });
+  try {
+    const result = await db.ref("takenNames/" + key).transaction((cur) => {
+      if (cur) return; // already claimed -> abort, don't overwrite
+      return { name, ts: admin.database.ServerValue.TIMESTAMP };
+    });
+    if (!result.committed) {
+      return res.json({ ok: false, taken: true });
+    }
+    res.json({ ok: true });
   } catch (e) {
     console.error(e);
     res.status(500).json({ ok: false, error: "internal" });

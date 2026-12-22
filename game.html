@@ -704,9 +704,15 @@ function openPremLink(id){
     const go=withEmail=>{
       const email=withEmail?(inp.value||'').trim():'';
       close();
-      if(email&&email.includes('@')){
+      // PATAISYTA 2026-12-22: anksčiau šis įrašas būdavo siunčiamas TIK jei žmogus įvesdavo el. paštą –
+      // jei paspaudė "Praleisti", apie pirkimą nelikdavo jokio pėdsako, nors žaidėjo vardas (name) jau
+      // žinomas be jokio papildomo įvedimo. Dabar visada registruojame pirkimą (su vardu, o jei įvedė –
+      // ir su el. paštu), kad prekė galėtų būti automatiškai priskirta jo veikėjui prisijungus, net jei
+      // jis apskritai praleido el. pašto žingsnį.
+      const myName=String((typeof P!=='undefined'&&P&&P.name)||'').slice(0,16);
+      if(myName||(email&&email.includes('@'))){
         const dbu=String(window.ONLINE_DB||'').replace(/\/+$/,'');
-        if(dbu)fetch(dbu+'/pendingBuys.json',{method:'POST',body:JSON.stringify({itemId:id,email:email.toLowerCase().slice(0,100),name:String((typeof P!=='undefined'&&P&&P.name)||'').slice(0,16),ts:{'.sv':'timestamp'}})}).catch(()=>{});
+        if(dbu)fetch(dbu+'/pendingBuys.json',{method:'POST',body:JSON.stringify({itemId:id,email:(email&&email.includes('@'))?email.toLowerCase().slice(0,100):null,name:myName||null,ts:{'.sv':'timestamp'}})}).catch(()=>{});
       }
       try{window.open(link,'_blank','noopener');}catch(e){}
     };
@@ -7440,18 +7446,32 @@ const badName=n=>{const l=String(n).toLowerCase();return BADW.some(w=>l.includes
 // the game's other online-state nodes) is a best-effort global registry so
 // the check actually means something across everyone.
 const nameKey=n=>String(n).toLowerCase().trim().replace(/[.#$\[\]\/]/g,'_');
-async function nameTaken(n){try{const db=String(window.ONLINE_DB||'').replace(/\/+$/,'');if(!db)return false;
-  const r=await fetch(db+'/names/'+encodeURIComponent(nameKey(n))+'.json');if(!r.ok)return false;return !!(await r.json());}catch(e){return false;}}
-function claimName(n){try{const db=String(window.ONLINE_DB||'').replace(/\/+$/,'');if(!db||!n)return;
-  fetch(db+'/names/'+encodeURIComponent(nameKey(n))+'.json',{method:'PUT',body:JSON.stringify({n:String(n).slice(0,14),t:{'.sv':'timestamp'}})}).catch(()=>{});}catch(e){}}
+// PATAISYTA 2026-12-22: ankstesnis nameTaken() skaitydavo /names/<raktas> tiesiai iš Firebase per
+// neautentifikuotą GET – bet Firebase taisyklės šiam keliui uždraudžia skaitymą (grąžina "Permission
+// denied"), tad fetch() visada gaudavo klaidą ir funkcija VISADA grąžindavo false ("laisvas"), net jei
+// vardas jau buvo užimtas. T.y. globalus vardų patikrinimas realiai niekada neveikė – du žaidėjai galėjo
+// turėti tą patį vardą. Dabar šis patikrinimas ir užėmimas vyksta per naują, saugų (atominį) backend'o
+// endpoint'ą claimName, kuris pats ir patikrina, ir užima vardą viename žingsnyje – be lenktynių sąlygos.
+// Tinklo/serverio klaidos atveju praleidžiame (grąžiname "pavyko"), kad laikinas ryšio trikis niekada
+// neužblokuotų veikėjo kūrimo ar pervadinimo – tai mažesnė rizika nei retas vardo sutapimas.
+async function claimName(n){
+  try{
+    const r=await fetch('https://europe-west1-devil-s-stone.cloudfunctions.net/claimName',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:String(n||'').slice(0,14)})});
+    if(!r.ok)return true;
+    const j=await r.json().catch(()=>null);
+    if(j&&j.ok===false&&j.taken)return false;
+    return true;
+  }catch(e){return true;}
+}
+async function nameTaken(n){return !(await claimName(n));}
 function releaseName(n){try{const db=String(window.ONLINE_DB||'').replace(/\/+$/,'');if(!db||!n)return;
   fetch(db+'/names/'+encodeURIComponent(nameKey(n))+'.json',{method:'DELETE'}).catch(()=>{});}catch(e){}}
 async function renameHero(){if(!P)return;let n=prompt(tr('Naujas herojaus vardas (3–14 simbolių):','New hero name (3–14 characters):'),P.name);if(n==null)return;
   n=n.trim().replace(/[<>&"']/g,'').slice(0,14);if(badName(n)||/^(herojus|hero)$/i.test(n)){log(tr('Toks vardas neleidžiamas.','That name is not allowed.'),'#ff7070');return;}if(n.length<3){log(tr('Vardas turi būti bent 3 simbolių.','The name must be at least 3 characters.'),'#ff7070');return;}
   if(loadSlots().some((d,i)=>d&&i!==P.slot&&d.name.toLowerCase()===n.toLowerCase())){log(tr('Toks vardas jau užimtas.','That name is already taken.'),'#ff7070');return;}
   if(n.toLowerCase()!==String(P.name||'').toLowerCase()){
-    if(await nameTaken(n)){log(tr('Toks veikėjo vardas jau užimtas – pasirink kitą.','That character name is already taken – pick another.'),'#ff7070');return;}
-    claimName(n);releaseName(P.name);
+    if(!(await claimName(n))){log(tr('Toks veikėjo vardas jau užimtas – pasirink kitą.','That character name is already taken – pick another.'),'#ff7070');return;}
+    releaseName(P.name);
   }
   P.name=n;save();refreshUI();log(tr('Vardas pakeistas: ','Name changed: ')+n,'#9cff9c');}
 function updatePtsBar(){if(!P)return;const a=$i('ptsStat'),b=$i('ptsTal'),g=$i('ptsGTal'),dm=$i('dotMenu');
@@ -7834,6 +7854,25 @@ if(noLegend()){P.legend=0;P.superLegend=0;P.god=0;P.ng=0;P.lgPost2=1;P.slPost2=1
   else{banner(tr('Sveiki atvykę, ','Welcome, ')+P.name,tx(zoneAt(P.x,P.y).name)+tr(' · H – valdymas',' · H – controls'));
   log(tr('Išeikite pro kaimelio vartus ir pradėkite medžioklę. Saugokitės – čia nieko nedovanoja.','Head out through the village gates and start hunting. Beware – nothing here comes for free.'),'#c9a45c');}
   {const _wasNew=!!P.isNew;delete P.isNew;if(!_wasNew)setTimeout(()=>{try{showNews();}catch(e){}},1800);}if(ngCan()&&!P.ng&&!P.ngSeen2)setTimeout(ngOffer,3500);
+  // Automatinis Premium prekių atsiėmimas pagal vardą. Pridėta 2026-12-22: anksčiau žaidėjas, nupirkęs
+  // prekę per PayPal, turėdavo PATS įvesti el. paštą redeem.html puslapyje ar žaisti be jos valandų
+  // valandas. Dabar, kai tik serveris (per 15 min. sutaikinimą) priskiria kodą jo VARDUI, žaidimas
+  // prisijungus tyliai patikrina ir iškart priskiria prekę – be jokio kodo įvedimo. El. pašto kelias
+  // (redeem.html / getCodeByEmail) paliktas kaip atsarginis variantas, jei kas nors pirko kitu vardu.
+  try{const _gnName=String(P.name||'').trim();if(_gnName){
+    fetch('https://europe-west1-devil-s-stone.cloudfunctions.net/getCodeByName?name='+encodeURIComponent(_gnName))
+      .then(r=>r.ok?r.json():null).then(j=>{
+        if(!j||!j.ok||!Array.isArray(j.codes))return;
+        const todo=j.codes.filter(c=>c&&c.itemId&&c.code&&!hasPrem(c.itemId));
+        const claimNext=i=>{if(i>=todo.length)return;
+          fetch(window.REDEEM_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:todo[i].code})})
+            .then(r=>r.ok?r.json():null).then(rj=>{
+              if(rj&&rj.ok&&rj.itemId&&!hasPrem(rj.itemId)){grantPrem(rj.itemId);const it=PREMIUM[rj.itemId];
+                setTimeout(()=>{try{banner('🎁 '+tr('Atsiimta prekė!','Item claimed!'),tr(`Radome tavo apmokėtą pirkinį – ${it?tx(it.name):rj.itemId} jau priskirta tau! Rasi 💎 Premium parduotuvėje.`,`We found your paid purchase – ${it?tx(it.name):rj.itemId} is now yours! Find it in the 💎 Premium Shop.`),'#ffe9a0');}catch(e){}},1900+i*2300);}
+            }).catch(()=>{}).finally(()=>claimNext(i+1));};
+        claimNext(0);
+      }).catch(()=>{});
+  }}catch(e){}
   if(isZyle()&&!P.kiss1){P.kiss1=1;setTimeout(()=>{askConfirm('💋',tr('<b style="font-size:20px">Bučkis Kamilei nuo Modesto :D</b> ❤️','<b style="font-size:20px">A kiss for Kamilė from Modestas :D</b> ❤️'),'❤️',()=>{});$i('cfNo').style.display='none';save();},1600);}
   if(P.lvsetMsg){P.lvsetMsg=0;{const sk=SKILLS[P.cls]||[];P.skills=(P.skills||[]).filter(id=>{const k=sk.find(x=>x.id===id);return k&&k.lvl<=P.lvl;});if(!P.skills.length&&sk[0])P.skills=[sk[0].id];P.rmb=0;try{renderSkillBar();}catch(e){}}setTimeout(()=>{banner(tr('Veikėjo lygis pakeistas','Character level changed'),tr('Administratorius grąžino jūsų veikėją į ','The administrator has set your character to level ')+P.lvl+tr(' lygį','')+'.','#ff8a7a');log(tr('Dėl neįprastai greito lygio kilimo administratorius grąžino jūsų veikėją į '+P.lvl+' lygį. Statų ir talentų taškus galite paskirstyti iš naujo.','Because of unusually fast levelling the administrator has set your character to level '+P.lvl+'. You can redistribute your stat and talent points.'),'#ff8a7a');save();},1200);}
   if(uniName(P.name)&&!P.uniMsg){P.uniMsg=1;save();setTimeout(()=>{askConfirm(tr('🦄 Dovana nuo Dziumbro','🦄 A gift from Dziumbras'),tr('<div style="font-size:48px;text-align:center">🦄✨</div><b>Anželika, tavo žirgas virto vienaragiu!</b><br><br>Šis vienaragis yra <b>vienintelis visame žaidime</b> – jį turi tik tu. Jis laukia kaimelyje toje pačioje vietoje, kur stovėjo žirgas. Užsėsti – paspausk ant jo arba spausk <b>J</b>.<br><br>Kiti žaidėjai irgi matys tave jojančią vienaragiu. 🌈<br><br><i>Pagarbiai, Dziumbras</i>','<div style="font-size:48px;text-align:center">🦄✨</div><b>Anzelika, your horse has become a unicorn!</b><br><br>This unicorn is <b>the only one in the whole game</b> – only you have it. It waits in the village where the horse stood. To mount, click it or press <b>J</b>.<br><br>Other players will also see you riding a unicorn. 🌈<br><br><i>With respect, Dziumbras</i>'),tr('Ačiū! 🦄','Thanks! 🦄'),()=>{});const no=$i('cfNo');if(no)no.style.display='none';},1500);}
@@ -7849,9 +7888,9 @@ $i('bStart').onclick=async()=>{const name=($i('inName').value||'').trim().replac
   if(badName(name)||/^(herojus|hero)$/i.test(name)){$i('menuMsg').textContent=tr('Toks vardas neleidžiamas.','That name is not allowed.');return;}if(name.length<3){$i('menuMsg').textContent=tr('Vardas turi būti bent 3 simbolių.','The name must be at least 3 characters.');$i('inName').focus();return;}
   if(SLOTS_DATA.some(d=>d&&d.name.toLowerCase()===name.toLowerCase())){$i('menuMsg').textContent=tr('Toks vardas jau užimtas.','That name is already taken.');return;}
   const btn=$i('bStart');if(btn.disabled)return;btn.disabled=true;$i('menuMsg').textContent=tr('Tikrinama…','Checking…');
-  const taken=await nameTaken(name);btn.disabled=false;
-  if(taken){$i('menuMsg').textContent=tr('Toks veikėjo vardas jau užimtas – pasirink kitą.','That character name is already taken – pick another.');return;}
-  $i('menuMsg').textContent='';claimName(name);
+  const claimed=await claimName(name);btn.disabled=false;
+  if(!claimed){$i('menuMsg').textContent=tr('Toks veikėjo vardas jau užimtas – pasirink kitą.','That character name is already taken – pick another.');return;}
+  $i('menuMsg').textContent='';
   if(selSlot<0||SLOTS_DATA[selSlot])selSlot=SLOTS_DATA.findIndex(d=>!d);if(selSlot<0)return;
   const p=newPlayer(name,chosen);p.slot=selSlot;p.isNew=true;startGame(p);};
 function applyGifts(){for(const[i,n,c]of GIFT_Q){const g=mkGift(n,c);g.slot=i;SLOTS_DATA[i]=g;}GIFT_Q.length=0;
