@@ -1470,7 +1470,7 @@ const inDun=()=>!!(P&&P.x>=WORLD&&!inAN(P.x,P.y)&&!inZN(P.x,P.y)&&!inGD(P.x,P.y)
   for(let y=NZY;y<NZY+NZS;y++)for(let x=NZX;x<NZX+NZS;x++){const i=I(x,y);
     const edge=x<NZX+1||y<NZY+1||x>NZX+NZS-2||y>NZY+NZS-2;objs[i]=0;
     tiles[i]=edge?T_VOID:T_STONE;if(edge)continue;
-    const ch=R();TCOL[i]=`hsl(${250+ch*12},${14+ch*8}%,${26+ch*8}%)`;
+    const ch=R();TCOL[i]=`hsl(${218+ch*8},${7+ch*5}%,${56+ch*12}%)`;
     if(x===NZX+1||y===NZY+1||x===NZX+NZS-2||y===NZY+NZS-2)objs[i]=O_AWALL;}
   for(let k=0;k<16;k++){const a=k/16*6.283,x=Math.floor(NZX+NZS/2+Math.cos(a)*(NZS/2-3.2)),y=Math.floor(NZY+NZS/2+Math.sin(a)*(NZS/2-3.2));if(inNZ(x,y)&&tiles[I(x,y)]!==T_VOID)objs[I(x,y)]=k%2?O_TORCH:O_AWALL;}
   const gx=Math.floor(GATES.nzBack.x),gy=Math.floor(GATES.nzBack.y);objs[I(gx,gy)]=0;objs[I(gx-2,gy+1)]=O_TORCH;objs[I(gx+2,gy+1)]=O_TORCH;
