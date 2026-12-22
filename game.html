@@ -6010,7 +6010,8 @@ function updChatBadge(){const b=$i('chatBadge');if(!b)return;b.textContent=chatU
 let chatStick=true;
 function chatBottom(){const b=$i('chatMsgs');if(b){b.scrollTop=b.scrollHeight;chatStick=true;}}
 function mvv(){const v=window.visualViewport,r=document.documentElement.style;if(v){r.setProperty('--vvt',v.offsetTop+'px');r.setProperty('--vvh',v.height+'px');document.body.classList.toggle('ctight',v.height<300);}if(document.body.classList.contains('mchat'))requestAnimationFrame(chatBottom);}
-function mChatOpen(){document.body.classList.add('mchat');const i=$i('chatIn');i.classList.remove('hidden');setTimeout(()=>{try{i.focus();}catch(e){}},60);chatUnread=0;updChatBadge();mvv();renderChat();setTimeout(()=>{const b=$i('chatMsgs');b.scrollTop=b.scrollHeight;},30);}
+function mChatOpen(){document.body.classList.add('mchat');const i=$i('chatIn');i.classList.remove('hidden');setTimeout(()=>{try{i.focus();}catch(e){}},60);chatUnread=0;updChatBadge();mvv();renderChat();setTimeout(()=>{const b=$i('chatMsgs');b.scrollTop=b.scrollHeight;},30);
+  if(JOY){JOY=null;hideJoy();}if(P)P.path=[];mouse.hold=false;mouse.down=false;touchOn=false;ACTIVE_TOUCHES.clear();}
 function mChatClose(){document.body.classList.remove('mchat');const i=$i('chatIn');i.blur();i.classList.add('hidden');}
 function chatPush(ch,name,txt,col){if(ch==='sys'){log(txt,col);return;}CHAT.push({ch,name,txt,col,t:Date.now()});if(!document.body.classList.contains('mchat')&&!(P&&name===P.name)){chatUnread++;updChatBadge();}if(CHAT.length>120)CHAT.shift();chatAppend(CHAT[CHAT.length-1]);}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -8003,7 +8004,7 @@ if(TOUCH){document.body.classList.add('touch');
 }
 // drobė: bakstelėjimas = paspaudimas, laikymas = ėjimas
 cv.addEventListener('touchstart',e=>{e.preventDefault();},{passive:false});
-cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!P)return;e.preventDefault();touchOn=true;hideTip();armedEl=null;
+cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!P)return;if(document.body.classList.contains('mchat'))return;e.preventDefault();touchOn=true;hideTip();armedEl=null;
   ACTIVE_TOUCHES.add(e.pointerId);
   if(TOUCH)$i('tmenu').classList.add('hidden');mouse.sx=e.clientX/VZ;mouse.sy=e.clientY/VZ;
   touchLeftHalf=e.clientX<innerWidth/2;touchDownRawX=e.clientX;touchDownRawY=e.clientY;touchDownPid=e.pointerId;
