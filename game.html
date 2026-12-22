@@ -4719,8 +4719,10 @@ const GCH=12,GPAD=18,GCACHE=new Map();let GC_DPR=0;let GC_ONLY=null;const gcKey=
    Užmaršties žemes (inZN) ir Eglės kišeninę zoną (inLEG) – "Anapus Dievų" zona (inNZ – įėjimo salė, inAN – pati
    zona su 5 naujais požemiais) buvo PAMIRŠTA šiame sąraše, todėl visi jos žemės/objektų laukeliai nepraeidavo
    šio patikrinimo ir apskritai nebūdavo piešiami – vaizdas likdavo tuščias/juodas, net portalai nesimatydavo.
-   Pridėta inNZ ir inAN, lygiai taip pat kaip jau veikiantys inZN/inLEG. */
-const gcOK=(x,y)=>GC_ONLY?(x>=WORLD&&inb(x,y)&&dunAt(x,y)===GC_ONLY):((x>=0&&y>=0&&x<WORLD&&y<WORLD)||inZN(x,y)||inLEG(x,y)||inNZ(x,y)||inAN(x,y));
+   Pridėta inNZ ir inAN, lygiai taip pat kaip jau veikiantys inZN/inLEG.
+   PATAISYTA 2026-12-23: ta pati problema buvo ir su Dievų zona (inGD) – ji irgi buvo pamiršta šiame sąraše,
+   todėl jos žemė praktiškai niekad nebūdavo nupiešta (likdavo matomas tik tamsus fono užpildas = "juoda žemė"). */
+const gcOK=(x,y)=>GC_ONLY?(x>=WORLD&&inb(x,y)&&dunAt(x,y)===GC_ONLY):((x>=0&&y>=0&&x<WORLD&&y<WORLD)||inZN(x,y)||inLEG(x,y)||inNZ(x,y)||inAN(x,y)||inGD(x,y));
 function gcDpr(){return Math.min(DPR,1.25);}
 function gcBuild(cx,cy){const dpr=gcDpr(),x0=cx*GCH,y0=cy*GCH,OX=(x0-(y0+GCH-1))*TW/2-TW/2,OY=(x0+y0)*TH/2-GPAD,w=GCH*TW,h=GCH*TH+GPAD+4;
   const cv2=document.createElement('canvas');cv2.width=Math.ceil(w*dpr);cv2.height=Math.ceil(h*dpr);const c2=cv2.getContext('2d');c2.setTransform(dpr,0,0,dpr,-OX*dpr,-OY*dpr);const sv=ctx;ctx=c2;
@@ -4740,7 +4742,7 @@ function gcBuild(cx,cy){const dpr=gcDpr(),x0=cx*GCH,y0=cy*GCH,OX=(x0-(y0+GCH-1))
   finally{ctx=sv;}return{cv:cv2,OX,OY,w,h,dpr};}
 function gcDraw(x0,x1,y0,y1,dg){GC_ONLY=dg||null;const dpr=gcDpr();if(dpr!==GC_DPR){GCACHE.clear();GC_DPR=dpr;}
   const cx0=Math.floor(x0/GCH),cx1=Math.floor(x1/GCH),cy0=Math.floor(y0/GCH),cy1=Math.floor(y1/GCH);let built=0;
-  for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){if(GC_ONLY){if(!dunChunkOf(cx,cy,GC_ONLY))continue;}else if(!((cx*GCH<WORLD&&cy*GCH<WORLD)||((cx+1)*GCH>ZX&&cx*GCH<ZX+ZS&&(cy+1)*GCH>ZY&&cy*GCH<ZY+ZS)||((cx+1)*GCH>LEGX&&cx*GCH<LEGX+LEGW&&(cy+1)*GCH>LEGY&&cy*GCH<LEGY+LEGH)))continue;const key=gcKey(cx,cy);let c=GCACHE.get(key);
+  for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){if(GC_ONLY){if(!dunChunkOf(cx,cy,GC_ONLY))continue;}else if(!((cx*GCH<WORLD&&cy*GCH<WORLD)||((cx+1)*GCH>ZX&&cx*GCH<ZX+ZS&&(cy+1)*GCH>ZY&&cy*GCH<ZY+ZS)||((cx+1)*GCH>LEGX&&cx*GCH<LEGX+LEGW&&(cy+1)*GCH>LEGY&&cy*GCH<LEGY+LEGH)||((cx+1)*GCH>GDX&&cx*GCH<GDX+GDS&&(cy+1)*GCH>GDY&&cy*GCH<GDY+GDS)))continue;const key=gcKey(cx,cy);let c=GCACHE.get(key);
     if(!c){if(built>=(GFX_HI?1:3))continue;c=gcBuild(cx,cy);built++;GCACHE.set(key,c);if(GCACHE.size>60){GCACHE.delete(GCACHE.keys().next().value);}}else{GCACHE.delete(key);GCACHE.set(key,c);}
     const sx=c.OX-camX+W/2,sy=c.OY-camY+H/2;if(sx>W||sy>H||sx+c.w<0||sy+c.h<0)continue;ctx.drawImage(c.cv,sx,sy,c.w,c.h);}
   return built;}
