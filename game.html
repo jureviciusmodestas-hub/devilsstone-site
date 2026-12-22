@@ -868,7 +868,7 @@ function walkable0(x,y){return walkable(x,y);}
 function walkable(x,y){x=Math.floor(x);y=Math.floor(y);return inb(x,y)&&tiles[I(x,y)]!==T_WATER&&tiles[I(x,y)]!==T_VOID&&objs[I(x,y)]===0;}
 const HUT={x:74.5,y:74.5};const nearHut=(x,y)=>(x-HUT.x)*(x-HUT.x)+(y-HUT.y)*(y-HUT.y)<42;
 function inTown(x,y){return x>=3&&x<34&&y>=3&&y<22||nearHut(x,y)||(x>=ZX&&x<ZX+34&&y>=ZY&&y<ZY+34&&dist(x,y,Z_ENT.x,Z_ENT.y)<18)}
-function farT(x,y){let _il=false;try{_il=inLEG(x,y)||inNZ(x,y);}catch(e){}if(_il)return 0;return clamp((dist(x,y,TOWN.x,TOWN.y)-12)/200,0,1)}
+function farT(x,y){let _il=false;try{_il=inLEG(x,y)||inNZ(x,y)||inAN(x,y);}catch(e){}if(_il)return 0;return clamp((dist(x,y,TOWN.x,TOWN.y)-12)/200,0,1)}
 const ZONES=[
   {d:0,name:['Aušros kaimelis','Dawn Village']},
   {d:0,name:['Vorų giria','Spider Woods'],m:'spider'},
