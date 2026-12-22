@@ -1958,7 +1958,7 @@ function proj(x,y){return[(x-y)*TW/2,(x+y)*TH/2];}
 function toScreen(x,y){return[(x-y)*TW/2-camX+W/2,(x+y)*TH/2-camY+H/2];}
 function toWorld(sx,sy){const ax=(sx-W/2+camX)/(TW/2),ay=(sy-H/2+camY)/(TH/2);return[(ax+ay)/2,(ay-ax)/2];}
 // mobili vairalazdė (joystick) kairėje ekrano pusėje: tik kryptis, greitis visada vienodas
-let JOY=null,touchLeftHalf=false,touchDownRawX=0,touchDownRawY=0;
+let JOY=null,touchLeftHalf=false,touchDownRawX=0,touchDownRawY=0,touchDownPid=null;const ACTIVE_TOUCHES=new Set();
 let CTRL_MODE=(()=>{try{return localStorage.getItem('sz_ctrl')||'tap';}catch(e){return'tap';}})();
 function joyWorldDir(dx,dy){const[ax,ay]=toWorld(0,0),[bx,by]=toWorld(dx,dy);const vx=bx-ax,vy=by-ay,len=Math.hypot(vx,vy);return len>1e-6?[vx/len,vy/len]:[0,0];}
 function joyLen(j){return Math.hypot(j.dx,j.dy);}
@@ -7155,7 +7155,7 @@ function canvasDown(sx,sy){mouse.down=true;mouse.sx=sx;mouse.sy=sy;[mouse.wx,mou
   else if(hover&&hover.chest){P.target={kind:'chest',c:hover.chest};P.path=findPath(P.x,P.y,hover.chest.x,hover.chest.y);}
   else if(hover&&hover.npc){P.target={kind:'npc',n:hover.npc};P.path=findPath(P.x,P.y,hover.npc.x,hover.npc.y+.9);}
   else if(hover&&hover.node){P.target={kind:'node',type:hover.node.type,i:hover.node.i};P.path=findPath(P.x,P.y,hover.node.x,hover.node.y);}
-  else if(touchOn&&touchLeftHalf&&CTRL_MODE==='joy'){P.target=null;mouse.hold=true;P.repathT=0;JOY={rawBX:touchDownRawX,rawBY:touchDownRawY,dx:0,dy:0};showJoy(touchDownRawX,touchDownRawY);}
+  else if(!JOY&&touchOn&&touchLeftHalf&&CTRL_MODE==='joy'){P.target=null;mouse.hold=true;P.repathT=0;JOY={rawBX:touchDownRawX,rawBY:touchDownRawY,dx:0,dy:0,pid:touchDownPid};showJoy(touchDownRawX,touchDownRawY);}
   else{P.target=null;mouse.hold=true;P.repathT=.25;moveTo(mouse.wx,mouse.wy);effects.push({type:'click',x:mouse.wx,y:mouse.wy,t:0,dur:.4});}}
 addEventListener('mouseup',()=>{if(Date.now()-lastTouch<700)return;mouse.down=false;mouse.hold=false;});
 cv.addEventListener('contextmenu',e=>{e.preventDefault();if(!P)return;[mouse.wx,mouse.wy]=toWorld(e.clientX/VZ,e.clientY/VZ);castSkill(P.rmb||0,mouse.wx,mouse.wy);});
@@ -8004,13 +8004,17 @@ if(TOUCH){document.body.classList.add('touch');
 // drobė: bakstelėjimas = paspaudimas, laikymas = ėjimas
 cv.addEventListener('touchstart',e=>{e.preventDefault();},{passive:false});
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!P)return;e.preventDefault();touchOn=true;hideTip();armedEl=null;
+  ACTIVE_TOUCHES.add(e.pointerId);
   if(TOUCH)$i('tmenu').classList.add('hidden');mouse.sx=e.clientX/VZ;mouse.sy=e.clientY/VZ;
-  touchLeftHalf=e.clientX<innerWidth/2;touchDownRawX=e.clientX;touchDownRawY=e.clientY;
+  touchLeftHalf=e.clientX<innerWidth/2;touchDownRawX=e.clientX;touchDownRawY=e.clientY;touchDownPid=e.pointerId;
   setTimeout(()=>{if(!P)return;canvasDown(mouse.sx,mouse.sy);if(!touchOn){mouse.down=false;mouse.hold=false;JOY=null;hideJoy();}},45);});
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'||!touchOn)return;
-  if(JOY){let dxRaw=e.clientX-JOY.rawBX,dyRaw=e.clientY-JOY.rawBY;const lenRaw=Math.hypot(dxRaw,dyRaw);if(lenRaw>JOY_MAXR){const k=JOY_MAXR/lenRaw;dxRaw*=k;dyRaw*=k;}JOY.dx=dxRaw/VZ;JOY.dy=dyRaw/VZ;updJoyVisual(dxRaw,dyRaw);}
+  if(JOY){if(e.pointerId!==JOY.pid)return;let dxRaw=e.clientX-JOY.rawBX,dyRaw=e.clientY-JOY.rawBY;const lenRaw=Math.hypot(dxRaw,dyRaw);if(lenRaw>JOY_MAXR){const k=JOY_MAXR/lenRaw;dxRaw*=k;dyRaw*=k;}JOY.dx=dxRaw/VZ;JOY.dy=dyRaw/VZ;updJoyVisual(dxRaw,dyRaw);}
   else{mouse.sx=e.clientX/VZ;mouse.sy=e.clientY/VZ;if(mouse.hold)[mouse.wx,mouse.wy]=toWorld(mouse.sx,mouse.sy);}});
-const touchUp=e=>{if(e.pointerType!=='touch')return;touchOn=false;mouse.down=false;mouse.hold=false;if(JOY){JOY=null;hideJoy();if(P)P.path=[];}};
+const touchUp=e=>{if(e.pointerType!=='touch')return;ACTIVE_TOUCHES.delete(e.pointerId);
+  const joyStillHeld=!!(JOY&&e.pointerId!==JOY.pid&&ACTIVE_TOUCHES.has(JOY.pid));
+  if(JOY&&e.pointerId===JOY.pid){JOY=null;hideJoy();if(P)P.path=[];}
+  if(!joyStillHeld){touchOn=ACTIVE_TOUCHES.size>0;mouse.down=false;mouse.hold=false;}};
 cv.addEventListener('pointerup',touchUp);cv.addEventListener('pointercancel',touchUp);
 // įgūdis į artimiausią priešą
 function castAuto(i){if(!P||P.dead)return;let m=P.target&&P.target.kind==='mon'&&!P.target.m.dead?P.target.m:null;
