@@ -2157,9 +2157,10 @@ function update(dt){
   if(shopOpen&&dist(P.x,P.y,shopOpen.x,shopOpen.y)>4)closeShop();
   P.walking=false;if(P.path.length&&!P.dead){const _wd=wetAt(P.x,P.y);let step=3.8*(1+S.T.move)*(P.mounted?1.1:P.onBoar?1.25:1)*(P.slowT>0?.55:1)*(_wd===2?.4:_wd===1?.5:1)*dt;while(step>0&&P.path.length){const p=P.path[0],dx=p.x-P.x,dy=p.y-P.y,d=Math.hypot(dx,dy);
       if(Math.abs(dx-dy)>.01)P.face=(dx-dy)>=0?1:-1;if(d<=step){P.x=p.x;P.y=p.y;P.path.shift();step-=d;}else{P.x+=dx/d*step;P.y+=dy/d*step;step=0;}}P.walking=true;P.walk+=dt;treeTouch();if(_wd&&rnd()<dt*14){for(let k=0;k<2;k++)sparks.push({wx:P.x,wy:P.y,ox:(rnd()-.5)*16,oy:_wd===2?-6:-3,vx:(rnd()-.5)*26,vy:-14-rnd()*16,life:.45,max:.45,col:'rgba(200,232,255,.75)',g:40,soft:true});}
-      else if(rnd()<dt*6){const tl=tiles[I(Math.floor(P.x),Math.floor(P.y))];sparks.push({wx:P.x,wy:P.y,ox:(rnd()-.5)*10,oy:-2,vx:(rnd()-.5)*14,vy:-8-rnd()*8,life:.5,max:.5,col:tl===T_DIRT||tl===T_SAND?'rgba(190,160,110,.6)':'rgba(140,160,110,.35)',g:6,soft:true});}}
+      else if(rnd()<dt*8.5){const tl=tiles[I(Math.floor(P.x),Math.floor(P.y))];sparks.push({wx:P.x,wy:P.y,ox:(rnd()-.5)*10,oy:-2,vx:(rnd()-.5)*14,vy:-8-rnd()*8,life:.5,max:.5,col:tl===T_DIRT||tl===T_SAND?'rgba(190,160,110,.6)':'rgba(140,160,110,.35)',g:6,soft:true});}}
   try{turtleTick(dt);}catch(e){}
-  try{magnetTick(dt);}catch(e){}updateAmbient(dt);try{updateWeather(dt);}catch(e){}updateCritters(dt);bossSfxTick(dt);bucketTick(dt);updateDuel(dt);updateDungeons(dt);updateChests(dt);updateGates();if(!P.stats)P.stats={kills:{},elites:0,bosses:0,deaths:0};P.stats.time=(P.stats.time||0)+dt;checkAch(dt);checkSetCollect(dt);checkLore(dt);
+  try{magnetTick(dt);}catch(e){}updateAmbient(dt);try{updateWeather(dt);}catch(e){}updateCritters(dt);bossSfxTick(dt);bucketTick(dt);updateDuel(dt);updateDungeons(dt);updateChests(dt);
+  {const _gpx=P.x,_gpy=P.y;updateGates();if(dist(P.x,P.y,_gpx,_gpy)>2)try{portalPulse();}catch(e){}}if(!P.stats)P.stats={kills:{},elites:0,bosses:0,deaths:0};P.stats.time=(P.stats.time||0)+dt;checkAch(dt);checkSetCollect(dt);checkLore(dt);
   const wpn=P.eq.weapon;if(wpn&&!P.dead){const gl=weaponGlow(wpn.plus);if(gl&&gl.part&&rnd()<gl.part){const r=rnd();let ox,oy;
     if(P.cls==='knight'){ox=8-r*8;oy=-30-r*33;}else if(P.cls==='wizard'||P.cls==='shaman'){ox=9+(rnd()-.5)*8;oy=-62+(rnd()-.5)*8;}else{const a=(rnd()-.5)*2.4;ox=10+Math.cos(a)*15;oy=-30+Math.sin(a)*15;}
     sparks.push({wx:P.x,wy:P.y,ox:ox*P.face,oy,vx:(rnd()-.5)*20,vy:-20-rnd()*30,life:.8,max:.8,col:gl.pc[rint(0,gl.pc.length-1)],g:-10});}}
@@ -2544,6 +2545,13 @@ function drawWaterPass(){if(!WQ.length)return;const n=WQ.length;
   if(GFX_HI){const sw0=time*1.4;for(let k=0;k<n;k+=4){const x=WQ[k],y=WQ[k+1],i=I(x,y),sh=SHORE[i];if(WDEP[i]!==1||!sh||farT(x,y)>.85||inZN(x,y))continue;const h=hash(x+21,y+7);if(h<.42)continue;
       const sx=WQ[k+2],sy=WQ[k+3],R=mulberry32((x*7919+y*104729+5)>>>0);let e=-1;for(let b=0;b<4;b++)if(sh&(1<<b)){e=b;if(R()<.5)break;}const[a,b2]=gEdge(sx,sy,e),f=.3+R()*.4,px=a[0]+(b2[0]-a[0])*f,py=a[1]+(b2[1]-a[1])*f,ix=px+(sx-px)*.22,iy=py+(sy+TH/2-py)*.22;
       ctx.save();ctx.translate(ix,iy);ctx.transform(1,0,Math.sin(sw0+x*.7+y*.5)*.06,1,0,0);ctx.fillStyle='rgba(20,50,60,.35)';ctx.beginPath();ctx.ellipse(0,1,7,2,0,0,6.283);ctx.fill();gReeds(0,0,.95+R()*.35,R,h>.7);ctx.restore();}}
+  /* Medžių atspindžiai seklumoje (pakrantės vandenyje): jei šalia (vienu laukeliu) seklaus vandens
+     laukelio stovi medis, nupiešiame silpną, ištemptą tamsiai žalią dėmę – pigu (tik 1 ellipse per
+     tinkamą laukelį, naudojant tą patį jau matomą WQ sąrašą, jokio papildomo atstumo skaičiavimo). */
+  if(GFX_HI){ctx.save();ctx.globalCompositeOperation='source-over';for(let k=0;k<n;k+=4){const x=WQ[k],y=WQ[k+1],i=I(x,y);if(WDEP[i]>2)continue;let near=false;
+      for(const[dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]]){const xx=x+dx,yy=y+dy;if(inb(xx,yy)&&objs[I(xx,yy)]===O_TREE){near=true;break;}}if(!near)continue;
+      const sx=WQ[k+2],sy=WQ[k+3]+TH/2,h=hash(x+31,y+17);ctx.globalAlpha=.16+h*.08;ctx.fillStyle=`hsl(${108+h*14},32%,${9+h*5}%)`;ctx.beginPath();ctx.ellipse(sx,sy+2,TW*.3,TH*1.05,0,0,6.283);ctx.fill();}
+    ctx.restore();}
   WQ.length=0;}
 function drawTile(x,y){const i=I(x,y),t=tiles[i];if(t===T_VOID)return;const[sx,sy]=toScreen(x,y);if(t===T_WATER){WQ.push(x,y,sx,sy);return;}
   let col=TCOL[i];if(t===T_WATER)col=`hsl(205,55%,${22+Math.sin(time*.8+x*.35+y*.25)*2}%)`;
@@ -4520,7 +4528,14 @@ function fxHitstop(a){if(GFX_HI&&!(typeof OPT!=='undefined'&&OPT.noShake))HITSTO
 function fxImpact(m,crit,col){if(!GFX_HI)return;effects.push({type:'impact',x:m.x,y:m.y,h:18*mSize(m),t:0,dur:crit?.34:.24,crit,col:col||(crit?'#ffe08a':'#ffd8a0'),seed:Math.random()});if(crit){fxShake(2.6);fxHitstop(.045);}}
 function fxSlash(m){if(!GFX_HI)return;const[a,b]=toScreen(P.x,P.y),[c,d]=toScreen(m.x,m.y);const ang=Math.atan2((d-18*mSize(m))-(b-28),c-a);const wg=P.eq.weapon&&weaponGlow(P.eq.weapon.plus);effects.push({type:'slash',x:P.x,y:P.y,a:ang,t:0,dur:.2,col:wg?wg.col:'#ffffff',dir:Math.random()<.5?1:-1});}
 function fxDeath(m){if(!GFX_HI)return;effects.push({type:'mdeath',x:m.x,y:m.y,s:mSize(m),t:0,dur:.9,boss:!!m.t.boss,col:m.rare?'#ff6a1a':m.elite?'#ffcf4a':m.t.boss?'#c060ff':'#cfd6ff'});}
+/* Portalo perėjimo pulsas – trumpas ekrano blyksnis tiksliai persikėlimo tarp zonų akimirką, kad
+   portalas jaustųsi svarbesnis (ne tik esamas mažas žiedelis prie kojų). Nepririšta prie konkretaus
+   vartų kodo – kviečiama bendrai, kai pagrindinis ciklas pastebi, kad P.x/P.y per vieną kadrą
+   peršoko toliau, nei įmanoma paprastai einant (žr. updateGates() iškvietimą update() funkcijoje). */
+function portalPulse(col){if(!GFX_HI||!P)return;effects.push({type:'portalpulse',x:P.x,y:P.y,t:0,dur:.45,col:col||'#cfe8ff'});}
 function drawFxEffect(e,sx,sy,k){
+  if(e.type==='portalpulse'){ctx.globalCompositeOperation='lighter';const a=(1-k)*.55,g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.hypot(W,H)*.7);
+    g.addColorStop(0,hexA(e.col,a*.45));g.addColorStop(.55,hexA(e.col,a*.2));g.addColorStop(1,hexA(e.col,0));ctx.fillStyle=g;ctx.fillRect(0,0,W,H);return true;}
   if(e.type==='impact'){const y=sy-e.h,s=e.crit?1.6:1,R=mulberry32(Math.floor(e.seed*1e6));ctx.globalCompositeOperation='lighter';
     const fl=Math.max(0,1-k*2.2);if(fl>0){const g=ctx.createRadialGradient(sx,y,0,sx,y,22*s);g.addColorStop(0,`rgba(255,255,255,${.9*fl})`);g.addColorStop(.35,hexA(e.col,.55*fl));g.addColorStop(1,hexA(e.col,0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(sx,y,22*s,0,6.283);ctx.fill();}
     ctx.strokeStyle=e.col;ctx.globalAlpha=1-k;ctx.lineWidth=2.2*s*(1-k)+.5;const n=e.crit?9:6;for(let i=0;i<n;i++){const a=R()*6.283,r0=(4+k*18)*s,r1=r0+(8+R()*8)*s*(1-k*.5);ctx.beginPath();ctx.moveTo(sx+Math.cos(a)*r0,y+Math.sin(a)*r0*.8);ctx.lineTo(sx+Math.cos(a)*r1,y+Math.sin(a)*r1*.8);ctx.stroke();}
