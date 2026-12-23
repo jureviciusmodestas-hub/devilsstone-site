@@ -1474,7 +1474,12 @@ const DUNGEONS=[
   {id:'nz3',nz:true,style:'cave',name:['Sutemų menė','Hall of Twilight'],lvl:'285–290',want:[Math.round(NZ_BOSSES[2].x),Math.round(NZ_BOSSES[2].y)],mob:'starwisp',boss:'vakarine',ox:294,oy:108,ds:48,floor:[230,22,16],wall:['#2a2e4a','#141628','#1e2238'],haze:'rgba(100,120,220,.14)'},
   {id:'nz4',nz:true,style:'rooms',name:['Girios properšos','Thickets of the Wilds'],lvl:'295–300',want:[Math.round(NZ_BOSSES[3].x),Math.round(NZ_BOSSES[3].y)],mob:'forestwolf',boss:'zvoruna',ox:294,oy:162,ds:48,floor:[110,26,16],wall:['#2e4a30','#162818','#204020'],haze:'rgba(90,180,110,.12)'},
   {id:'nz5',nz:true,style:'halls',name:['Aukščiausiojo menė','Hall of the Highest'],lvl:'305–310',want:[Math.round(NZ_BOSSES[4].x),Math.round(NZ_BOSSES[4].y)],mob:'lightguard',boss:'aukstejas',ox:294,oy:216,ds:48,floor:[46,55,22],wall:['#6a5a3a','#36301e','#4e4430'],haze:'rgba(255,220,140,.16)'},
-  {id:'nz6',nz:true,nz6:true,style:'cave',name:['Užmaršties gelmė','Depths of Oblivion'],lvl:'310–315',want:[Math.round(NZ_BOSSES[5].x),Math.round(NZ_BOSSES[5].y)],mob:'starwisp',boss:'nzfinal',ox:294,oy:270,ds:96,floor:[260,18,14],wall:['#241c38','#120e1c','#1c1630'],haze:'rgba(140,80,230,.18)'}];
+  {id:'nz6',nz:true,nz6:true,style:'cave',name:['Užmaršties gelmė','Depths of Oblivion'],lvl:'310–315',want:[Math.round(NZ_BOSSES[5].x),Math.round(NZ_BOSSES[5].y)],mob:'starwisp',boss:'nzfinal',ox:294,oy:264,ds:36,floor:[260,18,14],wall:['#241c38','#120e1c','#1c1630'],haze:'rgba(140,80,230,.18)'}];
+/* PATAISYTA 2026-12-23: nz6 anksčiau buvo ox:294,oy:270,ds:96 – tai realiai persidengdavo su Anapilio
+   zona (ANX:300-410,ANY:300-410), nes šis ox:294 stulpelis laisvas tik iki y=300 (nz1-nz5 jį naudoja
+   iki y=264). ds:96 (y iki 366) ir net senasis ds:48 (y iki 318) kirtosi su Anapiliu – žaidėjas
+   fiziškai patekdavo į požemio sienas/grindis Kaulų slėnyje. Dabar ds:36 (y:264-300) tiksliai telpa
+   į laisvą tarpą prieš Anapilį, nulis persidengimo. */
 DUNGEONS.forEach((dg,k)=>{if(dg.ox==null){dg.ox=WORLD+6;dg.oy=6+k*(DS+6);}dg.zone={name:dg.name,dungeon:dg};});
 function dunAt(x,y){if(x<WORLD)return null;for(const dg of DUNGEONS){const D=dg.ds||DS;if(x>=dg.ox&&x<dg.ox+D&&y>=dg.oy&&y<dg.oy+D)return dg;}return null;}
 const inDun=()=>!!(P&&P.x>=WORLD&&!inAN(P.x,P.y)&&!inZN(P.x,P.y)&&!inGD(P.x,P.y));
@@ -1887,9 +1892,11 @@ let PUNTUKAS_POS=null,WARDEN_POS=null;
   const pcx=Math.floor(gp.x)+4,pcy=Math.floor(gp.y);
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const px=pcx+dx,py=pcy+dy;if(inb(px,py)&&objs[I(px,py)]===0)tiles[I(px,py)]=T_WATER;}
   NPCS.push({name:['Pamirštas Sargas','The Forgotten Warden'],role:['Paskutinė užduotis','The final task'],x:gp.x,y:gp.y,shop:'savior',look:'hunt',priv:()=>!!P&&stK('nzfinal')>0});
-  /* Puntuko akmuo – atskira nedidelė aikštelė, pasiekiama per Sargo portalą (po žuvies pagavimo).
-     Vieta – tas pats laisvas ox:294 stulpelis, toliau už 6-o požemio (iki y=430 vis dar laisva). */
-  const PX0=294,PY0=390,PW=10,PH=10;
+  /* Puntuko akmuo – atskira nedidelė aikštelė, pasiekiama TIK per Sargo portalą (teleportu, ne pėsčiomis),
+     tad jos vieta pasaulyje gali būti bet kur laisva. PATAISYTA 2026-12-23: anksčiau buvo ox:294,oy:390,
+     kuris realiai pateko į Anapilio zoną (ANX:300-410,ANY:300-410) ir ten lūžo. Dabar x:430-448 stulpelis –
+     visiškai laisvas tarpas tarp Dievų zonos (baigiasi x=430) ir Užmaršties žemių požemių (prasideda x=448). */
+  const PX0=432,PY0=20,PW=10,PH=10;
   for(let y=PY0;y<PY0+PH;y++)for(let x=PX0;x<PX0+PW;x++){tiles[I(x,y)]=T_DFLOOR;objs[I(x,y)]=0;}
   const pkx=PX0+Math.floor(PW/2),pky=PY0+Math.floor(PH/2);
   objs[I(pkx,pky)]=O_DSTONE;
