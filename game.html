@@ -1101,7 +1101,10 @@ function itemName(it){if(it.curse==='egle')return tx(['Eglės klumpės',"Eglė's
   else if(isJewel(it))n=LANG==='en'?TIERS[it.tier].set[1]+' '+SLOT_N[it.kind][1]:TIERS[it.tier].set[0]+' '+SLOT_N[it.kind][0].toLowerCase();
   else n=LANG==='en'?TIERS[it.tier].set[1]+' '+SLOT_N[it.kind][1]:TIERS[it.tier].set[0]+' '+SLOT_N[it.kind][0].toLowerCase();
   const rl=rarLvl(it);return(rl>=1?RARITY_INFO[rl].pre:'')+n+(it.plus?' +'+it.plus:'');}
-function plusColor(p){return p>=16?`hsl(${(time*120)%360},100%,70%)`:p>=13?'#d07bff':p>=10?'#ff9a3c':p>=7?'#ffe066':p>=4?'#86c2ff':'#f0ece0';}
+/* 2026-12-23: +13..+15 pliuso spalva buvo '#d07bff' - beveik identiška Epic retumo spalvai ('#b24bff' žemiau),
+   todėl žaidėjai klaidingai manydavo paprastą stipriai pliusintą daiktą esant Epic. Pakeista į aiškiai
+   skirtingą rožinę, kad pliuso spalva nebesipainiotų su retumo spalva. */
+function plusColor(p){return p>=16?`hsl(${(time*120)%360},100%,70%)`:p>=13?'#ff5ec4':p>=10?'#ff9a3c':p>=7?'#ffe066':p>=4?'#86c2ff':'#f0ece0';}
 // Daiktų retumas virš "puikaus" (žalio): it.rar 2=Epinis, 3=Legendinis. Seni daiktai be .rar lauko
 // elgiasi lygiai taip pat kaip anksčiau (rarLvl grąžina 1, jei it.exc, kitaip 0) – jokio poveikio senoms santaupoms.
 function rarLvl(it){return it.rar||(it.exc?1:0);}
