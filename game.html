@@ -2278,6 +2278,7 @@ function update(dt){
   for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.life-=dt;if(s.life<=0){sparks.splice(i,1);continue;}s.ox+=s.vx*dt;s.oy+=s.vy*dt;s.vy+=s.g*dt;}
   if(sparks.length>500)sparks.splice(0,sparks.length-500);
   for(let i=ground.length-1;i>=0;i--){const g=ground[i];g.t+=dt;if(g.t>120&&!g.perm){ground.splice(i,1);continue;}if(P&&!P.dead&&g.t>(g.item.kind==='gold'?.25:.45)&&!(g.apT>time)&&dist(g.x,g.y,P.x,P.y)<.85){if(PICK_JUNK_OFF&&isPlainJunk(g.item))continue;g.apT=time+6;if(P.target&&P.target.g===g)P.target=null;pickup(g);}}
+  for(let i=monsters.length-1;i>=BASE_N;i--){const m=monsters[i];if(m.summon&&m.dead&&m.deadT>2)monsters.splice(i,1);}
   updateCat(dt);updateDog(dt);try{updateKid(dt);}catch(e){}updateFolk(dt);updateGDFolk(dt);updateAllies(dt);updateRecall(dt);netTick(dt);partyTick(dt);slibTick(dt);appleTick(dt);updateLetters();updateFeatures(dt);updateHarvest(dt);
   const z=tx(zoneAt(P.x,P.y).name);if(z!==lastZone){if(lastZone)banner(z);lastZone=z;}}
 function chaseStep(m,dP,dt){const ox=m.x,oy=m.y,sp=m.t.spd*(m.spdMul||1)*dt;m.repath=(m.repath||0)-dt;
