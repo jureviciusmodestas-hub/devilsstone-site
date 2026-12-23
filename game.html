@@ -3368,8 +3368,7 @@ const FOLK={
   maiden:{fem:1,skin:'#f4d0ac',hair:'braid',hairC:'#e0b860',hat:'wreath',shirt:'#f4eee2',vest:'#1e3a6a',skirt:'#3a6a3a',skirtS:'#b8402a',apron:'#f6f0e2',juosta:1,pose:'flowers',boots:'#4a2e1a',eye:'#3a7ab0',young:1},
   grandpa:{skin:'#e2b892',hair:'short',hairC:'#e8e8e4',beard:'long',beardC:'#f0f0ec',old:1,hat:'cap',hatC:'#5a5048',shirt:'#ece4d2',coat:'#7a6a52',juosta:1,pants:'#5a5448',vyzos:1,pose:'cane',staffC:'#6a4a2a',eye:'#6a7a8a'},
   mountshop:{skin:'#d9a77c',hair:'short',hairC:'#5a3a22',beard:'full',beardC:'#5a3a22',hat:'band',hatC:'#5a3a22',shirt:'#8a6a44',vest:'#4a2e1a',apronL:1,pants:'#4a3a2e',boots:'#2a1a10',pose:'cane',staffC:'#6a4a2a',belt:'#3a2414',eye:'#4a3a2a',wide:1.07},
-  egle:{fem:1,skin:'#f2cda8',hair:'long',hairC:'#1a1410',beard:null,hat:'crown',hatC:'#d4af37',robe:'#1f4a2a',robeT:'#2e8b4a',pose:'down',boots:'#163a20',eye:'#2a7a4a',young:1},
-  kid:{skin:'#f0c8a0',hair:'short',hairC:'#6a4a2a',beard:null,shirt:'#d8603a',pants:'#3a5a7a',boots:'#5a3a22',pose:null,eye:'#4a6a8a',young:1}
+  egle:{fem:1,skin:'#f2cda8',hair:'long',hairC:'#1a1410',beard:null,hat:'crown',hatC:'#d4af37',robe:'#1f4a2a',robeT:'#2e8b4a',pose:'down',boots:'#163a20',eye:'#2a7a4a',young:1}
 };
 function folkFem(n,o){const nm=((n.name&&n.name[0])||'').trim().split(/\s+/),last=nm[nm.length-1]||'',first=nm[0]||'';if(!(/[ėa]$/.test(last)||/ė$/.test(first)))return o;if(o.fem)return o;
   const f=Object.assign({},o,{fem:1,beard:null,hair:'braid',hairC:o.old?'#d8d8d4':(o.hairC||'#8a5a2a'),skin:fsh(o.skin,.08),wide:1});if(!o.robe){f.skirt=o.vest||o.coat||o.pants||'#5a4a3a';f.skirtS=fsh(f.skirt.length===7?f.skirt:'#5a4a3a',-.35);if(!o.apron||o.apronL){f.apron='#f4ecd8';f.apronL=0;}f.coat=null;}if(o.hat==='cap'||o.hat==='mcap'&&false)f.hat='kerchief';return f;}
@@ -3623,12 +3622,37 @@ function openXmasSnowman(n){if(!P.xmasGift2026){n.say={txt:tr('Pirmiau aplankyk 
     askConfirm('❄ '+tr('Visi sniego seneliai surasti!','All the snowmen found!'),tr(`Puikiai pasidarbavai! Už visų 10 sniego senių suradimą gauni:<br><br>✨ <b>patirtį</b><br>💰 <b>150,000 aukso</b><br><br>Linksmų švenčių!`,`Great work! For finding all 10 snowmen you get:<br><br>✨ <b>experience</b><br>💰 <b>150,000 gold</b><br><br>Happy holidays!`),tr('Ačiū!','Thanks!'),()=>{});
     try{const no=$i('cfNo');if(no)no.style.display='none';}catch(e){}}
   save();}
-function drawNPC(n,cx,cy){if(n.statue){drawLegStatue(n,cx,cy);return;}if(n.shop==='bench'){drawBench(n,cx,cy);return;}if(n.stall){drawMarketStall(n,cx,cy);return;}if(n.snow){drawXmasSnowman(n,cx,cy);return;}if(n.xmas){drawXmasTree(n,cx,cy);return;}if(n.katilas){drawKatilas(n,cx,cy);return;}if(n.myth){drawMythBeast(n,cx,cy);return;}if(n.shop==='zcraft'||n.shop==='gdcraft'||n.shop==='nzcraft'){drawZCrafter(n,cx,cy);return;}if(n.shop==='skillm'){ctx.save();ctx.translate(cx,cy);shadow(16,6);if(GFX_HI)folkBlit(n);else{poly([-11,0,11,0,8,-38,-8,-38],'#1e2a5a');poly([-11,0,-4,0,-2,-30,-8,-36],'#2a3a7a');ctx.fillStyle='#c9a020';ctx.fillRect(-10,-3,20,2);ctx.fillRect(-1,-38,2,36);
+/* Vaikas piešiamas atskirai nuo drawFolk() – ne tiesiog sumažintas suaugęs (tai atrodytų kaip
+   "liliputas"), o su tikra vaikiška proporcija: didelė galva, trumpas kūnelis, trumpos kojytės,
+   ir greita "žirklučių" bėgimo animacija vietoj suaugusiojo ėjimo stiliaus. */
+function drawKid(n,cx,cy){ctx.save();ctx.translate(cx,cy);shadow(9,3.6);
+  if((n.face||1)<0)ctx.scale(-1,1);
+  const run=n.moving?1:0,ph=time*9.5+n.x*2,sw=Math.sin(ph)*run,sw2=Math.sin(ph+Math.PI)*run;
+  const bob=run?Math.abs(Math.cos(ph))*2.1:Math.sin(time*2.2+n.x)*.7;
+  ctx.translate(0,-bob);
+  ctx.strokeStyle='#4a2e18';ctx.lineWidth=3.6;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-2,-11);ctx.lineTo(-2+sw*5,-1);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(2,-11);ctx.lineTo(2+sw2*5,-1);ctx.stroke();
+  ell(-2+sw*5,-.6,3,1.5,'#3a2414');ell(2+sw2*5,-.6,3,1.5,'#3a2414');
+  poly([-6,-11,6,-11,5,-18,-5,-18],'#3a5a7a');
+  ctx.beginPath();ctx.ellipse(0,-22,7,7.4,0,0,6.283);ctx.fillStyle='#d8603a';ctx.fill();
+  ctx.strokeStyle='#eec9a0';ctx.lineWidth=2.8;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-6,-26);ctx.lineTo(-6+sw2*4,-19-Math.abs(sw2)*2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(6,-26);ctx.lineTo(6+sw*4,-19-Math.abs(sw)*2);ctx.stroke();
+  circ(0,-34,9,'#eec9a0');
+  ctx.fillStyle='#6a4a2a';ctx.beginPath();ctx.arc(0,-36,9.4,Math.PI*1.06,Math.PI*1.94);ctx.fill();
+  circ(-6.4,-41,2.6,'#6a4a2a');circ(6.4,-41,2.6,'#6a4a2a');circ(0,-43.4,3,'#6a4a2a');
+  circ(-5,-32,1.7,'rgba(230,140,120,.5)');circ(5,-32,1.7,'rgba(230,140,120,.5)');
+  if((time*.5+n.x)%4.3<.13){ctx.strokeStyle='#2a1a10';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-4.2,-35);ctx.lineTo(-1.6,-35);ctx.moveTo(1.6,-35);ctx.lineTo(4.2,-35);ctx.stroke();}
+  else{circ(-2.8,-35,1.25,'#2a1a10');circ(2.8,-35,1.25,'#2a1a10');circ(-2.4,-35.4,.4,'#fff');circ(3.2,-35.4,.4,'#fff');}
+  ctx.strokeStyle='#8a4a3a';ctx.lineWidth=.9;ctx.beginPath();ctx.arc(0,-31.4,2,.15,Math.PI-.15);ctx.stroke();
+  ctx.restore();label(tx(n.name),cx,cy-46,'#9cff9c');}
+function drawNPC(n,cx,cy){if(n.statue){drawLegStatue(n,cx,cy);return;}if(n.shop==='bench'){drawBench(n,cx,cy);return;}if(n.stall){drawMarketStall(n,cx,cy);return;}if(n.shop==='kid'){drawKid(n,cx,cy);return;}if(n.snow){drawXmasSnowman(n,cx,cy);return;}if(n.xmas){drawXmasTree(n,cx,cy);return;}if(n.katilas){drawKatilas(n,cx,cy);return;}if(n.myth){drawMythBeast(n,cx,cy);return;}if(n.shop==='zcraft'||n.shop==='gdcraft'||n.shop==='nzcraft'){drawZCrafter(n,cx,cy);return;}if(n.shop==='skillm'){ctx.save();ctx.translate(cx,cy);shadow(16,6);if(GFX_HI)folkBlit(n);else{poly([-11,0,11,0,8,-38,-8,-38],'#1e2a5a');poly([-11,0,-4,0,-2,-30,-8,-36],'#2a3a7a');ctx.fillStyle='#c9a020';ctx.fillRect(-10,-3,20,2);ctx.fillRect(-1,-38,2,36);
     ctx.fillStyle='#1a2450';ctx.beginPath();ctx.arc(0,-46,9,Math.PI*.85,Math.PI*2.15);ctx.fill();circ(0,-44,6.5,'#d8b48c');poly([-5,-41,5,-41,0,-28],'#e8e8f0');circ(2.4,-45,.9,'#111');}
     const fl=Math.sin(time*2)*2.5;ctx.save();ctx.translate(15,-34+fl);glowOn('#8ad0ff',16);poly([-7,-4,0,-6,7,-4,7,4,0,2,-7,4],'#3a2a5a');poly([-6,-3.4,0,-5,0,1.4,-6,3.2],'#e8e0c8');poly([0,-5,6,-3.4,6,3.2,0,1.4],'#f0e8d4');glowOff();
     ctx.globalCompositeOperation='lighter';for(let k=0;k<3;k++){const a=time*2+k*2.1;ctx.fillStyle='rgba(140,210,255,.8)';ctx.font='8px serif';ctx.fillText(['✦','ᚱ','ᛟ'][k],Math.cos(a)*10-3,-10+Math.sin(a)*4);}ctx.restore();ctx.restore();
     label(tx(n.name),cx,cy-72,'#9cff9c');if(!P||P.lvl>=3)label(tx(n.role),cx,cy-60,'#cdbb95','11px "Alegreya",sans-serif');return;}if(n.shop==='horse'){if(P&&P.mounted&&isHorseOwner())return;ctx.save();ctx.translate(cx,cy);shadow(34,11);ctx.scale(-1,1);ctx.translate(0,Math.sin(time*1.5)*.5);drawHorseBody(false,0,null,!!P&&uniName(P.name),!!P&&dragonName(P.name));ctx.restore();return;}ctx.save();ctx.translate(cx,cy);shadow(13,5);ctx.restore();const _niv=GFX_MID?24:16,_blit=n._cc&&GFX_HI&&((FRAME+(n._k||(n._k=1+Math.floor(Math.random()*(_niv-1)))))%_niv)!==0&&n._ccD===DPR;let _co={skip:1};if(_blit){ctx.drawImage(n._cc,cx-CH2.W/2,cy-(CH2.H-45),CH2.W,CH2.H);}else{_co=charBegin(cx,cy);if(!_co.skip){n._cc=n._cc||document.createElement('canvas');n._ccD=DPR;_co.cache=n._cc;}ctx.save();ctx.translate(cx,cy);ctx.translate(0,-Math.sin(time*2+n.x)*.6);ctx.scale(1,1+Math.sin(time*2.2+n.x*1.7)*.014);const skin='#e6bf96';
-  if(GFX_HI&&n.shop!=='dog'&&n.shop!=='cat'&&n.shop!=='forest'){if(n.shop==='kid'){ctx.save();ctx.scale((n.face||1)*.6,.6);drawFolk(n,true);ctx.restore();}else drawFolk(n);if(n.shop==='bank'){ctx.fillStyle='#5a3a1e';ctx.fillRect(11,-14,18,13);ctx.fillStyle='#7a5228';ctx.fillRect(11,-19,18,6);ctx.fillStyle='#c9a45c';ctx.fillRect(11,-14,18,2);ctx.fillRect(18,-15,4,6);ctx.fillStyle='#e8c86a';ctx.fillRect(19,-13,2,3);}
+  if(GFX_HI&&n.shop!=='dog'&&n.shop!=='cat'&&n.shop!=='forest'){drawFolk(n);if(n.shop==='bank'){ctx.fillStyle='#5a3a1e';ctx.fillRect(11,-14,18,13);ctx.fillStyle='#7a5228';ctx.fillRect(11,-19,18,6);ctx.fillStyle='#c9a45c';ctx.fillRect(11,-14,18,2);ctx.fillRect(18,-15,4,6);ctx.fillStyle='#e8c86a';ctx.fillRect(19,-13,2,3);}
     if(n.shop==='egle'){ctx.save();const sp=()=>{ctx.beginPath();ctx.moveTo(9,-41);ctx.quadraticCurveTo(14.4,-32,9.4,-23);ctx.quadraticCurveTo(5.2,-15,9.4,-6);};
       ctx.strokeStyle='#0f2a16';ctx.lineWidth=4;ctx.lineCap='round';sp();ctx.stroke();
       ctx.strokeStyle='#39d16a';ctx.lineWidth=2.6;sp();ctx.stroke();
@@ -3721,7 +3745,7 @@ function drawNPC(n,cx,cy){if(n.statue){drawLegStatue(n,cx,cy);return;}if(n.shop=
   if(P&&n.shop==='mage'&&(P.books|0)>0){ctx.save();if(P.books>=BOOK_N){ctx.shadowColor='#ff6ad5';ctx.shadowBlur=14;label('?',cx,cy-118+Math.sin(time*4)*3,'#ff8ae0','900 30px Almendra,serif');}else label('📕 '+P.books+'/'+BOOK_N,cx,cy-108,'#ff8ae0','bold 12px "Alegreya",sans-serif');ctx.restore();}
   if(P&&n.shop==='help'&&HELP.n===n&&!HELP.done){ctx.save();ctx.shadowColor='#ffb02a';ctx.shadowBlur=12;label(helpReady()?'?':HELP.acc?'…':'!',cx,cy-86,'#ffcf4a','bold 22px Almendra,serif');ctx.restore();}
   if(P&&(n.shop==='quest'||n.shop==='side'||n.shop==='captain'||n.shop==='guide'||n.shop==='egle')){const mk=n.shop==='egle'?legMark():n.shop==='guide'?(P.intro?'':'!'):n.shop==='captain'?(gDone()?'?':gAvail()?'!':''):n.shop==='side'?(sideReady(sideOf(n))?'?':(!sideSt(sideOf(n))&&P.lvl>=(SIDEQ[sideOf(n)].lvl||0))?'!':''):questDone()||P.letters.every(Boolean)?'?':questAvail()?'!':'';if(mk){ctx.save();ctx.shadowColor='#ffb02a';ctx.shadowBlur=12;label(mk,cx,cy-96+Math.sin(time*4)*3,'#ffd84a','900 28px Almendra,serif');ctx.restore();}else if(n.shop==='side'){try{const id=sideOf(n),q=SIDEQ[id];if(q&&!sideSt(id)&&P.lvl<(q.lvl||0)){ctx.save();ctx.globalAlpha=.75;label('!',cx,cy-122,'#9a9a9a','900 26px Almendra,serif');label(tr('nuo ','from lvl ')+q.lvl+tr(' lygio',''),cx,cy-102,'#b8b8b8','bold 11px "Alegreya",sans-serif');ctx.restore();}}catch(e){}}}
-  label(tx(n.name),cx,cy-(n.shop==='mage'?90:n.shop==='forest'?104:(n.shop==='cat'||n.shop==='dog')?46:n.shop==='kid'?48:72),'#9cff9c');if(!P||P.lvl>=3||n.shop==='quest')label(tx(n.role),cx,cy-(n.shop==='mage'?78:n.shop==='forest'?92:(n.shop==='cat'||n.shop==='dog')?34:n.shop==='kid'?36:60),'#cdbb95','11px "Alegreya",sans-serif');}
+  label(tx(n.name),cx,cy-(n.shop==='mage'?90:n.shop==='forest'?104:(n.shop==='cat'||n.shop==='dog')?46:72),'#9cff9c');if(!P||P.lvl>=3||n.shop==='quest')label(tx(n.role),cx,cy-(n.shop==='mage'?78:n.shop==='forest'?92:(n.shop==='cat'||n.shop==='dog')?34:60),'#cdbb95','11px "Alegreya",sans-serif');}
 
 /* ================= MONSTRŲ PIEŠIMAS ================= */
 /* ===== Tikroviški vorai ===== */
@@ -6640,7 +6664,7 @@ const CAT={name:['Katė Priusė','Priuse the Cat'],role:['Paglostyk mane','Pet m
    kaip katė/šuo (wait/tx/ty/moving), tik greičiau ir su trumpesnėmis pauzėmis, kad atrodytų, jog
    nuolat bėgioja po kaimą, o ne vaikšto. Piešiamas per bendrą drawFolk() pajėgumą (drawNPC viduje),
    tik sumažintas, nes vaikas turi būti žemesnis už suaugusius. */
-const KID=(()=>{const h=findSpot(16,17,(x,y)=>inTown(x,y)&&!onTrail(x,y));return{name:['Mažasis Jonukas','Little Jonukas'],role:['Bėgioja po kaimą','Running around the village'],x:h.x,y:h.y,shop:'kid',wait:.6,tx:h.x,ty:h.y,face:1,moving:false};})();NPCS.push(KID);
+const KID=(()=>{const h=findSpot(16,17,(x,y)=>inTown(x,y)&&!onTrail(x,y));return{name:['Mažasis Jonukas','Little Jonukas'],role:['',''],x:h.x,y:h.y,shop:'kid',wait:.6,tx:h.x,ty:h.y,face:1,moving:false};})();NPCS.push(KID);
 const KID_LINES=[['Pagauk mane, jei gali!','Catch me if you can!'],['Myliu bėgioti po kaimą!','I love running around the village!'],['Ar matei tą didelį vorą prie takelio?','Did you see that giant spider by the trail?'],['Kai užaugsiu, būsiu didvyris, kaip tu!','When I grow up, I\'ll be a hero like you!'],['Uff, turiu atsipūsti…','Phew, I need to catch my breath…']];
 function updateKid(dt){const c=KID;if(P&&P.target&&P.target.n===c&&dist(P.x,P.y,c.x,c.y)<4){c.moving=false;return;}
   if(c.wait>0){c.wait-=dt;c.moving=false;if(c.wait<=0){for(let k=0;k<20;k++){const a=Math.random()*6.283,r=3+Math.random()*7,x=c.x+Math.cos(a)*r,y=c.y+Math.sin(a)*r;if(walkable(x,y)&&inTown(x,y)){c.tx=x;c.ty=y;break;}}}return;}
