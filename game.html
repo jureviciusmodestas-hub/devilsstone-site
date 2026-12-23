@@ -989,7 +989,10 @@ const inLEG=(x,y)=>x>=LEGX&&x<LEGX+LEGW&&y>=LEGY&&y<LEGY+LEGH;
       if(y>=38){objs[i]=O_TREE;continue;}
       if(d<1.05)tiles[i]=T_DIRT;else if(clear){if(hash(x,y*3)<.25)objs[i]=0;}
       else if(d<1.7){if(hash(x,y*7)<.12)objs[i]=O_ROCK;}else objs[i]=hash(x*3,y*5)<.12?O_ROCK:O_TREE;}}
-  for(let y=19;y<24;y++)for(let x=6;x<10;x++){tiles[I(x,y)]=T_DIRT;objs[I(x,y)]=0;}
+  for(let y=19;y<24;y++)for(let x=4;x<13;x++){tiles[I(x,y)]=T_DIRT;objs[I(x,y)]=0;}
+  /* PATAISYTA 2026-12-23: vartų tarpas tvoroje buvo tik 4 laukeliai pločio (x:6-9) – žaidėjui atrodė
+     kaip aklina tvora be jokio įėjimo. Praplatinta iki 9 laukelių (x:4-12), kad būtų aiškiai matomas,
+     normalaus pločio įėjimas į kaimelį. */
   for(const y of[25,30]){const tx_=Math.round(trailX(y)+1.6);objs[I(tx_,y)]=O_TORCH;}
   for(let i=3;i<34;i++)for(const[x,y]of[[i,3],[i,21]])if(tiles[I(x,y)]!==T_DIRT)objs[I(x,y)]=O_FENCE;
   for(let i=3;i<22;i++)for(const[x,y]of[[3,i],[33,i]])if(tiles[I(x,y)]!==T_DIRT)objs[I(x,y)]=O_FENCE;
@@ -5117,11 +5120,19 @@ const BOSS_DROP_INFO={
   slibinas:['Garantuotai numeta unikalų artefaktą „Slibino širdis“, 2 stiprias (+3..+6) įrangas ir didžiuosius ritinius.','Guaranteed to drop the unique "Dragon\'s Heart" artifact, 2 strong (+3..+6) gear pieces and the great scrolls.'],
   baubas:['~15% šansas numesti unikalų „Baubo žiedą“ – galingiausią žiedą žaidime.','~15% chance to drop the unique "Ring of Baubas" – the mightiest ring in the game.'],
   zgoat:['Garantuotai numeta geriausią ginklą žaidime ir unikalų „Užmaršties akmenį“.','Guaranteed to drop the best weapon in the game and the unique "Stone of Oblivion".'],
-  gdb1:['~20% šansas numesti unikalų „Amžinybės pakabuką“, be to – Dievų zonos medžiagas ir įrangą.','~20% chance to drop the unique "Pendant of Eternity", plus Gods-zone materials and gear.'],
-  gdb4:['Garantuotai numeta unikalų artefaktą „Ugnikalnio širdis“, be to – Dievų zonos medžiagas ir įrangą.','Guaranteed to drop the unique "Heart of the Volcano" artifact, plus Gods-zone materials and gear.'],
-  gdb4s:['Garantuotai numeta unikalų artefaktą „Ugnikalnio širdis“, be to – Dievų zonos medžiagas ir įrangą.','Guaranteed to drop the unique "Heart of the Volcano" artifact, plus Gods-zone materials and gear.'],
-  nzfinal:['Garantuotai numeta unikalų amuletą „Šešėlio Atmintis“, be to – „Anapus Dievų“ zonos medžiagas ir stiprią įrangą.','Guaranteed to drop the unique "Memory of the Shadow" amulet, plus "Beyond the Gods" zone materials and strong gear.'],
-  _default:['Numeta auksą, šios zonos/vietovės medžiagas amatams, padidintą šansą stipriai (žaliai/mėlynai) įrangai bei progines ritinius/akmenis.','Drops gold, this zone/area\'s crafting materials, a boosted chance at strong (green/blue) gear, plus occasional scrolls/gems.']
+  gdb1:['Garantuotai numeta 6 „gm1-5“ medžiagas gamybai bei nemažą auksą; ~20% šansas papildomai numesti unikalų „Amžinybės pakabuką“.','Guaranteed to drop 6 "gm1-5" crafting materials plus good gold; ~20% chance to also drop the unique "Pendant of Eternity".'],
+  gdb2:['Garantuotai numeta 6 „gm1-5“ medžiagas gamybai bei nemažą auksą; ~20% šansas papildomai numesti recepto fragmentą, ~40% šansas – stiprią (žalią/mėlyną) atsitiktinę įrangą.','Guaranteed to drop 6 "gm1-5" crafting materials plus good gold; ~20% chance for a recipe fragment, ~40% chance for a strong (green/blue) random gear piece.'],
+  gdb3:['Garantuotai numeta 6 „gm6-10“ medžiagas gamybai bei nemažą auksą; ~20% šansas papildomai numesti recepto fragmentą, ~40% šansas – stiprią (žalią/mėlyną) atsitiktinę įrangą.','Guaranteed to drop 6 "gm6-10" crafting materials plus good gold; ~20% chance for a recipe fragment, ~40% chance for a strong (green/blue) random gear piece.'],
+  gdb4:['Garantuotai numeta unikalų artefaktą „Ugnikalnio širdis“, 6 „gm11-15“ medžiagas gamybai ir nemažą auksą.','Guaranteed to drop the unique "Heart of the Volcano" artifact, 6 "gm11-15" crafting materials and good gold.'],
+  gdb4s:['Garantuotai numeta unikalų artefaktą „Ugnikalnio širdis“, 6 „gm11-15“ medžiagas gamybai ir nemažą auksą.','Guaranteed to drop the unique "Heart of the Volcano" artifact, 6 "gm11-15" crafting materials and good gold.'],
+  vejopatis:['Garantuotai numeta 6 „nm1-5“ medžiagas gamybai bei nemažą auksą; ~40% šansas papildomai numesti stiprią (žalią/mėlyną) atsitiktinę įrangą.','Guaranteed to drop 6 "nm1-5" crafting materials plus good gold; ~40% chance for a strong (green/blue) random gear piece too.'],
+  dalia:['Garantuotai numeta 6 „nm1-5“ medžiagas gamybai bei nemažą auksą; ~40% šansas papildomai numesti stiprią (žalią/mėlyną) atsitiktinę įrangą.','Guaranteed to drop 6 "nm1-5" crafting materials plus good gold; ~40% chance for a strong (green/blue) random gear piece too.'],
+  vakarine:['Garantuotai numeta 6 „nm6-10“ medžiagas gamybai bei nemažą auksą; ~40% šansas papildomai numesti stiprią (žalią/mėlyną) atsitiktinę įrangą.','Guaranteed to drop 6 "nm6-10" crafting materials plus good gold; ~40% chance for a strong (green/blue) random gear piece too.'],
+  zvoruna:['Garantuotai numeta 6 „nm6-10“ medžiagas gamybai bei nemažą auksą; ~40% šansas papildomai numesti stiprią (žalią/mėlyną) atsitiktinę įrangą.','Guaranteed to drop 6 "nm6-10" crafting materials plus good gold; ~40% chance for a strong (green/blue) random gear piece too.'],
+  aukstejas:['Garantuotai numeta unikalų artefaktą „Aukščiausiojo palaima“, 6 „nm11-15“ medžiagas gamybai ir nemažą auksą.','Guaranteed to drop the unique "Blessing of the Highest One" artifact, 6 "nm11-15" crafting materials and good gold.'],
+  vshade:['Garantuotai numeta 6 „nm11-15“ medžiagas gamybai bei nemažą auksą; ~40% šansas papildomai numesti stiprią (žalią/mėlyną) atsitiktinę įrangą.','Guaranteed to drop 6 "nm11-15" crafting materials plus good gold; ~40% chance for a strong (green/blue) random gear piece too.'],
+  nzfinal:['Garantuotai numeta unikalų amuletą „Šešėlio Atmintis“, 6 „nm11-15“ medžiagas gamybai bei nemažą auksą.','Guaranteed to drop the unique "Memory of the Shadow" amulet, 6 "nm11-15" crafting materials and good gold.'],
+  _default:['Numeta auksą ir šios zonos amatų medžiagas (jei toje zonoje tokios yra), padidintą šansą stipriai (žaliai/mėlynai) atsitiktinei įrangai bei progines ritinius/akmenis – tikslus kiekis priklauso nuo konkretaus priešo tipo.','Drops gold and this zone\'s crafting materials (where that zone has any), a boosted chance at strong (green/blue) random gear, plus occasional scrolls/gems – the exact amount depends on the specific enemy type.']
 };
 document.addEventListener('click',e=>{
   if(e.target&&e.target.id==='bossQ'){e.stopPropagation();const el=$i('bossDrop');if(!BOSS_CUR){el.classList.add('hidden');return;}
@@ -6110,12 +6121,18 @@ const CHEST_LOOT=[{thread:[1,2],leather:[0,1]},{thread:[1,2],leather:[1,2]},{thr
 function openChest(c){if(c.open||(c.dun&&!c.ready))return;if(!P.stats)P.stats={kills:{},elites:0,bosses:0,deaths:0};P.stats.chests=(P.stats.chests||0)+1;sfx('chest');c.ready=false;c.open=true;c.t=0;const tier=chestTier(c),loot=CHEST_LOOT[Math.min(tier,5)],got=[],hi=!!(c.dun||inZN(c.x,c.y)||inGD(c.x,c.y));
   for(const k in loot){const n=(rint(loot[k][0],loot[k][1])+(hi?1:0))*(hi?(c.dun?3:2):1);if(n<=0)continue;if(!addMat(k,n))ground.push({id:ITEMID++,item:{kind:'mat',mat:k,amount:n},x:c.x+(rnd()-.5)*.6,y:c.y+.6,t:0});got.push(MATS[k].ico+' '+tx(MATS[k].name)+' ×'+n);}
   const addZG=(mk,n)=>{if(!addMat(mk,n))ground.push({id:ITEMID++,item:{kind:'mat',mat:mk,amount:n},x:c.x+(rnd()-.5)*.6,y:c.y+.6,t:0});got.push(MATS[mk].ico+' '+tx(MATS[mk].name)+' ×'+n);};
-  const isZn=c.dun?!!c.dun.zn:inZN(c.x,c.y),isGd=c.dun?!!c.dun.gd:inGD(c.x,c.y);
+  const isZn=c.dun?!!c.dun.zn:inZN(c.x,c.y),isGd=c.dun?!!c.dun.gd:inGD(c.x,c.y),isNz=c.dun?!!c.dun.nz:false;
   if(isZn){const band=c.dun?(c.dun.zn|0)||1:Math.max(1,Math.min(3,znBand(c.x,c.y))),base=(band-1)*5+1;
     for(let k=0;k<3;k++)addZG('zm'+(base+rint(0,4)),rint(2,5)*(c.dun?2:1));
     if(rnd()<(c.dun?.35:.1))addZG('zess',rint(1,3));}
   else if(isGd){const gband=c.dun?(c.dun.gd|0)||1:Math.max(1,Math.min(4,gdBand(c.x,c.y))),g=gband<=2?0:gband===3?1:2,base=g*5+1;
     for(let k=0;k<3;k++)addZG('gm'+(base+rint(0,4)),rint(2,5)*(c.dun?2:1));}
+  /* PATAISYTA 2026-12-23: skrynios Užmaršties žemių (nz1-nz6) požemiuose neduodavo VISIŠKAI JOKIŲ tos
+     zonos "nm" medžiagų – tik bendras (žemo lygio: siūlai/oda/audeklas) stalas, nes isZn/isGd atvejai
+     buvo vieninteliai specialūs, be isNz. Žaidėjas pranešė, kad 5-o požemio boso skrynia davė tik
+     silpnas medžiagas – būtent dėl šios priežasties. Dabar elgiasi lygiai taip pat, kaip zb/gd zonose. */
+  else if(isNz){const mt=MT[c.dun.mob],g=Math.max(0,(mt&&mt.nzg|0)-1),base=g*5+1;
+    for(let k=0;k<3;k++)addZG('nm'+(base+rint(0,4)),rint(2,5)*2);}
   const gold=rint(10,30)*(tier+1)*(tier+1)*(c.dun?5:(hi?3:1));P.gold+=gold;got.push('💰 '+fmtG(gold)+' '+tr('aukso','gold'));
   for(let i=0;i<18;i++)sparks.push({wx:c.x,wy:c.y,ox:(rnd()-.5)*10,oy:-12,vx:(rnd()-.5)*70,vy:-40-rnd()*60,life:.9,max:.9,col:i%2?'#ffd86a':'#fff3b0',g:120});
   banner(tr('Radote skrynią!','You found a chest!'),got.join(' · '),'#ffd86a');log(tr('Skrynioje: ','In the chest: ')+got.join(', '),'#ffd86a');refreshInv();save();}
