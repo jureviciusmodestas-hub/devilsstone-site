@@ -2272,11 +2272,17 @@ function drawClouds(){if(GFX_MID||inDun()||inRealmP()||inANP()||inZNP())return;c
 let WEATHER=null,WAMT=0;const WPARTS=[];
 function weatherAt(z){if(!z)return null;if(z.gd===3)return'snow';if(z.zn===1)return'rain';return null;}
 function weatherOK(){return GFX_HI&&!GFX_MID&&FXQ.on;}
-function updateWeather(dt){const w=(P&&!inDun()&&!inRealmP()&&!inANP())?weatherAt(zoneAt(P.x,P.y)):null;
+function updateWeather(dt){
+  /* Jei automatinė FPS apsauga (FXQ) ar lengva grafika (GFX_MID) kada nors nuspręstų, kad efektas per
+     brangus – sustabdom IŠKART, be švelnaus išnykimo: švelnus WAMT lerp'as skirtas tik normaliam
+     zonos kirtimui, o ne apsaugai nuo laga (kitaip per ~2s išnykimo langą vis tiek skaičiuotume
+     visas daleles, kai tik to ir norėjome išvengti). */
+  if(!weatherOK()){WEATHER=null;WAMT=0;WPARTS.length=0;return;}
+  const w=(P&&!inDun()&&!inRealmP()&&!inANP())?weatherAt(zoneAt(P.x,P.y)):null;
   if(w&&w!==WEATHER)WPARTS.length=0;WEATHER=w;
-  WAMT+=((WEATHER&&weatherOK()?1:0)-WAMT)*Math.min(1,dt*.5);
-  if(WAMT<.01){if(!WEATHER||!weatherOK())WPARTS.length=0;return;}
-  const kind=WEATHER||(WPARTS[0]&&WPARTS[0].k)||'rain',want=kind==='rain'?130:80;
+  WAMT+=((WEATHER?1:0)-WAMT)*Math.min(1,dt*.5);
+  if(WAMT<.01){if(!WEATHER)WPARTS.length=0;return;}
+  const kind=WEATHER||(WPARTS[0]&&WPARTS[0].k)||'rain',want=kind==='rain'?90:55;
   while(WPARTS.length<want)WPARTS.push(kind==='rain'?{k:'rain',x:Math.random()*(W+60)-30,y:Math.random()*H,sp:380+Math.random()*180,len:12+Math.random()*9}:{k:'snow',x:Math.random()*W,y:Math.random()*H,sp:35+Math.random()*28,ph:Math.random()*6.28,sw:5+Math.random()*9,r:1.1+Math.random()*1.5});
   for(const p of WPARTS){if(p.k==='rain'){p.y+=p.sp*dt;p.x-=p.sp*.2*dt;if(p.y>H+20||p.x<-30){p.y=-20;p.x=Math.random()*(W+60)-30;}}
     else{p.y+=p.sp*dt;p.x+=Math.sin(p.y*.02+p.ph)*p.sw*dt;if(p.y>H+10){p.y=-10;p.x=Math.random()*W;}}}}
