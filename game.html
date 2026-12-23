@@ -1085,7 +1085,7 @@ function addSock(it){if(it&&it.kind==='weapon'&&!it.starter&&!(it.sock&&it.sock.
   if(it&&ARMOR_KINDS.has(it.kind)&&(it.tier|0)>=12){if(!it.sock)it.sock=[];while(it.sock.length<2)it.sock.push(null);}
   return it;}
 function makeItem(kind,tier,cls){const it={id:ITEMID++,kind,tier:clamp(tier,0,TIERS.length-1),plus:0,exc:false};if(kind==='weapon')it.cls=cls;if(kind==='ring')it.stat=['str','agi','vit','ene'][rint(0,3)];return addSock(it);}
-function itemName(it){if(it.curse==='egle')return tx(['Eglės klumpės',"Eglė's Clogs"]);if(it.unique==='eternal')return tx(['Amžinybės pakabukas','Pendant of Eternity'])+(it.plus?' +'+it.plus:'');if(it.unique==='baubas')return tx(['Baubo žiedas','Ring of Baubas'])+(it.plus?' +'+it.plus:'');if(it.unique==='warden')return tx(['Amžinojo Sargo žiedas','Ring of the Eternal Warden'])+(it.plus?' +'+it.plus:'');if(it.unique==='devil')return tx(['Velnio Akmuo',"Devil's Stone"])+(it.plus?' +'+it.plus:'');if(it.kind==='mat')return tx(MATS[it.mat].name);if(it.kind==='qitem')return SIDEQ[it.q].bucket&&!SIDEQ[it.q].noFill&&!it.n?tr('Tuščias kibiras','Empty bucket'):tx(SIDEQ[it.q].item);if(it.kind==='tmap')return tr('Slaptas žemėlapis','Secret Map');if(it.kind==='gdrecipe')return'📜 '+tr(GDR_NAME[it.part][0],GDR_NAME[it.part][1])+' '+tr('receptas','recipe');if(it.kind==='xpscroll')return tr('Išminties ritinys (+30% patirties, 1 val.)','Scroll of Wisdom (+30% XP, 1 h)');if(isScroll(it))return tx(SCROLLS[it.kind].name);if(isPot(it))return it.kind==='potHP2'?tr('Didysis gyvybės eliksyras','Greater Health Potion'):it.kind==='potMP2'?tr('Didysis manos eliksyras','Greater Mana Potion'):it.kind==='potHP'?tr('Gyvybės eliksyras','Health Potion'):tr('Manos eliksyras','Mana Potion');let n;
+function itemName(it){if(it.curse==='egle')return tx(['Eglės klumpės',"Eglė's Clogs"]);if(it.unique==='eternal')return tx(['Amžinybės pakabukas','Pendant of Eternity'])+(it.plus?' +'+it.plus:'');if(it.unique==='baubas')return tx(['Baubo žiedas','Ring of Baubas'])+(it.plus?' +'+it.plus:'');if(it.unique==='warden')return tx(['Amžinojo Sargo žiedas','Ring of the Eternal Warden'])+(it.plus?' +'+it.plus:'');if(it.unique==='devil')return tx(['Velnio Akmuo',"Devil's Stone"])+(it.plus?' +'+it.plus:'');if(it.unique==='slibinas')return tx(['Slibino Širdis',"Dragon's Heart"])+(it.plus?' +'+it.plus:'');if(it.unique==='zgoat')return tx(['Užmaršties Akmuo','Stone of Oblivion'])+(it.plus?' +'+it.plus:'');if(it.unique==='gdb4')return tx(['Ugnikalnio Širdis','Heart of the Volcano'])+(it.plus?' +'+it.plus:'');if(it.unique==='aukstejas')return tx(['Aukščiausiojo Palaima','Blessing of the Highest One'])+(it.plus?' +'+it.plus:'');if(it.kind==='mat')return tx(MATS[it.mat].name);if(it.kind==='qitem')return SIDEQ[it.q].bucket&&!SIDEQ[it.q].noFill&&!it.n?tr('Tuščias kibiras','Empty bucket'):tx(SIDEQ[it.q].item);if(it.kind==='tmap')return tr('Slaptas žemėlapis','Secret Map');if(it.kind==='gdrecipe')return'📜 '+tr(GDR_NAME[it.part][0],GDR_NAME[it.part][1])+' '+tr('receptas','recipe');if(it.kind==='xpscroll')return tr('Išminties ritinys (+30% patirties, 1 val.)','Scroll of Wisdom (+30% XP, 1 h)');if(isScroll(it))return tx(SCROLLS[it.kind].name);if(isPot(it))return it.kind==='potHP2'?tr('Didysis gyvybės eliksyras','Greater Health Potion'):it.kind==='potMP2'?tr('Didysis manos eliksyras','Greater Mana Potion'):it.kind==='potHP'?tr('Gyvybės eliksyras','Health Potion'):tr('Manos eliksyras','Mana Potion');let n;
   if(it.kind==='weapon')n=tx(it.starter?STARTER[it.cls]:WNAMES[it.cls][it.tier]);
   else if(isJewel(it))n=LANG==='en'?TIERS[it.tier].set[1]+' '+SLOT_N[it.kind][1]:TIERS[it.tier].set[0]+' '+SLOT_N[it.kind][0].toLowerCase();
   else n=LANG==='en'?TIERS[it.tier].set[1]+' '+SLOT_N[it.kind][1]:TIERS[it.tier].set[0]+' '+SLOT_N[it.kind][0].toLowerCase();
@@ -1103,11 +1103,12 @@ function itemPower(it){const p=it.plus;
   if(it.kind==='weapon'){let v=it.starter?3:7+it.tier*9+(it.tier>=12?(it.tier-11)*14:0)+(it.goat?25:0);v+=Math.min(p,3)*2+Math.max(0,Math.min(p,10)-3)*4+Math.max(0,p-10)*7;v=Math.round(v*rarMul(it,1.2));return v;}
   if(it.kind==='ring'){let v=3+it.tier*4+p;v=Math.round(v*rarMul(it,1.25));return v;}
   if(it.kind==='amulet'&&it.unique==='eternal')return 60+p*3;
+  if(it.kind==='amulet'&&it.unique&&UNIQ_AM[it.unique])return UNIQ_AM[it.unique].hpB+UNIQ_AM[it.unique].hpP*p;
   if(it.kind==='amulet'&&it.unique)return 30+p*2;
   if(it.kind==='amulet'){let v=3+it.tier*2+p;v=Math.round(v*rarMul(it,1.25));return v;}
   if(it.kind==='waist'){let v=3+it.tier*2+p;v=Math.round(v*rarMul(it,1.25));return v;}
   let v=3+it.tier*4+(it.tier>=12?(it.tier-11)*6:0)+p*2+Math.max(0,p-6)*3;v=Math.round(v*rarMul(it,1.25));return v;}
-const amuletDmg=it=>it.unique==='eternal'?35+it.plus*2:it.unique?18+it.plus:2+it.tier+Math.floor(it.plus/2);
+const amuletDmg=it=>it.unique==='eternal'?35+it.plus*2:(it.unique&&UNIQ_AM[it.unique])?UNIQ_AM[it.unique].dmgB+UNIQ_AM[it.unique].dmgP*it.plus:it.unique?18+it.plus:2+it.tier+Math.floor(it.plus/2);
 const beltDef=it=>2+it.tier+Math.floor(it.plus/2);
 function sellPrice(it){return sellPrice1(it)*(isScroll(it)?(it.n||1):1);}
 function sellPrice1(it){if(it.curse==='egle')return 0;if(it.unique)return 100000;if(it.kind==='mat'&&MATS[it.mat]&&MATS[it.mat].z)return(it.n||1)*(it.mat==='zess'?400:120);if(it.kind==='mat')return(it.n||1)*({leather:4,thread:3,cloth:6,ore:10,essence:25,venom:5,fang:8,bone:12,crystal:20,soul:30,feather:35,ember:40,gwood:3,gstone:6,gfish:8,gherb:5}[it.mat]||5);if(it.kind==='qitem')return 0;if(it.kind==='gdrecipe')return(P.gdrec&&P.gdrec[it.part])?200:0;if(it.kind==='tmap')return 40;if(it.kind==='xpscroll')return 500;if(isScroll(it))return Math.round(SCROLLS[it.kind].price/10);if(it.starter)return 5;
@@ -1399,6 +1400,25 @@ function drawStars(){const R=mulberry32(99);for(let i=0;i<220;i++){const x=((R()
 function makeBaubasRing(){const it=makeItem('ring',11);it.unique='baubas';it.stat={knight:'str',wizard:'ene',elf:'agi',shaman:'ene'}[P.cls]||'str';it.plus=rint(0,3);return it;}
 function makeWardenRing(){const it=makeItem('ring',12);it.unique='warden';it.stat={knight:'str',wizard:'ene',elf:'agi',shaman:'ene'}[P.cls]||'str';it.plus=rint(0,3);return it;}
 function makeDevilStone(){const it=makeItem('amulet',7);it.unique='devil';return it;}
+/* Unikalių amuletų grandinė – kiekvienas kitas atspindi stipresnį nugalėtą bosą (2026-12-23). */
+const UNIQ_AM={
+  devil:{tier:7,hpB:30,hpP:2,dmgB:18,dmgP:1,crit:.08},
+  slibinas:{tier:9,hpB:42,hpP:2,dmgB:24,dmgP:1,crit:.10},
+  zgoat:{tier:11,hpB:55,hpP:3,dmgB:30,dmgP:1,crit:.12},
+  gdb4:{tier:13,hpB:70,hpP:3,dmgB:38,dmgP:2,crit:.14},
+  aukstejas:{tier:15,hpB:86,hpP:4,dmgB:46,dmgP:2,crit:.16}
+};
+function makeDragonHeart(){const it=makeItem('amulet',UNIQ_AM.slibinas.tier);it.unique='slibinas';return it;}
+function makeOblivionStone(){const it=makeItem('amulet',UNIQ_AM.zgoat.tier);it.unique='zgoat';return it;}
+function makeVolcanoHeart(){const it=makeItem('amulet',UNIQ_AM.gdb4.tier);it.unique='gdb4';return it;}
+function makeHighestBlessing(){const it=makeItem('amulet',UNIQ_AM.aukstejas.tier);it.unique='aukstejas';return it;}
+const UNIQ_AM_TXT={
+  devil:['Sakoma, kad jame įkalinta paties Velnio dalis…','They say a fragment of the Devil himself is trapped inside…'],
+  slibinas:['Kaltas iš širdies būtybės, kadaise saugojusios ribą tarp gyvenimo ir mirties.',"Forged from the heart of a creature that once guarded the border between life and death."],
+  zgoat:['Jame įstrigo dalelė to, ką Praamžius kadaise pamiršo – ir niekada daugiau nepamirš.',"A fragment of what Praamžius once forgot is trapped inside – and will never be forgotten again."],
+  gdb4:['Iškaltas iš Ugnikalnio Valdovo širdies, vis dar alsuojantis karščiu.',"Forged from the heart of the Lord of the Volcano, still breathing with heat."],
+  aukstejas:['Paties Aukščiausiojo palaiminimas – didžiausio žygdarbio šiame pasaulyje atlygis.',"The blessing of the Highest One himself – the reward for the greatest feat in this world."]
+};
 
 /* ================= POŽEMIAI ================= */
 const DS=48;
@@ -1858,7 +1878,7 @@ function stats(){const c=CLASSES[P.cls],T=talentSum();let w=0,def=0,crit=.05+T.c
   const B={str:0,agi:0,vit:0,ene:0},GEMS={};let jHp=0,jDmg=0,jDef=0;
   for(const k of SLOTS){const it=P.eq[k];if(!it)continue;if(k==='weapon'){w+=itemPower(it);if(it.plus>=10)crit+=.03;if(it.sock)for(const g of it.sock)if(g){const b=gemBase(g);GEMS[b]=(GEMS[b]||0)+gemWeight(gemLvl(g));}}else if(it.kind==='ring')B[it.stat]+=itemPower(it);else if(it.kind==='amulet'){jHp+=itemPower(it)/100;jDmg+=amuletDmg(it)/100;}else if(it.kind==='waist'){jHp+=itemPower(it)/100;jDef+=beltDef(it)/100;}else{def+=itemPower(it);if(it.sock)for(const g of it.sock)if(g){const sb=gemBase(g);if(B[sb]!=null)B[sb]+=STAT_GEM_VAL[gemLvl(g)];}}}
   const STR=P.str+B.str,AGI=P.agi+B.agi,VIT=P.vit+B.vit,ENE=P.ene+B.ene;
-  const st=setTier();if(st!==null)def=def*1.15;if(P.eq.amulet&&P.eq.amulet.unique==='devil')crit+=.08;
+  const st=setTier();if(st!==null)def=def*1.15;if(P.eq.amulet&&P.eq.amulet.unique&&UNIQ_AM[P.eq.amulet.unique])crit+=UNIQ_AM[P.eq.amulet.unique].crit;
   let mn,mx;if(P.cls==='knight'){mn=STR/6;mx=STR/4;}else if(P.cls==='wizard'){mn=ENE/9;mx=ENE/4;}else if(P.cls==='shaman'){mn=ENE/11+VIT/16;mx=ENE/5+VIT/10;}else{mn=STR/14+AGI/7;mx=STR/8+AGI/4;}
   const hasRing=u=>(P.eq.ring1&&P.eq.ring1.unique===u)||(P.eq.ring2&&P.eq.ring2.unique===u);
   const bf=P.buffs||{},bd=(bf.dmg?bf.dmg.v:0)+(bf.ldmg?bf.ldmg.v:0)+(bf.bdmg?bf.bdmg.v:0)+(P.tattoo?.25:0)+(hasRing('baubas')?.15:0),bdef=(bf.def?bf.def.v:0)+(bf.ldef?bf.ldef.v:0)+(bf.bdef?bf.bdef.v:0)+(hasRing('warden')?.15:0),bspd=(bf.lspd?bf.lspd.v:0)+(bf.bspd?bf.bspd.v:0);
@@ -2025,7 +2045,7 @@ function znLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,zi=m.t.zi,zb=m.t.zb
     drops.push({kind:'mat',mat:'zess',amount:rint(3,6)*(zb>=2?3:1)});for(let k=0;k<(zb>=2?3:1);k++)drops.push({id:ITEMID++,kind:rnd()<.5?'zscrollW':'zscrollA'});
     if(zb===2&&rnd()<.25){drops.push(makeWardenRing());setTimeout(()=>banner(tr('AMŽINOJO SARGO ŽIEDAS!','RING OF THE ETERNAL WARDEN!'),tr('Galingiausias gynybos žiedas žaidime iškrito!','The mightiest defensive ring in the game has dropped!'),'#7fffe8'),2400);}
     if(zb===3&&rnd()<.2){drops.push({id:ITEMID++,kind:'boarm'});setTimeout(()=>banner('🐗 '+tr('ŠERNO BALNAS!','BOAR SADDLE!'),tr('Pakelk jį – galėsi joti šernu (+25% greičio)','Pick it up – you can ride a boar (+25% speed)'),'#ffb07a'),2400);}
-    if(zb===4){const w=makeItem('weapon',15,P?P.cls:'knight');w.exc=true;w.plus=5;w.goat=1;drops.push(w);setTimeout(()=>banner('🐐 GOAT 🐐',tr('Praamžius nugalėtas! Geriausias ginklas žaidime – tavo.','Praamžius is defeated! The best weapon in the game is yours.'),'#ffffff'),2400);}}
+    if(zb===4){const w=makeItem('weapon',15,P?P.cls:'knight');w.exc=true;w.plus=5;w.goat=1;drops.push(w);setTimeout(()=>banner('🐐 GOAT 🐐',tr('Praamžius nugalėtas! Geriausias ginklas žaidime – tavo.','Praamžius is defeated! The best weapon in the game is yours.'),'#ffffff'),2400);if(rnd()<.12){drops.push(makeOblivionStone());setTimeout(()=>banner(tr('UŽMARŠTIES AKMUO!','STONE OF OBLIVION!'),tr('Unikalus artefaktas iškrito!','A unique artifact has dropped!'),'#6fffe8'),3000);}}}
   // Labai mažas šansas, kad vietoj (ar be) gamybos iš medžiagų iškris paruoštas ginklas/šarvas/žiedas/pakabukas.
   if(rnd()<(boss?.4:el?.05:.012)){const _rd=randomDrop(m.t.lvl,boss||el,true,0,dm);_rd.tier=12+clamp((m.t.zn|0)-1,0,2);addSock(_rd);drops.push(_rd);sfx('enchant_ok');floatText(m.x,m.y,'✨ '+itemName(_rd),itemColor(_rd),15);}
   drops.forEach((it,i)=>{const a=i*2.4+rnd()*6,r=i===0?.25:.5+rnd()*.9;let gx=m.x+Math.cos(a)*r,gy=m.y+Math.sin(a)*r;if(!walkable(gx,gy)){gx=m.x+(rnd()-.5)*.4;gy=m.y+(rnd()-.5)*.4;}ground.push({id:ITEMID++,item:it,x:gx,y:gy,t:0});
@@ -2042,6 +2062,7 @@ function gdLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,gi=m.t.gi,gb=m.t.gd
   if(rnd()<(el?.15:.03)*dm)drops.push({kind:rnd()<.6?'potHP2':'potMP2'});
   if(rnd()<(boss?1:el?.25:.05)*dm)drops.push({id:ITEMID++,kind:['gemIce','gemFire','gemShock','gemStr','gemAgi','gemVit','gemEne'][rint(0,6)]});
   if(boss&&m.type==='gdb1'&&rnd()<.2){drops.push(makeEternal());setTimeout(()=>banner(tr('AMŽINYBĖS PAKABUKAS!','PENDANT OF ETERNITY!'),tr('Galingiausias pakabukas žaidime iškrito!','The mightiest pendant in the game has dropped!'),'#ffe9a0'),2400);}
+  if(boss&&(m.type==='gdb4'||m.type==='gdb4s')&&rnd()<.12){drops.push(makeVolcanoHeart());setTimeout(()=>banner(tr('UGNIKALNIO ŠIRDIS!','HEART OF THE VOLCANO!'),tr('Unikalus artefaktas iškrito!','A unique artifact has dropped!'),'#ff6a3a'),2400);}
   if(boss){const base=g*5+1,n=6;for(let k=0;k<n;k++){const mi=base+rint(0,4);drops.push({kind:'mat',mat:'gm'+mi,amount:rint(3,6)});}
     if(rnd()<.2){const left=GDREC_KINDS.filter(k=>!(P.gdrec&&P.gdrec[k]));const part=(left.length?left:GDREC_KINDS)[rint(0,(left.length?left:GDREC_KINDS).length-1)];drops.push({id:ITEMID++,kind:'gdrecipe',part});}}
   // Labai mažas šansas, kad vietoj (ar be) gamybos iš medžiagų iškris paruoštas ginklas/šarvas/žiedas/pakabukas.
@@ -2060,7 +2081,7 @@ function dropLoot(m){if(m.t.gd){gdLoot(m);return;}if(m.t.zn){znLoot(m);return;}i
   if(rnd()<.0004*(rare?30:el?10:1))drops.push({id:ITEMID++,kind:rnd()<.5?'bscrollW':'bscrollA'});
   if(L>=40&&rnd()<(boss?.3:rare?.12:el?.035:.004))drops.push({id:ITEMID++,kind:['gemIce','gemFire','gemShock','gemStr','gemAgi','gemVit','gemEne'][rint(0,6)]});
   if(L>=80&&rnd()<(boss?.25:rare?.08:el?.02:.0015))drops.push({id:ITEMID++,kind:rnd()<.5?'lscrollW':'lscrollA'});
-  if(boss){drops.push(randomDrop(L,true,rl,an,dgm));if(m.type==='slibinas'){const a=randomDrop(L,true,true,2,dgm),b=randomDrop(L,true,true,2,dgm);a.plus=rint(3,6);b.plus=rint(3,6);drops.push(a,b,{id:ITEMID++,kind:'sscrollW'},{id:ITEMID++,kind:'sscrollA'});}if(m.type==='velnias'){const x=randomDrop(L,true,true,0,dgm);x.plus=rint(3,5);drops.push(x,{id:ITEMID++,kind:'bscrollA'});}
+  if(boss){drops.push(randomDrop(L,true,rl,an,dgm));if(m.type==='slibinas'){const a=randomDrop(L,true,true,2,dgm),b=randomDrop(L,true,true,2,dgm);a.plus=rint(3,6);b.plus=rint(3,6);drops.push(a,b,{id:ITEMID++,kind:'sscrollW'},{id:ITEMID++,kind:'sscrollA'});if(rnd()<.12){drops.push(makeDragonHeart());setTimeout(()=>banner(tr('SLIBINO ŠIRDIS!',"DRAGON'S HEART!"),tr('Unikalus artefaktas iškrito!','A unique artifact has dropped!'),'#ff8a3a'),2600);}}if(m.type==='velnias'){const x=randomDrop(L,true,true,0,dgm);x.plus=rint(3,5);drops.push(x,{id:ITEMID++,kind:'bscrollA'});}
     if(m.type==='baubas'&&rnd()<.15){drops.push(makeBaubasRing());setTimeout(()=>banner(tr('BAUBO ŽIEDAS!','RING OF BAUBAS!'),tr('Galingiausias žiedas žaidime iškrito!','The most powerful ring in the game has dropped!'),'#ff7a3a'),2600);}if((m.type==='boss'&&rnd()<.03)||(m.type==='velnias'&&rnd()<.10)){drops.push(makeDevilStone());banner(tr('VELNIO AKMUO!',"DEVIL'S STONE!"),tr('Unikalus artefaktas iškrito!','A unique artifact has dropped!'),'#ff3b3b');}drops.push({id:ITEMID++,kind:'scrollW'},{id:ITEMID++,kind:'scrollA'});if(rnd()<.3)drops.push({id:ITEMID++,kind:rnd()<.5?'bscrollW':'bscrollA'});}
   drops.forEach((it,i)=>{const a=i*2.4+rnd()*6,r=i===0?.25:.5+rnd()*.8;let gx=m.x+Math.cos(a)*r,gy=m.y+Math.sin(a)*r;if(!walkable(gx,gy)){gx=m.x+(rnd()-.5)*.4;gy=m.y+(rnd()-.5)*.4;}ground.push({id:ITEMID++,item:it,x:gx,y:gy,t:0});
     if(it.kind==='lbuff')log(tr('Iškrito palaima: ','A blessing dropped: ')+LOOTBUFF[it.b].ico+' '+tx(LOOTBUFF[it.b].n),LOOTBUFF[it.b].col);
@@ -5628,6 +5649,7 @@ function nzLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,g=(m.t.nzg|0)-1,dm=
   if(rnd()<(el?.15:.03)*dm)drops.push({kind:rnd()<.6?'potHP2':'potMP2'});
   if(rnd()<(boss?1:el?.25:.05)*dm)drops.push({id:ITEMID++,kind:['gemIce','gemFire','gemShock','gemStr','gemAgi','gemVit','gemEne'][rint(0,6)]});
   if(boss){const base=g*5+1,n=6;for(let k=0;k<n;k++){const mi=base+rint(0,4);drops.push({kind:'mat',mat:'nm'+mi,amount:rint(4,8)});}}
+  if(boss&&m.type==='aukstejas'&&rnd()<.12){drops.push(makeHighestBlessing());setTimeout(()=>banner(tr('AUKŠČIAUSIOJO PALAIMA!','BLESSING OF THE HIGHEST ONE!'),tr('Galingiausias artefaktas žaidime iškrito!','The mightiest artifact in the game has dropped!'),'#ffe9a0'),2400);}
   if(rnd()<(boss?.4:el?.05:.012)){const _rd=randomDrop(m.t.lvl,boss||el,true,0,dm);_rd.tier=NZT0+g;addSock(_rd);drops.push(_rd);sfx('enchant_ok');floatText(m.x,m.y,'✨ '+itemName(_rd),itemColor(_rd),15);}
   drops.forEach((it,i)=>{const a=i*2.4+rnd()*6,r=i===0?.25:.5+rnd()*.9;let gx=m.x+Math.cos(a)*r,gy=m.y+Math.sin(a)*r;if(!walkable(gx,gy)){gx=m.x+(rnd()-.5)*.4;gy=m.y+(rnd()-.5)*.4;}ground.push({id:ITEMID++,item:it,x:gx,y:gy,t:0});
     if(it.tier!==undefined||isScroll(it))log(tr('Iškrito: ','Dropped: ')+itemName(it),itemColor(it));});}
@@ -6556,7 +6578,11 @@ const ACH=[
   ['set','🛡️',['Pilnas komplektas','Full Set'],['Dėvėkite pilną vieno komplekto rinkinį','Wear a full armor set'],()=>setTier()!==null],
   ['p10','🔥',['Ugninis ginklas','Blazing Weapon'],['Turėkite +10 ginklą','Own a +10 weapon'],()=>hasItem(it=>it.kind==='weapon'&&it.plus>=10)],
   ['p16','🌈',['Tobulybė','Perfection'],['Turėkite +16 ginklą','Own a +16 weapon'],()=>hasItem(it=>it.kind==='weapon'&&it.plus>=16)],
-  ['devil','💎',['Velnio Akmuo','The Devil’s Stone'],['Gaukite unikalų artefaktą Velnio Akmuo','Obtain the unique Devil’s Stone'],()=>hasItem(it=>it.unique==='devil')]];
+  ['devil','💎',['Velnio Akmuo','The Devil’s Stone'],['Gaukite unikalų artefaktą Velnio Akmuo','Obtain the unique Devil’s Stone'],()=>hasItem(it=>it.unique==='devil')],
+  ['slibinas_am','🔥',['Slibino Širdis','Dragon’s Heart'],['Gaukite unikalų artefaktą Slibino Širdis','Obtain the unique Dragon’s Heart'],()=>hasItem(it=>it.unique==='slibinas')],
+  ['zgoat_am','🌫️',['Užmaršties Akmuo','Stone of Oblivion'],['Gaukite unikalų artefaktą Užmaršties Akmuo','Obtain the unique Stone of Oblivion'],()=>hasItem(it=>it.unique==='zgoat')],
+  ['gdb4_am','🌋',['Ugnikalnio Širdis','Heart of the Volcano'],['Gaukite unikalų artefaktą Ugnikalnio Širdis','Obtain the unique Heart of the Volcano'],()=>hasItem(it=>it.unique==='gdb4')],
+  ['aukstejas_am','👑',['Aukščiausiojo Palaima','Blessing of the Highest One'],['Gaukite galingiausią artefaktą žaidime – Aukščiausiojo Palaima','Obtain the mightiest artifact in the game – the Blessing of the Highest One'],()=>hasItem(it=>it.unique==='aukstejas')]];
 let achT=0;
 function checkAch(dt){achT+=dt;if(achT<1)return;achT=0;if(!P.ach)P.ach={};for(const[id,ico,nm]of ACH){if(P.ach[id])continue;const a=ACH.find(x=>x[0]===id);let ok=false;try{ok=a[4]();}catch(e){}
   if(ok){P.ach[id]=Date.now();banner('🏅 '+tr('Pasiekimas: ','Achievement: ')+tx(nm),'',`#ffd86a`);log('🏅 '+tr('Naujas pasiekimas: ','New achievement: ')+ico+' '+tx(nm),'#ffd86a');sfx('quest');refreshAch();save();break;}}}
@@ -7062,7 +7088,7 @@ function itemTip(it,shop){if(it.curse==='egle')return`<img src="${iconURL(it)}" 
     if(it.kind==='ring')h+=it.stat?`<div>+${itemPower(it)} ${tx(STAT_N[it.stat])}</div>${statUseless(it.stat)?`<div style="color:#ff9a6a">⚠ ${tr('Ši savybė jūsų klasei ('+tx(CLASSES[P.cls].name)+') nieko neduoda','This stat does nothing for your class ('+tx(CLASSES[P.cls].name)+')')}</div>`:''}`:`<div>+${itemPower(it)} ${tr('atsitiktinės statistikos','to a random stat')}</div>`;
     if(it.kind==='ring'){if(it.plus)h+=`<div class="sub2">${tr('iš jų pliusas','of which enchant')} +${it.plus}: <span style="color:#9cff9c">+${itemPower(it)-itemPower(Object.assign({},it,{plus:0}))}</span></div>`;}
     else if(it.kind==='waist')h+=`<div>+${itemPower(it)}% ${tr('gyvybės','health')}</div><div>+${beltDef(it)}% ${tr('gynybos','defense')}</div>`+(it.plus?`<div class="sub2">${tr('iš jų pliusas','of which enchant')} +${it.plus}: <span style="color:#9cff9c">+${itemPower(it)-itemPower(Object.assign({},it,{plus:0}))}% ${tr('gyvybės','health')}, +${beltDef(it)-beltDef(Object.assign({},it,{plus:0}))}% ${tr('gynybos','defense')}</span></div>`:'')
-    else h+=`<div>+${itemPower(it)}% ${tr('gyvybės','health')}</div><div>+${amuletDmg(it)}% ${tr('žalos','damage')}</div>`+(it.plus?`<div class="sub2">${tr('iš jų pliusas','of which enchant')} +${it.plus}: <span style="color:#9cff9c">+${itemPower(it)-itemPower(Object.assign({},it,{plus:0}))}% ${tr('gyvybės','health')}, +${amuletDmg(it)-amuletDmg(Object.assign({},it,{plus:0}))}% ${tr('žalos','damage')}</span></div>`:'')+(it.unique==='devil'?`<div style="color:#ff5a3a;font-weight:700">${tr('Unikalus artefaktas','Unique artifact')}: +8% ${tr('kritinio smūgio','critical strike')}</div><div class="sub2">${tr('Sakoma, kad jame įkalinta paties Velnio dalis…','They say a fragment of the Devil himself is trapped inside…')}</div>`:'')+(it.unique==='eternal'?`<div style="color:#ffe9a0;font-weight:700">${tr('Unikalus pakabukas','Unique pendant')}: ${tr('galingiausias pakabukas žaidime','the mightiest pendant in the game')}</div><div class="sub2">${tr('Nukaltas Akmeninių katakombų gelmėse, saugantis didžiulį gyvybės kiekį.',"Forged deep in the Marble Catacombs, holding a vast reserve of life.")}</div>`:'');
+    else h+=`<div>+${itemPower(it)}% ${tr('gyvybės','health')}</div><div>+${amuletDmg(it)}% ${tr('žalos','damage')}</div>`+(it.plus?`<div class="sub2">${tr('iš jų pliusas','of which enchant')} +${it.plus}: <span style="color:#9cff9c">+${itemPower(it)-itemPower(Object.assign({},it,{plus:0}))}% ${tr('gyvybės','health')}, +${amuletDmg(it)-amuletDmg(Object.assign({},it,{plus:0}))}% ${tr('žalos','damage')}</span></div>`:'')+((it.unique&&UNIQ_AM[it.unique])?`<div style="color:#ff5a3a;font-weight:700">${tr('Unikalus artefaktas','Unique artifact')}: +${Math.round(UNIQ_AM[it.unique].crit*100)}% ${tr('kritinio smūgio','critical strike')}</div><div class="sub2">${tr(...(UNIQ_AM_TXT[it.unique]||['','']))}</div>`:'')+(it.unique==='eternal'?`<div style="color:#ffe9a0;font-weight:700">${tr('Unikalus pakabukas','Unique pendant')}: ${tr('galingiausias pakabukas žaidime','the mightiest pendant in the game')}</div><div class="sub2">${tr('Nukaltas Akmeninių katakombų gelmėse, saugantis didžiulį gyvybės kiekį.',"Forged deep in the Marble Catacombs, holding a vast reserve of life.")}</div>`:'');
     {const rl=rarLvl(it);if(rl>=1){const pct=Math.round((rarMul(it,1.25)-1)*100);h+=`<div style="color:${RARITY_INFO[rl].col}">${tx(RARITY_INFO[rl].n)} ${tr('daiktas','item')}: +${pct}%</div>`;}}
     if(it.plus<MAXA)h+=`<div style="color:#c9a45c">${tr('Kito pliuso sėkmė','Next enchant chance')}: ${Math.round(enchantChance(it.plus)*100)}% (${tr('šarvų ritinys','armor scroll')})</div>`;
     const rq=reqLvl(it);h+=`<div style="color:${P.lvl>=rq?'#bbb':'#ff6b6b'}">${tr('Reikalingas lygis','Required level')}: ${rq}</div>`;}
