@@ -1291,7 +1291,12 @@ Object.assign(MT,{
   zvoruna:{name:['Žvorūna','Žvorūna, Mistress of the Wilds'],lvl:300,hp:66000000,dmg:[12250,14100],def:530,xp:4700000,spd:2.9,acd:1.5,aggro:10,size:2.5,boss:true,dungeon:true,nzg:2,look:'wolf',hue:115,onHitSlow:1.3,noElite:true,respawn:300},
   lightguard:{name:['Šviesos sargas','Guardian of Light'],lvl:305,hp:364000,dmg:[12100,13900],def:530,xp:185000,spd:2.3,aggro:7,size:1.3,dungeon:true,nzg:3,look:'golem',hue:50,respawn:40},
   aukstejas:{name:['Aukštėjas','Aukštėjas, the Highest One'],lvl:310,hp:78400000,dmg:[13100,15000],def:560,xp:5400000,spd:2.6,acd:1.4,aggro:10,size:2.9,boss:true,dungeon:true,nzg:3,look:'demon',hue:48,noElite:true,respawn:300},
-  nzfinal:{name:['Užmaršties Šešėlis','Shadow of Oblivion'],lvl:315,hp:98000000,dmg:[14500,17000],def:600,xp:6200000,spd:2.6,acd:1.4,aggro:10,size:2.9,boss:true,dungeon:true,nzg:3,look:'giltine',hue:280,noElite:true,respawn:300}});
+  nzfinal:{name:['Užmaršties Šešėlis','Shadow of Oblivion'],lvl:315,hp:98000000,dmg:[14500,17000],def:600,xp:6200000,spd:2.6,acd:1.4,aggro:10,size:2.9,boss:true,dungeon:true,nzg:3,look:'giltine',hue:280,noElite:true,respawn:300},
+  /* Naujas unikalus pagalbininkas – naudoja TIK Užmaršties Šešėlis, niekas kitas žaidime (2026-12-23). */
+  shadelet:{name:['Šešėlio pėdsakas','Shadow Remnant'],lvl:313,hp:420000,dmg:[7200,8600],def:420,xp:95000,spd:3.1,aggro:8,size:.9,dungeon:true,nzg:3,look:'vele',hue:270,respawn:40},
+  /* Sargybinis prieš 6-ąjį bosą – iš esmės tas pats Velnias (pirmasis žaidimo bosas), tik smarkiai
+     sustiprintas, dabar saugantis kelią į Šešėlį. Naudoja tą patį 'velnias' kovos stilių. */
+  vshade:{name:['Velnias, Šešėlio sargas','Devil, Guardian of the Shadow'],lvl:313,hp:21000000,dmg:[13200,15100],def:585,xp:1900000,spd:2.6,acd:1.4,aggro:10,size:2.2,boss:true,dungeon:true,nzg:3,look:'velnias',hue:280,noElite:true,respawn:300}});
 /* Užmaršties zona: kiekvienas lygis gerokai stipresnis – be pagamintos aprangos toliau neprasibrausi */
 (function zoneScale(){const F={1:{hp:1.15,dmg:1.1,def:1.1},2:{hp:1.7,dmg:1.4,def:1.3},3:{hp:2.4,dmg:1.75,def:1.5}},FB={hp:1.6,dmg:1.4,def:1.3};
   for(const k in MT){const t=MT[k];if(!t.realm||!t.zn||t._zs)continue;const f=(k==='zbig'||k==='zraid'||k==='zgoat')?FB:F[t.zn];if(!f)continue;t._zs=1;
@@ -1464,7 +1469,7 @@ const DUNGEONS=[
   {id:'nz3',nz:true,style:'cave',name:['Sutemų menė','Hall of Twilight'],lvl:'285–290',want:[Math.round(NZ_BOSSES[2].x),Math.round(NZ_BOSSES[2].y)],mob:'starwisp',boss:'vakarine',ox:294,oy:108,ds:48,floor:[230,22,16],wall:['#2a2e4a','#141628','#1e2238'],haze:'rgba(100,120,220,.14)'},
   {id:'nz4',nz:true,style:'rooms',name:['Girios properšos','Thickets of the Wilds'],lvl:'295–300',want:[Math.round(NZ_BOSSES[3].x),Math.round(NZ_BOSSES[3].y)],mob:'forestwolf',boss:'zvoruna',ox:294,oy:162,ds:48,floor:[110,26,16],wall:['#2e4a30','#162818','#204020'],haze:'rgba(90,180,110,.12)'},
   {id:'nz5',nz:true,style:'halls',name:['Aukščiausiojo menė','Hall of the Highest'],lvl:'305–310',want:[Math.round(NZ_BOSSES[4].x),Math.round(NZ_BOSSES[4].y)],mob:'lightguard',boss:'aukstejas',ox:294,oy:216,ds:48,floor:[46,55,22],wall:['#6a5a3a','#36301e','#4e4430'],haze:'rgba(255,220,140,.16)'},
-  {id:'nz6',nz:true,nz6:true,style:'cave',name:['Užmaršties gelmė','Depths of Oblivion'],lvl:'310–315',want:[Math.round(NZ_BOSSES[5].x),Math.round(NZ_BOSSES[5].y)],mob:'starwisp',boss:'nzfinal',ox:294,oy:270,ds:48,floor:[260,18,14],wall:['#241c38','#120e1c','#1c1630'],haze:'rgba(140,80,230,.18)'}];
+  {id:'nz6',nz:true,nz6:true,style:'cave',name:['Užmaršties gelmė','Depths of Oblivion'],lvl:'310–315',want:[Math.round(NZ_BOSSES[5].x),Math.round(NZ_BOSSES[5].y)],mob:'starwisp',boss:'nzfinal',ox:294,oy:270,ds:96,floor:[260,18,14],wall:['#241c38','#120e1c','#1c1630'],haze:'rgba(140,80,230,.18)'}];
 DUNGEONS.forEach((dg,k)=>{if(dg.ox==null){dg.ox=WORLD+6;dg.oy=6+k*(DS+6);}dg.zone={name:dg.name,dungeon:dg};});
 function dunAt(x,y){if(x<WORLD)return null;for(const dg of DUNGEONS){const D=dg.ds||DS;if(x>=dg.ox&&x<dg.ox+D&&y>=dg.oy&&y<dg.oy+D)return dg;}return null;}
 const inDun=()=>!!(P&&P.x>=WORLD&&!inAN(P.x,P.y)&&!inZN(P.x,P.y)&&!inGD(P.x,P.y));
@@ -1716,7 +1721,9 @@ function drawDecor(t,x,y){const[cx0,cy0]=toScreen(x+.5,y+.5);if(cx0<-60||cx0>W+6
     for(let k=0;k<5;k++)link(-5,-28+k*6.2,k%2?0:1.5708);for(let k=0;k<5;k++)link(5,-26+k*6.2,k%2?1.5708:0);}
   ctx.restore();}
 (function populateDungeons(){DUNGEONS.forEach(dg=>{dg.rooms.forEach((r,i)=>{if(i===0)return;const last=i===dg.rooms.length-1;
-  if(last){spawnMonster(dg.boss,r.c.x+.5,r.c.y+.5);}
+  if(last){spawnMonster(dg.boss,r.c.x+.5,r.c.y+.5);
+    /* Prieš 6-ąjį bosą saugo 2 sustiprinti Velniai – sargybiniai sunkesni nei įprastas šios zonos mobas (2026-12-23). */
+    if(dg.id==='nz6'){const gr=dg.rooms[dg.rooms.length-2]||r;for(const[ddx,ddy]of[[-2,0],[2,0]]){const gx=Math.floor(gr.c.x)+ddx,gy=Math.floor(gr.c.y)+ddy;if(walkable(gx,gy))spawnMonster('vshade',gx+.5,gy+.5);}}}
   const n=!dg.mob?0:last?1:2;for(let k=0;k<n;k++){const x=r.x+1+Math.floor(hash(i*7+k,r.x)*(r.w-2)),y=r.y+1+Math.floor(hash(r.y,i*5+k)*(r.h-2));if(walkable(x,y))spawnMonster(dg.mob,x+.5,y+.5);}});});})();
 function enterDungeon(dg,lvl){setTimeout(adBreak,50);sfx('portal');P.x=dg.start.x;P.y=dg.start.y;P.path=[];P.target=null;P.tpCd=1.5;effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:.9,col:'#a46cf0'});
   if(!dg.raid){dg.curLvl=clamp(lvl|0,1,dgMaxUnlocked(dg.id));for(const m of monsters)if(dunAt(m.sx,m.sy)===dg){m.dgLvl=dg.curLvl;if(!m.dead)rollElite(m);}}
@@ -4468,6 +4475,9 @@ function bHurt(m,pct,o){o=o||{};const d=Math.round(S.maxHp*pct*(m.dmgMul||1)*(1-
   if(o.knock)bKnock(m,o.knock);if(P.hp<=0){P.hp=1;playerHit(m);}}
 function bZone(m,x,y,r,warn,pct,o){o=o||{};effects.push({type:'firezone',x,y,t:0,dur:warn,r,col:o.col});try{partyZone(m,x,y,r,warn,pct,o);}catch(e){}
   setTimeout(()=>{if(!P||m.dead||(!o.remote&&m.state!=='chase'))return;effects.push({type:'smash',x,y,t:0,dur:.5});sfx('hit');if(!P.dead&&dist(P.x,P.y,x,y)<r)bHurt(m,pct,o);if(o.then)o.then();},warn*1000);}
+/* Ilgai išsilaikanti "degančios žemės" dėmė – pakartotinai iššaukia bZone tame pačiame taške,
+   todėl vieta realiai lieka pavojinga kelias sekundes, o ne tik viena akimirką (2026-12-23). */
+function bHazard(m,x,y,r,n,gap,o){for(let k=0;k<n;k++)setTimeout(()=>{if(!m.dead&&m.state==='chase')bZone(m,x,y,r,.6,o.pct||.05,o);},k*gap*1000);}
 function bKnock(m,dd){let dx=P.x-m.x,dy=P.y-m.y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;for(let s=0;s<dd;s+=.25){const nx=P.x+dx*.25,ny=P.y+dy*.25;if(!walkable(nx,ny)||inTown(nx,ny))break;P.x=nx;P.y=ny;}P.path=[];}
 function bPull(m){let dx=P.x-m.x,dy=P.y-m.y;const d=Math.hypot(dx,dy)||1;for(const k of [1.2,1.6,2,.8]){const x=m.x+dx/d*k,y=m.y+dy/d*k;if(walkable(x,y)){P.x=x;P.y=y;P.path=[];effects.push({type:'buff',x,y,t:0,dur:.6,col:'#9a5aff'});return;}}}
 function bSummon(m,type,n,cap){if(!MT[type])return;let alive=0;for(const x of monsters)if(x.owner===m&&!x.dead)alive++;for(let k=0;k<n&&alive<cap;k++){const a=rnd()*6.283,r=2+rnd()*2;const x=m.x+Math.cos(a)*r,y=m.y+Math.sin(a)*r;if(!walkable(x,y))continue;const s=spawnMonster(type,x,y);s.summon=true;s.owner=m;s.elite=false;s.maxHp=s.hp=s.t.hp;s.respawnT=1e9;s.aggroed=true;s.state='chase';alive++;effects.push({type:'buff',x,y,t:0,dur:.8,col:'#ff5a3a'});}}
@@ -4541,10 +4551,12 @@ function bossTick(m,dt){if(PARTY.proxy||!P)return;
     if(f<.3)once('s2',()=>{bEnrage(m,'a',1.35,1.25,'Aukštėjas atskleidžia visą savo galią!','Aukštėjas reveals his full power!');bSummon(m,'lightguard',3,5);});
     break;
   case'nzfinal':
+    m.fightT=(m.fightT||0)+dt;
     if(m.a1<=0){m.a1=4.5;say('Šešėlio smūgis!','Shadow strike!','#c9a0ff');bZone(m,m.x,m.y,3.8,1,.22,{col:'#8a4aff',knock:3});}
-    if(m.a2<=0){m.a2=7;say('Užmaršties gniaužtai!','Grasp of Oblivion!','#d8c0ff');bZone(m,P.x,P.y,2,1.2,.2,{col:'#8a4aff',dot:4,slow:2});for(const[x,y]of bAround(2,2.6))bZone(m,x,y,1.8,1.2,.16,{col:'#8a4aff'});bHint('nzfinal','Šešėlis šaukiasi užmaršties – violetinis ratas dega ir stabdo, trauk iš jo!','The Shadow calls upon oblivion – the violet circle burns and slows, step out of it!');}
-    if(f<.6)once('s1',()=>{say('Pabuskite, pamirštieji!','Awaken, the forgotten!');bSummon(m,'starwisp',2,4);});
-    if(f<.3)once('s2',()=>{bEnrage(m,'a',1.35,1.25,'Šešėlis prisimena viską, ką prarado!','The Shadow remembers everything it has lost!');bSummon(m,'starwisp',3,5);});
+    if(m.a2<=0){m.a2=9;const ringR=Math.max(1.6,6.5-m.fightT*.035);say('Užmaršties ratas!','Ring of Oblivion!','#d8c0ff');bZone(m,m.x,m.y,ringR,2.2,.24,{col:'#6a1aff'});bHint('nzfinalring','Šešėlio ratas traukiasi link tavęs kuo ilgiau trunka kova – nuo jo nepabėgsi, nugalėk bosą greičiau!','The Shadow\'s ring closes in the longer the fight lasts – you cannot outrun it, defeat the boss faster!');}
+    if(m.a3<=0){m.a3=11;say('Degančios žemės!','Burning ground!','#ff8a3a');for(const[x,y]of bAround(3,3.2))bHazard(m,x,y,1.6,6,1.4,{col:'#ff4a0a',pct:.05});bHint('nzfinalburn','Žemė dega ilgą laiką – nelipk ant oranžinių dėmių, kol jos neužgęsta!','The ground burns for a long time – do not step on the orange patches until they fade!');}
+    if(f<.6)once('s1',()=>{say('Pabuskite, pamirštieji!','Awaken, the forgotten!');bSummon(m,'shadelet',3,5);});
+    if(f<.3)once('s2',()=>{bEnrage(m,'a',1.35,1.25,'Šešėlis prisimena viską, ką prarado!','The Shadow remembers everything it has lost!');bSummon(m,'shadelet',3,6);});
     break;
   case'baubas':{const tg=[];if(!P.dead&&dist(P.x,P.y,m.x,m.y)<22)tg.push({x:P.x,y:P.y});for(const g of PARTY.G||[])if(dist(g.x,g.y,m.x,m.y)<22)tg.push({x:g.x,y:g.y});if(!tg.length)break;
     if(m.jumpT>0){m.jumpT-=dt;break;}
@@ -4555,7 +4567,7 @@ function bossTick(m,dt){if(PARTY.proxy||!P)return;
     if(m.a3<=0){m.a3=12;say('Ugnies žiedas!','Ring of Fire!','#ff3a1a');bZone(m,m.x,m.y,5,1.5,.3,{col:'#ff2a0a',dot:5});}
     if(f<.6){m.a4=(m.a4==null?3:m.a4)-dt;if(m.a4<=0){m.a4=10;say('Meteorai!','Meteors!','#ffcf4a');for(let k=0;k<7;k++){const a=rnd()*6.283,r=2+rnd()*9;bZone(m,m.x+Math.cos(a)*r,m.y+Math.sin(a)*r,2,1.6,.2,{col:'#ffb000',dot:4});}}}
     break;}
-  case'velnias':
+  case'velnias':case'vshade':
     if(m.a1<=0){m.a1=4.5;say('Pragaro ugnis!','Hellfire!','#ff5a3a');for(const[x,y]of [[P.x,P.y]].concat(bAround(4,3.5)))bZone(m,x,y,1.9,1.3,.16,{col:'#ff2a0a',dot:4});}
     if(m.a2<=0){m.a2=10;say('Ateik pas mane!','Come to me!','#ff3a3a');bPull(m);bZone(m,m.x,m.y,3.5,1,.26,{col:'#b0001a'});bHint('velnias','Velnias pritraukia tave – bėk iš rato, kol nesprogo!','The Devil drags you in – run out of the circle before it bursts!');}
     if(f<.5)once('s',()=>{say('Velniūkščiai!','Imps!');bSummon(m,'imp',4,5);});
