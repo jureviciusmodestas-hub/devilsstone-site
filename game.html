@@ -2041,6 +2041,7 @@ function znLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,zi=m.t.zi,zb=m.t.zb
   if(rnd()<(el?.15:.03)*dm)drops.push({kind:rnd()<.6?'potHP2':'potMP2'});
   if(rnd()<(boss?1:el?.25:.05)*dm)drops.push({id:ITEMID++,kind:['gemIce','gemFire','gemShock','gemStr','gemAgi','gemVit','gemEne'][rint(0,6)]});
   if(rnd()<(boss?.5:el?.03:.002))drops.push({id:ITEMID++,kind:rnd()<.5?'lscrollW':'lscrollA'});
+  if(rnd()<(boss?.3:el?.02:.0012)*dm)drops.push({id:ITEMID++,kind:rnd()<.5?'sscrollW':'sscrollA'});
   if(boss){const g=m.t.zn,n=zb>=2?10:6;for(let k=0;k<n;k++){const mi=zb>=2?rint(1,15):(g-1)*5+rint(1,5);drops.push({kind:'mat',mat:'zm'+mi,amount:rint(3,6)});}
     drops.push({kind:'mat',mat:'zess',amount:rint(3,6)*(zb>=2?3:1)});for(let k=0;k<(zb>=2?3:1);k++)drops.push({id:ITEMID++,kind:rnd()<.5?'zscrollW':'zscrollA'});
     if(zb===2&&rnd()<.25){drops.push(makeWardenRing());setTimeout(()=>banner(tr('AMŽINOJO SARGO ŽIEDAS!','RING OF THE ETERNAL WARDEN!'),tr('Galingiausias gynybos žiedas žaidime iškrito!','The mightiest defensive ring in the game has dropped!'),'#7fffe8'),2400);}
@@ -2061,6 +2062,8 @@ function gdLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,gi=m.t.gi,gb=m.t.gd
   if(rnd()<(boss?1:el?.12:.02)*dm)drops.push({id:ITEMID++,kind:rnd()<.5?'zscrollW':'zscrollA'});
   if(rnd()<(el?.15:.03)*dm)drops.push({kind:rnd()<.6?'potHP2':'potMP2'});
   if(rnd()<(boss?1:el?.25:.05)*dm)drops.push({id:ITEMID++,kind:['gemIce','gemFire','gemShock','gemStr','gemAgi','gemVit','gemEne'][rint(0,6)]});
+  if(rnd()<(boss?.5:el?.03:.002)*dm)drops.push({id:ITEMID++,kind:rnd()<.5?'lscrollW':'lscrollA'});
+  if(rnd()<(boss?.3:el?.02:.0012)*dm)drops.push({id:ITEMID++,kind:rnd()<.5?'sscrollW':'sscrollA'});
   if(boss&&m.type==='gdb1'&&rnd()<.2){drops.push(makeEternal());setTimeout(()=>banner(tr('AMŽINYBĖS PAKABUKAS!','PENDANT OF ETERNITY!'),tr('Galingiausias pakabukas žaidime iškrito!','The mightiest pendant in the game has dropped!'),'#ffe9a0'),2400);}
   if(boss&&(m.type==='gdb4'||m.type==='gdb4s')){drops.push(makeVolcanoHeart());setTimeout(()=>banner(tr('UGNIKALNIO ŠIRDIS!','HEART OF THE VOLCANO!'),tr('Unikalus artefaktas iškrito!','A unique artifact has dropped!'),'#ff6a3a'),2400);}
   if(boss){const base=g*5+1,n=6;for(let k=0;k<n;k++){const mi=base+rint(0,4);drops.push({kind:'mat',mat:'gm'+mi,amount:rint(3,6)});}
@@ -5648,6 +5651,8 @@ function nzLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,g=(m.t.nzg|0)-1,dm=
   if(rnd()<(boss?1:el?.12:.02)*dm)drops.push({id:ITEMID++,kind:rnd()<.5?'zscrollW':'zscrollA'});
   if(rnd()<(el?.15:.03)*dm)drops.push({kind:rnd()<.6?'potHP2':'potMP2'});
   if(rnd()<(boss?1:el?.25:.05)*dm)drops.push({id:ITEMID++,kind:['gemIce','gemFire','gemShock','gemStr','gemAgi','gemVit','gemEne'][rint(0,6)]});
+  if(rnd()<(boss?.55:el?.035:.0022)*dm)drops.push({id:ITEMID++,kind:rnd()<.5?'lscrollW':'lscrollA'});
+  if(rnd()<(boss?.35:el?.025:.0015)*dm)drops.push({id:ITEMID++,kind:rnd()<.5?'sscrollW':'sscrollA'});
   if(boss){const base=g*5+1,n=6;for(let k=0;k<n;k++){const mi=base+rint(0,4);drops.push({kind:'mat',mat:'nm'+mi,amount:rint(4,8)});}}
   if(boss&&m.type==='aukstejas'){drops.push(makeHighestBlessing());setTimeout(()=>banner(tr('AUKŠČIAUSIOJO PALAIMA!','BLESSING OF THE HIGHEST ONE!'),tr('Galingiausias artefaktas žaidime iškrito!','The mightiest artifact in the game has dropped!'),'#ffe9a0'),2400);}
   if(rnd()<(boss?.4:el?.05:.012)){const _rd=randomDrop(m.t.lvl,boss||el,true,0,dm);_rd.tier=NZT0+g;addSock(_rd);drops.push(_rd);sfx('enchant_ok');floatText(m.x,m.y,'✨ '+itemName(_rd),itemColor(_rd),15);}
