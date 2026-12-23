@@ -5870,6 +5870,24 @@ const GNODES={wood:genGNodesObj(810401,O_TREE,GNODE_WOOD_PER_TIER,GATHER_TIERS,M
 /* Tam, kad medis po nukirtimo atrodytų nuverstas, o akmuo – suskaldytas, kol laukia atsinaujinimo */
 const GNODE_POS={wood:new Map(),stone:new Map()};
 for(const _t of['wood','stone'])GNODES[_t].forEach((nd,i)=>GNODE_POS[_t].set(Math.floor(nd.x)+'_'+Math.floor(nd.y),i));
+/* PAPILDYTA 2026-12-23: Dausose iki šiol visiškai nebuvo amatų mazgų. Jos medžiai yra dekoratyvūs
+   O_CTREE (ne kertami O_TREE), o žolė – T_RGRASS (ne T_GRASS), tad bendras viso pasaulio generatorius
+   jų ten beveik nerasdavo, net jei sluoksnis būtų atrakintas. Sugeneruojami tikri mazgai, naudojant tą
+   patį lygį (req:30), koks jau taikomas šiame atstume nuo miestelio likusiame žemyne. */
+(function addRealmGNodes(){
+  const RT={req:30,xp:26,amt:3,dur:1.9};
+  const R=mulberry32(81050);
+  const far=(x,y)=>dist(x+.5,y+.5,REALM.start.x,REALM.start.y)>14&&dist(x+.5,y+.5,REALM.boss.x,REALM.boss.y)>13;
+  const freeSpot=()=>{for(let tries=0;tries<4000;tries++){const x=RX+2+Math.floor(R()*(RS-4)),y=RY+2+Math.floor(R()*(RS-4));
+    if(tiles[I(x,y)]!==T_RGRASS||objs[I(x,y)]!==0||!far(x,y))continue;
+    if(GNODES.wood.concat(GNODES.stone).some(nd=>dist(nd.x,nd.y,x+.5,y+.5)<5))continue;return{x,y};}return null;};
+  for(let k=0;k<10;k++){const s=freeSpot();if(!s)break;if(!hasWalkableNeighbor(s.x,s.y))continue;objs[I(s.x,s.y)]=O_TREE;
+    GNODE_POS.wood.set(s.x+'_'+s.y,GNODES.wood.length);GNODES.wood.push({x:s.x+.5,y:s.y+.5,...RT});}
+  for(let k=0;k<8;k++){const s=freeSpot();if(!s)break;if(!hasWalkableNeighbor(s.x,s.y))continue;objs[I(s.x,s.y)]=O_ROCK;
+    GNODE_POS.stone.set(s.x+'_'+s.y,GNODES.stone.length);GNODES.stone.push({x:s.x+.5,y:s.y+.5,...RT});}
+  for(let k=0;k<10;k++){const s=freeSpot();if(!s)break;GNODES.herb.push({x:s.x+.5,y:s.y+.5,...RT});}
+  const pd=freeSpot();if(pd)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const px=pd.x+dx,py=pd.y+dy;if(inRealm(px,py)&&objs[I(px,py)]===0)tiles[I(px,py)]=T_WATER;}
+})();
 function gnodeBrokenAt(type,x,y){const m=GNODE_POS[type];if(!m)return false;const i=m.get(x+'_'+y);return i!==undefined&&!nodeReady(type,i);}
 function nodeReady(type,i){const k=type+'_'+i,t=P.nodeCd&&P.nodeCd[k];return!t||Date.now()-t>=GNODE_RESP*1000;}
 function nodeVisible(type,i){if(!P||P.toolOn!==type||!GATHER_LAYERS.has(layerOf(P.x,P.y)))return false;const nd=nodeAt(type,i);if(!nd)return false;if(P.craft[type].lvl<nd.req)return false;return nodeReady(type,i);}
@@ -7030,10 +7048,14 @@ function drawMiniPlayer(x,y){const dx=P.x-MPH.x,dy=P.y-MPH.y;if(Math.hypot(dx,dy
   const r=6+Math.sin(time*4)*1.5;mctx.strokeStyle='rgba(255,255,255,.55)';mctx.lineWidth=1.5;mctx.beginPath();mctx.arc(x,y,r+3,0,6.283);mctx.stroke();
   mctx.save();mctx.translate(x,y);mctx.rotate(MPH.a);mctx.beginPath();mctx.moveTo(6,0);mctx.lineTo(-4,-4.5);mctx.lineTo(-2,0);mctx.lineTo(-4,4.5);mctx.closePath();mctx.fillStyle='#fff';mctx.strokeStyle='#000';mctx.lineWidth=1.6;mctx.stroke();mctx.fill();mctx.restore();}
 // užduoties tikslas: kur eiti
-const layerOf=(x,y)=>{const d=dunAt(x,y);if(d)return'd'+d.id;if(inAN(x,y))return'an';if(inRealm(x,y))return'r';if(x>=WORLD||y>=WORLD)return'x';return'w';};
+const layerOf=(x,y)=>{const d=dunAt(x,y);if(d)return'd'+d.id;if(inAN(x,y))return'an';if(inRealm(x,y))return'r';if(inZN(x,y))return'zn';if(inGD(x,y))return'gd';if(x>=WORLD||y>=WORLD)return'x';return'w';};
 // Profesijų (medis/akmuo/žolelė/žuvis) mazgai dabar generuojami ir Anapilyje (iki Devyngalvio
 // slibino), tad jų aptikimas/braižymas turi veikti ir ten, ne tik pagrindiniame žemyne.
-const GATHER_LAYERS=new Set(['w','an']);
+// PAPILDYTA 2026-12-23: 'r' (Dausos), 'zn' (Užmaršties žemių laukas) ir 'gd' (Dievų karalystė)
+// anksčiau apskritai nepateko į jokį atpažintą sluoksnį (kriterijai tenkino tik 'd'/'an'/'w', visa kita
+// virsdavo bendru 'x'), tad amatai ten net neatsirasdavo ekrane, nors tų zonų generavimo kodas jau
+// seniai sodina tikrus O_TREE/O_ROCK/T_GRASS plotus – dabar jie tiesiog atrakinami.
+const GATHER_LAYERS=new Set(['w','an','r','zn','gd']);
 function hopTo(tx,ty){if(!P)return null;const pl=layerOf(P.x,P.y);let tl=layerOf(tx,ty);if(pl===tl)return{x:tx,y:ty,hop:false};
   if(pl[0]==='d'){const dg=dunAt(P.x,P.y);const e=dg&&(dg.portal||dg.start);return e?{x:e.x,y:e.y,hop:true}:null;}
   if(tl[0]==='d'){const dg=dunAt(tx,ty);if(!dg||!dg.cave)return null;tx=dg.cave.x+.5;ty=dg.cave.y+.5;tl=layerOf(tx,ty);if(tl===pl)return{x:tx,y:ty,hop:true};}
