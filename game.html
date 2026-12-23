@@ -3625,27 +3625,30 @@ function openXmasSnowman(n){if(!P.xmasGift2026){n.say={txt:tr('Pirmiau aplankyk 
 /* Vaikas piešiamas atskirai nuo drawFolk() – ne tiesiog sumažintas suaugęs (tai atrodytų kaip
    "liliputas"), o su tikra vaikiška proporcija: didelė galva, trumpas kūnelis, trumpos kojytės,
    ir greita "žirklučių" bėgimo animacija vietoj suaugusiojo ėjimo stiliaus. */
-function drawKid(n,cx,cy){ctx.save();ctx.translate(cx,cy);shadow(9,3.6);
+function drawKid(n,cx,cy){ctx.save();ctx.translate(cx,cy);shadow(8,3.2);
   if((n.face||1)<0)ctx.scale(-1,1);
   const run=n.moving?1:0,ph=time*9.5+n.x*2,sw=Math.sin(ph)*run,sw2=Math.sin(ph+Math.PI)*run;
-  const bob=run?Math.abs(Math.cos(ph))*2.1:Math.sin(time*2.2+n.x)*.7;
+  const bob=run?Math.abs(Math.cos(ph))*1.7:Math.sin(time*2.2+n.x)*.6;
   ctx.translate(0,-bob);
-  ctx.strokeStyle='#4a2e18';ctx.lineWidth=3.6;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(-2,-11);ctx.lineTo(-2+sw*5,-1);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(2,-11);ctx.lineTo(2+sw2*5,-1);ctx.stroke();
-  ell(-2+sw*5,-.6,3,1.5,'#3a2414');ell(2+sw2*5,-.6,3,1.5,'#3a2414');
-  poly([-6,-11,6,-11,5,-18,-5,-18],'#3a5a7a');
-  ctx.beginPath();ctx.ellipse(0,-22,7,7.4,0,0,6.283);ctx.fillStyle='#d8603a';ctx.fill();
-  ctx.strokeStyle='#eec9a0';ctx.lineWidth=2.8;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(-6,-26);ctx.lineTo(-6+sw2*4,-19-Math.abs(sw2)*2);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(6,-26);ctx.lineTo(6+sw*4,-19-Math.abs(sw)*2);ctx.stroke();
-  circ(0,-34,9,'#eec9a0');
-  ctx.fillStyle='#6a4a2a';ctx.beginPath();ctx.arc(0,-36,9.4,Math.PI*1.06,Math.PI*1.94);ctx.fill();
-  circ(-6.4,-41,2.6,'#6a4a2a');circ(6.4,-41,2.6,'#6a4a2a');circ(0,-43.4,3,'#6a4a2a');
-  circ(-5,-32,1.7,'rgba(230,140,120,.5)');circ(5,-32,1.7,'rgba(230,140,120,.5)');
-  if((time*.5+n.x)%4.3<.13){ctx.strokeStyle='#2a1a10';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-4.2,-35);ctx.lineTo(-1.6,-35);ctx.moveTo(1.6,-35);ctx.lineTo(4.2,-35);ctx.stroke();}
-  else{circ(-2.8,-35,1.25,'#2a1a10');circ(2.8,-35,1.25,'#2a1a10');circ(-2.4,-35.4,.4,'#fff');circ(3.2,-35.4,.4,'#fff');}
-  ctx.strokeStyle='#8a4a3a';ctx.lineWidth=.9;ctx.beginPath();ctx.arc(0,-31.4,2,.15,Math.PI-.15);ctx.stroke();
+  /* trumpos kojytės – vos 5px, ne 10, kad nebeatrodytų kaip ilgos suaugusio kojos */
+  ctx.strokeStyle='#4a2e18';ctx.lineWidth=3.4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-2,-6);ctx.lineTo(-2+sw*3,-1);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(2,-6);ctx.lineTo(2+sw2*3,-1);ctx.stroke();
+  ell(-2+sw*3,-.6,2.8,1.4,'#3a2414');ell(2+sw2*3,-.6,2.8,1.4,'#3a2414');
+  poly([-5,-6,5,-6,4,-11,-4,-11],'#3a5a7a');
+  /* kūnelis – trumpas, beveik visas po didele galva */
+  ctx.beginPath();ctx.ellipse(0,-14.4,6.6,5.6,0,0,6.283);ctx.fillStyle='#d8603a';ctx.fill();
+  ctx.strokeStyle='#eec9a0';ctx.lineWidth=2.6;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-5.6,-17.4);ctx.lineTo(-5.6+sw2*3,-12-Math.abs(sw2)*1.4);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(5.6,-17.4);ctx.lineTo(5.6+sw*3,-12-Math.abs(sw)*1.4);ctx.stroke();
+  /* didelė galva – dominuoja virš viso kūnelio, kaip ir tikro mažo vaiko */
+  circ(0,-25.6,10.2,'#eec9a0');
+  ctx.fillStyle='#6a4a2a';ctx.beginPath();ctx.arc(0,-27.6,10.6,Math.PI*1.06,Math.PI*1.94);ctx.fill();
+  circ(-7.2,-33.2,2.9,'#6a4a2a');circ(7.2,-33.2,2.9,'#6a4a2a');circ(0,-35.8,3.3,'#6a4a2a');
+  circ(-5.6,-23.2,1.9,'rgba(230,140,120,.5)');circ(5.6,-23.2,1.9,'rgba(230,140,120,.5)');
+  if((time*.5+n.x)%4.3<.13){ctx.strokeStyle='#2a1a10';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-4.6,-26);ctx.lineTo(-1.8,-26);ctx.moveTo(1.8,-26);ctx.lineTo(4.6,-26);ctx.stroke();}
+  else{circ(-3.1,-26,1.4,'#2a1a10');circ(3.1,-26,1.4,'#2a1a10');circ(-2.7,-26.4,.45,'#fff');circ(3.5,-26.4,.45,'#fff');}
+  ctx.strokeStyle='#8a4a3a';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,-22,2.2,.15,Math.PI-.15);ctx.stroke();
   ctx.restore();label(tx(n.name),cx,cy-46,'#9cff9c');}
 function drawNPC(n,cx,cy){if(n.statue){drawLegStatue(n,cx,cy);return;}if(n.shop==='bench'){drawBench(n,cx,cy);return;}if(n.stall){drawMarketStall(n,cx,cy);return;}if(n.shop==='kid'){drawKid(n,cx,cy);return;}if(n.snow){drawXmasSnowman(n,cx,cy);return;}if(n.xmas){drawXmasTree(n,cx,cy);return;}if(n.katilas){drawKatilas(n,cx,cy);return;}if(n.myth){drawMythBeast(n,cx,cy);return;}if(n.shop==='zcraft'||n.shop==='gdcraft'||n.shop==='nzcraft'){drawZCrafter(n,cx,cy);return;}if(n.shop==='skillm'){ctx.save();ctx.translate(cx,cy);shadow(16,6);if(GFX_HI)folkBlit(n);else{poly([-11,0,11,0,8,-38,-8,-38],'#1e2a5a');poly([-11,0,-4,0,-2,-30,-8,-36],'#2a3a7a');ctx.fillStyle='#c9a020';ctx.fillRect(-10,-3,20,2);ctx.fillRect(-1,-38,2,36);
     ctx.fillStyle='#1a2450';ctx.beginPath();ctx.arc(0,-46,9,Math.PI*.85,Math.PI*2.15);ctx.fill();circ(0,-44,6.5,'#d8b48c');poly([-5,-41,5,-41,0,-28],'#e8e8f0');circ(2.4,-45,.9,'#111');}
