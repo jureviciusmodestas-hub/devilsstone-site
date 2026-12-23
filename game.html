@@ -7990,7 +7990,10 @@ function partyTick(dt){if(!NET.on||!P){if(PARTY.ok||PARTY.joining)partyEnd();ret
     PARTY.evq=PARTY.evq.filter(e=>now-e[2]<2500);PARTY.zq=PARTY.zq.filter(z=>now-z[11]<2500);PARTY.busy=true;
     try{fetch(NET.db+'/q/'+NET.id+'/s.json',{method:'PUT',body:JSON.stringify({t:now,k:PARTY.mem[0]||'',m:list,e:PARTY.evq.map(e=>e[3]?[e[0],e[1],e[3]]:[e[0],e[1]]),z:PARTY.zq})}).catch(()=>{}).finally(()=>{PARTY.busy=false;});}catch(e){PARTY.busy=false;}}}
   if(!PARTY.leader&&PARTY.sync&&PARTY.hitQ){PARTY.hitSendT=(PARTY.hitSendT||0)-dt;if(PARTY.hitSendT<=0&&!PARTY.hitBusy){const keys=Object.keys(PARTY.hitQ);if(keys.length){PARTY.hitSendT=.25;const batch=keys.map(k=>[+k,PARTY.hitQ[k]]);PARTY.hitQ={};PARTY.hitBusy=true;
-    try{fetch(NET.db+'/q/'+PARTY.lid+'/h.json',{method:'POST',body:JSON.stringify({b:batch,t:pNow()})}).catch(()=>{}).finally(()=>{PARTY.hitBusy=false;});}catch(e){PARTY.hitBusy=false;}}else PARTY.hitSendT=.1;}}}
+    /* DB taisyklės priima tik plokščią {i,d} formą (žr. 'h'.'$k'.validate) – anksčiau čia buvo siunčiama
+       {b:[...]} paketu, kurio duomenų bazė visada atmesdavo kaip neteisingo formato (klaida tyliai
+       praryta .catch()), tad jokia komandos narių žala per šį kelią niekada nepasiekdavo vado (2026-12-23). */
+    Promise.allSettled(batch.map(([i,d])=>fetch(NET.db+'/q/'+PARTY.lid+'/h.json',{method:'POST',body:JSON.stringify({i,d,t:pNow()})}).catch(()=>{}))).finally(()=>{PARTY.hitBusy=false;});}else PARTY.hitSendT=.1;}}}
 function partyPlace(){const el=$i('partyBox'),q=$i('qtrack');if(!el)return;let top=32;if(q){const cs=getComputedStyle(q);if(cs.display!=='none'&&cs.visibility!=='hidden'){const r=q.getBoundingClientRect();if(r.height>0)top=Math.round(r.bottom+8);}}const v=top+'px';if(el.style.top!==v)el.style.top=v;partyChatFit();}
 function partyChatFit(){const cm=$i('chatMsgs');if(!cm)return;const el=$i('partyBox');const on=TOUCH&&el&&!el.classList.contains('hidden')&&!document.body.classList.contains('mchat');
   if(!on){if(cm.style.maxHeight)cm.style.maxHeight='';return;}const pb=el.getBoundingClientRect().bottom,r=cm.getBoundingClientRect();if(!r.height&&!cm.style.maxHeight)return;
