@@ -1145,7 +1145,8 @@ function randomDrop(mlvl,elite,realm,an,dgm){
   const r=rnd();it.plus=realm?(r<.3?1:r<.6?2:r<.85?3:r<.96?4:5):elite?(r<.45?0:r<.75?1:r<.93?2:3):(r<.88?0:r<.97?1:2);it.exc=rnd()<(elite?.25:.02);if(kind==='weapon'&&reqLvl(it)>=40&&elite&&it.sock&&it.sock.length<3&&rnd()<.4)it.sock.push(null);
   // Retumo lygiai virš "puikaus": nedidelis šansas, kad daiktas kris Epinis arba, dar rečiau, Legendinis.
   // dgm = to požemio sunkumo lygio grobio daugiklis (DG_LOOT_MUL) – kuo sunkesnis požemis (ypač Epic Hardcore/Impossible), tuo didesnė tikimybė. Pridėta 2026-12-21.
-  const dgr=dgm||1,rr=rnd();if(rr<(elite?.008:.0008)*dgr)it.rar=3;else if(rr<(elite?.05:.006)*dgr)it.rar=2;
+  /* 2026-12-23: epic/legendary sansai padidinti (~2.5x legendinio, ~2x epinio) - zaidejas keliu dienu begyje negavo nei vieno legendinio. */
+  const dgr=dgm||1,rr=rnd();if(rr<(elite?.02:.002)*dgr)it.rar=3;else if(rr<(elite?.1:.012)*dgr)it.rar=2;
   return it;}
 
 /* ================= TALENTAI ================= */
