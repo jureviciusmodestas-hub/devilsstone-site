@@ -6402,6 +6402,10 @@ function ridingSerpent(){return !!P&&zaltysName(P.name)&&P.mountKind!=='horse';}
 const MOUNTSHOP=(()=>{const h=findSpot(30,14,(x,y)=>inTown(x,y)&&!onTrail(x,y)&&!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<2));return{name:['Žirgyno prekeivis Tomas','Tomas the Mount Dealer'],role:['Mountai (parduotuvė)','Mounts (shop)'],x:h.x,y:h.y,shop:'mountshop',face:-1};})();NPCS.push(MOUNTSHOP);
 const XMAS_TREE=(()=>{const h=findSpot(13,15,(x,y)=>inTown(x,y)&&!onTrail(x,y)&&!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<2));return{name:['Kalėdų eglutė','Christmas Tree'],role:['Dovanos','Gifts'],x:h.x,y:h.y,shop:'xmas',xmas:true};})();NPCS.push(XMAS_TREE);
 const KATILAS=(()=>{const h=findSpot(15,15,(x,y)=>inTown(x,y)&&!onTrail(x,y)&&!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<2));return{name:['Katilas','Cauldron'],role:['Virimas','Cooking'],x:h.x,y:h.y,shop:'katilas',katilas:true};})();NPCS.push(KATILAS);
+/* PAPILDYTA 2026-12-23: iki šiol katilas (virimas) buvo tik pradiniame kaimelyje – Užmaršties žemėse
+   (zb-zonoje) jo visai nebuvo, tad surinktų ten žuvų/žolelių negalima buvo išsivirti nenuėjus atgal per
+   visą žemyną. Pridedamas antras katilas prie Užmaršties žemių kaimelio (Z_ENT). */
+const KATILAS_ZN=(()=>{const h=findSpot(Z_ENT.x,Z_ENT.y,(x,y)=>inZN(x,y)&&!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<2));return{name:['Katilas','Cauldron'],role:['Virimas','Cooking'],x:h.x,y:h.y,shop:'katilas',katilas:true};})();NPCS.push(KATILAS_ZN);
 /* ===== Legendinė misija: Eglė – Žalčių karalienė (duomenys ir NPC) ===== */
 const LEG_BOOT_KILLS=15,LEG_THREAD_N=10,LEG_FISH_N=5;
 function legState(){try{if(!P||typeof P!=='object')return{step:0,unlocked:false,bootKills:0};if(!P.leg||typeof P.leg!=='object')P.leg={step:0,unlocked:false,bootKills:0};return P.leg;}catch(e){return{step:0,unlocked:false,bootKills:0};}}
