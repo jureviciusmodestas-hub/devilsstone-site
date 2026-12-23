@@ -7426,14 +7426,14 @@ pShop.addEventListener('click',e=>{const id=e.target.id;if(id==='sellBtn'){sellM
   if(id==='arQueue'){arqToggle();openArena(shopOpen);return;}
   if(id==='gAccept'){const q=gNext();if(q){P.gq={id:q.id,n:0};sfx('quest');log(tr('Nauja sunki užduotis: ','New hard quest: ')+tx(q.title),'#f0d48a');refreshQuest();save();}openCaptain(shopOpen);return;}
   if(id==='gTurn'){gTurnIn();openCaptain(shopOpen);return;}
-  if(id==='svTree'){P.saviorTree=1;save();sfx('quest');banner(tr('Medis nukirstas!','Tree cut down!'),tr('Grąžink ašmenis Sargui','Return to the Warden'),'#9cff6a');openSavior(shopOpen);return;}
-  if(id==='svFish'){P.saviorFish=1;save();sfx('quest');banner(tr('Didžiausia žuvis pagauta!','The biggest fish is caught!'),tr('Grįžk pas Sargą','Return to the Warden'),'#9cff6a');openSavior(shopOpen);return;}
+  if(id==='svTree'){P.saviorTree=1;save();sfx('quest');closeShop();banner(tr('Medis nukirstas!','Tree cut down!'),tr('Grąžink ašmenis Sargui','Return to the Warden'),'#9cff6a');return;}
+  if(id==='svFish'){P.saviorFish=1;save();sfx('quest');closeShop();banner(tr('Didžiausia žuvis pagauta!','The biggest fish is caught!'),tr('Grįžk pas Sargą','Return to the Warden'),'#9cff6a');return;}
   if(id==='svGoStone'){closeShop();P.x=PUNTUKAS_POS.x;P.y=PUNTUKAS_POS.y;P.path=[];sfx('portal');effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:.9,col:'#a46cf0'});return;}
-  if(id==='svItems'){if(epicCount()>=20){for(const i of svCollect(20))P.inv[i]=null;P.saviorGauntlet=1;P.saviorBase={};SAVIOR_BOSSES.forEach(t=>P.saviorBase[t]=saviorBossKills(t));save();refreshInv();sfx('quest');banner(tr('Priimta!','Accepted!'),tr('Dabar nugalėk dar kartą visus didžiuosius bosus','Now defeat all the great bosses once more'),'#c9a0ff');}openSavior(shopOpen);return;}
-  if(id==='svGold'){if(P.gold>=8e7){P.gold-=8e7;P.saviorGold=1;save();refreshQuest();sfx('quest');banner(tr('Auksas priimtas!','Gold accepted!'),'','#c9a0ff');}openSavior(shopOpen);return;}
+  if(id==='svItems'){if(epicCount()>=20){for(const i of svCollect(20))P.inv[i]=null;P.saviorGauntlet=1;P.saviorBase={};SAVIOR_BOSSES.forEach(t=>P.saviorBase[t]=saviorBossKills(t));save();refreshInv();sfx('quest');closeShop();banner(tr('Priimta!','Accepted!'),tr('Grįžk pas Sargą','Return to the Warden'),'#c9a0ff');}return;}
+  if(id==='svGold'){if(P.gold>=8e7){P.gold-=8e7;P.saviorGold=1;save();refreshQuest();sfx('quest');closeShop();banner(tr('Auksas priimtas!','Gold accepted!'),tr('Grįžk pas Sargą','Return to the Warden'),'#c9a0ff');}return;}
   if(id==='svClaim'){becomeSavior();openSavior(shopOpen);return;}
-  if(id==='pkStone'){P.saviorStone=1;save();sfx('quest');banner(tr('Akmuo sudaužytas!','The stone is smashed!'),'','#9cff6a');openPuntukas(shopOpen);return;}
-  if(id==='pkHerb'){P.saviorHerb=1;save();sfx('quest');banner(tr('Žolė išrauta!','The weed is pulled!'),tr('Grįžk pas Sargą','Return to the Warden'),'#9cff6a');openPuntukas(shopOpen);return;}
+  if(id==='pkStone'){P.saviorStone=1;save();sfx('quest');closeShop();banner(tr('Akmuo sudaužytas!','The stone is smashed!'),tr('Kalbėkis su Sergėtoju dar kartą','Talk to the Keeper again'),'#9cff6a');return;}
+  if(id==='pkHerb'){P.saviorHerb=1;save();sfx('quest');closeShop();banner(tr('Žolė išrauta!','The weed is pulled!'),tr('Grįžk pas Sargą','Return to the Warden'),'#9cff6a');return;}
   if(id==='pkBack'){closeShop();P.x=WARDEN_POS.x;P.y=WARDEN_POS.y;P.path=[];sfx('portal');effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:.9,col:'#a46cf0'});return;}
   const pb=e.target.closest('[data-pvpbuy]');if(pb){pvpBuy(+pb.dataset.pvpbuy);return;}
   const lb=e.target.closest('[data-learn]');if(lb){learnSkill(+lb.dataset.learn);return;}
