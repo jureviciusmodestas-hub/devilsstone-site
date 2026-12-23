@@ -4379,7 +4379,7 @@ function trRender(){const el=$i('tradeP');if(!el||el.classList.contains('hidden'
 function trExec(td){if(TR.done)return;const theirs=(Array.isArray(td.it)?td.it:[]).filter(trValid);const mine=TR.ids.map(id=>P.inv.findIndex(x=>x&&x.id===id));
   if(mine.some(i=>i<0)||P.gold<TR.g||theirs.length>trFree()){trClose(tr('Mainai nepavyko – pasikeitė inventorius.','Trade failed – your inventory changed.'));return;}
   TR.done=true;const gave=mine.map(i=>P.inv[i]);for(const i of mine)P.inv[i]=null;P.gold-=TR.g;P.gold+=Math.max(0,Math.min(1e9,td.g|0));
-  for(const x of theirs){const it=JSON.parse(JSON.stringify(x));it.id=ITEMID++;if(!invPut(it)){const e=P.inv.indexOf(null);if(e>=0)P.inv[e]=it;}}
+  for(const x of theirs){const it=JSON.parse(JSON.stringify(x));it.id=ITEMID++;addSock(it);if(!invPut(it)){const e=P.inv.indexOf(null);if(e>=0)P.inv[e]=it;}}
   sfx('quest');banner('🤝 '+tr('Mainai įvykdyti','Trade complete'),tr('Su ','With ')+trName(),'#9cff9c');
   log(tr('Mainai su ','Trade with ')+trName()+': '+tr('atidavėte ','you gave ')+(gave.map(itemName).join(', ')||'—')+(TR.g?` + ${fmtG(TR.g)} ${tr('aukso','gold')}`:'')+'; '+tr('gavote ','you received ')+(theirs.map(itemName).join(', ')||'—')+((td.g|0)?` + ${fmtG(td.g|0)} ${tr('aukso','gold')}`:''),'#9cff9c');
   save();try{refreshUI();}catch(e){}$i('tradeP').classList.add('hidden');setTimeout(()=>{if(TR.done)trClose();},7000);}
