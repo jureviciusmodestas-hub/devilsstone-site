@@ -2159,7 +2159,7 @@ function update(dt){
       if(Math.abs(dx-dy)>.01)P.face=(dx-dy)>=0?1:-1;if(d<=step){P.x=p.x;P.y=p.y;P.path.shift();step-=d;}else{P.x+=dx/d*step;P.y+=dy/d*step;step=0;}}P.walking=true;P.walk+=dt;treeTouch();if(_wd&&rnd()<dt*14){for(let k=0;k<2;k++)sparks.push({wx:P.x,wy:P.y,ox:(rnd()-.5)*16,oy:_wd===2?-6:-3,vx:(rnd()-.5)*26,vy:-14-rnd()*16,life:.45,max:.45,col:'rgba(200,232,255,.75)',g:40,soft:true});}
       else if(rnd()<dt*6){const tl=tiles[I(Math.floor(P.x),Math.floor(P.y))];sparks.push({wx:P.x,wy:P.y,ox:(rnd()-.5)*10,oy:-2,vx:(rnd()-.5)*14,vy:-8-rnd()*8,life:.5,max:.5,col:tl===T_DIRT||tl===T_SAND?'rgba(190,160,110,.6)':'rgba(140,160,110,.35)',g:6,soft:true});}}
   try{turtleTick(dt);}catch(e){}
-  try{magnetTick(dt);}catch(e){}updateAmbient(dt);updateCritters(dt);bossSfxTick(dt);bucketTick(dt);updateDuel(dt);updateDungeons(dt);updateChests(dt);updateGates();if(!P.stats)P.stats={kills:{},elites:0,bosses:0,deaths:0};P.stats.time=(P.stats.time||0)+dt;checkAch(dt);checkSetCollect(dt);checkLore(dt);
+  try{magnetTick(dt);}catch(e){}updateAmbient(dt);try{updateWeather(dt);}catch(e){}updateCritters(dt);bossSfxTick(dt);bucketTick(dt);updateDuel(dt);updateDungeons(dt);updateChests(dt);updateGates();if(!P.stats)P.stats={kills:{},elites:0,bosses:0,deaths:0};P.stats.time=(P.stats.time||0)+dt;checkAch(dt);checkSetCollect(dt);checkLore(dt);
   const wpn=P.eq.weapon;if(wpn&&!P.dead){const gl=weaponGlow(wpn.plus);if(gl&&gl.part&&rnd()<gl.part){const r=rnd();let ox,oy;
     if(P.cls==='knight'){ox=8-r*8;oy=-30-r*33;}else if(P.cls==='wizard'||P.cls==='shaman'){ox=9+(rnd()-.5)*8;oy=-62+(rnd()-.5)*8;}else{const a=(rnd()-.5)*2.4;ox=10+Math.cos(a)*15;oy=-30+Math.sin(a)*15;}
     sparks.push({wx:P.x,wy:P.y,ox:ox*P.face,oy,vx:(rnd()-.5)*20,vy:-20-rnd()*30,life:.8,max:.8,col:gl.pc[rint(0,gl.pc.length-1)],g:-10});}}
@@ -2261,6 +2261,31 @@ function drawLighting(){const out=!(inDun()||inRealmP()||inANP());
 const CLOUDS=Array.from({length:40},(_,i)=>{const R=mulberry32(900+i);return{x:R()*WORLD,y:R()*WORLD,r:90+R()*120,s:.25+R()*.3};});
 function drawClouds(){if(GFX_MID||inDun()||inRealmP()||inANP()||inZNP())return;const day=1-nightAmt();if(day<.05)return;for(const c of CLOUDS){const cx=(c.x+time*c.s)%WORLD,cy=(c.y+time*c.s*.4)%MAP;const[sx,sy]=toScreen(cx,cy);if(sx<-c.r*2||sx>W+c.r*2||sy<-c.r||sy>H+c.r)continue;
   ctx.save();ctx.translate(sx,sy);ctx.scale(1.6,.8);const g=ctx.createRadialGradient(0,0,0,0,0,c.r);g.addColorStop(0,`rgba(0,0,10,${.13*day})`);g.addColorStop(1,'rgba(0,0,10,0)');ctx.fillStyle=g;ctx.fillRect(-c.r,-c.r,c.r*2,c.r*2);ctx.restore();}}
+/* ---- oro sąlygos (lietus/sniegas) ----
+   Ekrano-erdvės (screen-space) dalelės, NE pasaulio koordinatėse kaip AMB – taip pigiau nupiešti
+   100+ ruoželių/dribsnių per visą matomą ekraną (jokio toScreen() ar atstumo skaičiavimo kadre).
+   Zona nusprendžia oro tipą (žr. weatherAt) – šiuo metu: lietus Rūko pievose (ZN zn:1), sniegas
+   Amžinajame lede (GD gd:3). Nauja zona su oru pridedama VIENA eilute weatherAt() viduje.
+   Gerbia esamą grafikos/FPS disciplinos sistemą: GFX_MID (lengva grafika, numatyta telefonams)
+   orą visiškai išjungia, o FXQ.on (automatinis FPS stebėjimas) jį laikinai išjungs, jei kadrų
+   dažnis kris – lygiai taip pat, kaip jau veikia kitiems FXOK()-tipo efektams. */
+let WEATHER=null,WAMT=0;const WPARTS=[];
+function weatherAt(z){if(!z)return null;if(z.gd===3)return'snow';if(z.zn===1)return'rain';return null;}
+function weatherOK(){return GFX_HI&&!GFX_MID&&FXQ.on;}
+function updateWeather(dt){const w=(P&&!inDun()&&!inRealmP()&&!inANP())?weatherAt(zoneAt(P.x,P.y)):null;
+  if(w&&w!==WEATHER)WPARTS.length=0;WEATHER=w;
+  WAMT+=((WEATHER&&weatherOK()?1:0)-WAMT)*Math.min(1,dt*.5);
+  if(WAMT<.01){if(!WEATHER||!weatherOK())WPARTS.length=0;return;}
+  const kind=WEATHER||(WPARTS[0]&&WPARTS[0].k)||'rain',want=kind==='rain'?130:80;
+  while(WPARTS.length<want)WPARTS.push(kind==='rain'?{k:'rain',x:Math.random()*(W+60)-30,y:Math.random()*H,sp:380+Math.random()*180,len:12+Math.random()*9}:{k:'snow',x:Math.random()*W,y:Math.random()*H,sp:35+Math.random()*28,ph:Math.random()*6.28,sw:5+Math.random()*9,r:1.1+Math.random()*1.5});
+  for(const p of WPARTS){if(p.k==='rain'){p.y+=p.sp*dt;p.x-=p.sp*.2*dt;if(p.y>H+20||p.x<-30){p.y=-20;p.x=Math.random()*(W+60)-30;}}
+    else{p.y+=p.sp*dt;p.x+=Math.sin(p.y*.02+p.ph)*p.sw*dt;if(p.y>H+10){p.y=-10;p.x=Math.random()*W;}}}}
+function drawWeather(){if(WAMT<.01||!WPARTS.length)return;ctx.save();
+  if(WPARTS[0].k==='rain'){ctx.globalAlpha=WAMT*.45;ctx.strokeStyle='#c8d7eb';ctx.lineWidth=1.2;ctx.beginPath();for(const p of WPARTS){ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.len*.25,p.y-p.len);}ctx.stroke();
+    ctx.globalAlpha=WAMT*.08;ctx.fillStyle='#3a4258';ctx.fillRect(0,0,W,H);}
+  else{ctx.fillStyle='#fff';for(const p of WPARTS){ctx.globalAlpha=WAMT*(.5+.4*Math.sin(p.ph+p.y*.015));ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();}
+    ctx.globalAlpha=WAMT*.05;ctx.fillStyle='#cfe4ff';ctx.fillRect(0,0,W,H);}
+  ctx.restore();}
 /* ---- aplinkos dalelės ---- */
 const AMB=[];const BFLY_COL=['#ffd27a','#ffe9f2','#ffb0e0','#cfe8ff','#fff27a'];
 function updateAmbient(dt){const z=zoneAt(P.x,P.y),n=nightAmt();let type=null,rate=0;
@@ -4830,7 +4855,7 @@ function render(){FRAME++,MON3_B=0;
     for(const g of ground){const[x,y]=toScreen(g.x,g.y);addLight(x,y,30,.35);}
     for(const m of monsters){if(m.dead||!(m.elite||m.t.boss))continue;const[x,y]=toScreen(m.x,m.y);addLight(x,y-25,m.t.boss?160:m.rare?100:70,.5);}}
   for(const n of NPCS){if(n.shop==='mage'){const[x,y]=toScreen(n.x,n.y);addLight(x+12,y-55,50,.6);}else if(n.shop==='guide'){const[x,y]=toScreen(n.x,n.y);addLight(x-17,y-41,90,.85);}}
-  drawMist();drawSunRays();drawLighting();LIGHTS=[];
+  drawMist();drawSunRays();drawLighting();LIGHTS=[];try{drawWeather();}catch(e){}
   hover=null;const placed=[];
   ctx.font='12px "Alegreya",sans-serif';
   const gs=ground.map(g=>({g,s:toScreen(g.x,g.y)})).sort((a,b)=>b.s[1]-a.s[1]);
