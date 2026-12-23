@@ -5426,7 +5426,8 @@ function toolShopHTML(){let h=`<div class="qbox" style="margin-top:8px"><div sty
     const next=TOOL_TIERS[tier];
     if(!next){h+=`<div class="statrow2" style="padding:6px 8px;margin-bottom:4px">${info.ico} <b>${tx(info.toolName)}</b> — <span style="color:#9cff6a">T3 (${tr('maksimumas','max')})</span></div>`;continue;}
     const can=P.craft[k].lvl>=next.need;
-    h+=`<div class="statrow2" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;margin-bottom:4px"><div>${info.ico} <b>${tx(info.toolName)}</b> — T${tier}<br><span style="font-size:11px;color:${can?'#9cff9c':'#ff9a6a'}">${can?tr('greitesnis rinkimas','faster gathering'):tr('reikia amato lygio ','needs craft level ')+next.need}</span></div><button ${can?'':'disabled'} data-toolbuy="${k}:${tier+1}">T${tier+1} · 💰${fmtG(next.price)}</button></div>`;}
+    const bonus=Math.round((TOOL_XP_BONUS[tier+1]-1)*100);
+    h+=`<div class="statrow2" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;margin-bottom:4px"><div>${info.ico} <b>${tx(info.toolName)}</b> — T${tier}<br><span style="font-size:11px;color:${can?'#9cff9c':'#ff9a6a'}">${can?tr('greitesnis rinkimas, +','faster gathering, +')+bonus+tr('% medžiagų ir XP','% materials and XP'):tr('reikia amato lygio ','needs craft level ')+next.need}</span></div><button ${can?'':'disabled'} data-toolbuy="${k}:${tier+1}">T${tier+1} · 💰${fmtG(next.price)}</button></div>`;}
   h+='</div>';return h;}
 function buyToolTier(k,tier){if(!P||toolTier(k)!==tier-1)return;const td=TOOL_TIERS[tier-1];if(!td)return;
   if(P.craft[k].lvl<td.need){log(tr('Per žemas amato lygis.','Craft level too low.'),'#ff7070');return;}
@@ -5939,10 +5940,15 @@ function startHarvest(type,i){if(!nodeVisible(type,i))return;const nd=nodeAt(typ
 function updateHarvest(dt){const h=P&&P.harvest;if(!h)return;
   if(P.dead||(P.path&&P.path.length)||!nodeVisible(h.type,h.i)){P.harvest=null;return;}
   h.t+=dt;if(h.t>=h.dur){finishHarvest(h.type,h.i);P.harvest=null;}}
+/* PAPILDYTA 2026-12-23: iki šiol T2/T3 įrankiai duodavo TIK greitesnį rinkimą, be jokio kito pranašumo
+   – žaidėjas teisingai pastebėjo, kad tai nemotyvuoja kirsti toliau/pirkti geresnį įrankį. Dabar T2/T3
+   duoda ir daugiau medžiagų bei patirties už kiekvieną surinkimą. */
+const TOOL_XP_BONUS=[1,1,1.15,1.3];
 function finishHarvest(type,i){const nd=nodeAt(type,i);if(!nd)return;const info=CRAFT_INFO[type];
-  P.nodeCd[type+'_'+i]=Date.now();addMat(info.matKey,nd.amt);gainCraftXp(type,nd.xp);sideHarvest(type);
+  const tb=TOOL_XP_BONUS[Math.min(3,toolTier(type)||1)],amt=Math.max(nd.amt,Math.round(nd.amt*tb)),xp=Math.round(nd.xp*tb);
+  P.nodeCd[type+'_'+i]=Date.now();addMat(info.matKey,amt);gainCraftXp(type,xp);sideHarvest(type);
   if(type==='fish')effects.push({type:'fishjump',x:nd.x,y:nd.y,t:0,dur:.7,dir:Math.random()<.5?1:-1});
-  floatText(nd.x,nd.y,'+'+nd.amt+' '+MATS[info.matKey].ico,'#d8b07a',14);sfx('pickup');save();}
+  floatText(nd.x,nd.y,'+'+amt+' '+MATS[info.matKey].ico,'#d8b07a',14);sfx('pickup');save();}
 function drawGNodes(){if(!P||!GATHER_LAYERS.has(layerOf(P.x,P.y))||!P.toolOn)return;const type=P.toolOn,info=CRAFT_INFO[type];
   const arr=type==='fish'?fishSpotsNearPlayer():(GNODES[type]||[]);
   arr.forEach((nd,idx)=>{const i=type==='fish'?nd.i:idx;const d=dist(P.x,P.y,nd.x,nd.y);if(d>16)return;const[sx,sy]=toScreen(nd.x,nd.y);if(sx<-40||sx>W+40||sy<-60||sy>H+40)return;
