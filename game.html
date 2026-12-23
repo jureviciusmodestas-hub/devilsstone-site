@@ -291,9 +291,13 @@ body.touch.vert #migBadge{transform:scale(.8);transform-origin:top right;right:1
 #arenaHud{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(14,11,9,.92);border:2px solid var(--gold);border-radius:10px;padding:8px 14px;min-width:460px;text-align:center}
 #arenaHud .aph{font-family:Almendra,serif;color:var(--gold2);font-size:16px;margin-bottom:6px}#arenaHud .arow{display:flex;align-items:center;gap:10px}#arenaHud .ahp{flex:1}#arenaHud .an{font-size:12px;color:#e9dfc8;margin-bottom:2px}#arenaHud .ab{height:12px;background:#160606;border:1px solid #5a4426;border-radius:6px;overflow:hidden}#arenaHud .ab div{height:100%}#arenaHud .avs{font-family:Almendra,serif;color:#ff8a5a;font-weight:800}
 #bossbar{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:420px;z-index:3;text-align:center}
-#bossbar .t{font-family:Almendra,serif;color:#ff9a6a;font-size:14px;text-shadow:0 0 6px #000}
-#bossbar .b{height:12px;border:1px solid #7a2a2a;background:#160606;border-radius:6px;overflow:hidden}
+#bossbar .t{font-family:Almendra,serif;color:#ff9a6a;font-size:14px;text-shadow:0 0 6px #000;display:flex;align-items:center;justify-content:center;gap:8px}
+#bossbar .b{height:12px;border:1px solid #7a2a2a;background:#160606;border-radius:6px;overflow:hidden;position:relative}
 #bossbar .f{height:100%;background:linear-gradient(90deg,#6b0f2a,#d0283c)}
+#bossbar .hpn{font-size:11px;color:#ffd0c0;text-shadow:0 0 4px #000;margin-top:2px}
+#bossQ{cursor:pointer;background:rgba(0,0,0,.4);border:1px solid #ff9a6a;border-radius:50%;width:17px;height:17px;line-height:15px;font-size:12px;color:#ff9a6a;flex:none;pointer-events:all}
+#bossDrop{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:6;width:360px;background:rgba(14,11,9,.96);border:2px solid #ff9a6a;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;color:#e9dfc8;text-align:left}
+#bossDrop h4{margin:0 0 6px;font-family:Almendra,serif;color:#ff9a6a;font-size:15px}
 #menu{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:#05060a}
 .cport{width:100%;height:118px;display:block;margin-top:-8px}
 .ccard{backdrop-filter:blur(2px)}
@@ -523,7 +527,8 @@ body.touch .zcgrid{grid-template-columns:repeat(4,1fr)}body.touch .zcc{padding:6
 <div id="newsP" class="hidden" style="position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center"></div>
 <div id="tradeP" class="panel hidden" style="position:fixed;left:50%;top:70px;transform:translateX(-50%);width:min(560px,94vw);z-index:40"></div>
 <div id="partyBox" class="hidden" style="position:fixed;left:12px;top:100px;z-index:5;width:220px;background:rgba(14,11,9,.88);border:1px solid #7a6a4a;border-radius:8px;padding:6px 8px;font-size:14px;color:#e8dcc0"></div>
-<div id="bossbar" class="hidden"><div class="t" id="bossName"></div><div class="b"><div class="f" id="bossFill"></div></div></div>
+<div id="bossbar" class="hidden"><div class="t"><span id="bossName"></span><span id="bossQ">❓</span></div><div class="b"><div class="f" id="bossFill"></div></div><div class="hpn" id="bossHpN"></div></div>
+<div id="bossDrop" class="hidden"></div>
 <div id="log"></div>
 <div id="chat" class="hidden"><div class="ctabs"><button data-cf="all"></button><button data-cf="say"></button><button data-cf="trade"></button></div><div id="chatMsgs"></div><button id="chatWrite"></button><div id="chatQuick"></div><div class="crow"><input id="chatIn" class="hidden" maxlength="140" autocomplete="off" enterkeyhint="send"><button id="chatSendB" aria-label="Send">➤</button></div><button id="chatClose" aria-label="Close">✕</button></div>
 <div id="qtrack" class="hidden"></div>
@@ -5096,7 +5101,25 @@ function updateHUD(){$i('hpFill').style.height=(109*Math.max(0,P.hp)/S.maxHp)+'%
   const n=need(P.lvl);$i('xpFill').style.width=(100*P.xp/n)+'%';{const pc=(100*P.xp/n).toFixed(1),xb=$i('xpbar');$i('xpTxt').textContent=TOUCH?(xb&&xb.clientWidth&&xb.clientWidth<300?`${tr('Lygis','Lvl')} ${P.lvl} · ${pc}%`:`${tr('Lygis','Lvl')} ${P.lvl} · ${P.xp} / ${n} XP (${pc}%)`):`${P.xp} / ${n} XP (${pc}%)`;}
   $i('lvl').textContent=`${P.name} · ${tx(CLASSES[P.cls].name)} · ${tr('lygis','level')} ${P.lvl}`;
   $i('dotC').classList.toggle('hidden',!P.pts);$i('dotT').classList.toggle('hidden',!P.tp);$i('dotG').classList.toggle('hidden',!(P.god&&P.gtp));updatePtsBar();
-  let b=null;for(const m of monsters){if(m.t.boss&&!m.dead&&dist(m.x,m.y,P.x,P.y)<14){b=m;break;}}const near=!!b;$i('bossbar').classList.toggle('hidden',!near);if(near&&$i('bossName').textContent!==tx(b.t.name))$i('bossName').textContent=tx(b.t.name);if(near)$i('bossFill').style.width=(100*b.hp/b.maxHp)+'%';}
+  let b=null;for(const m of monsters){if(m.t.boss&&!m.dead&&dist(m.x,m.y,P.x,P.y)<14){b=m;break;}}const near=!!b;$i('bossbar').classList.toggle('hidden',!near);if(near&&$i('bossName').textContent!==tx(b.t.name))$i('bossName').textContent=tx(b.t.name);if(near){$i('bossFill').style.width=(100*b.hp/b.maxHp)+'%';$i('bossHpN').textContent=fmtG(Math.max(0,b.hp))+' / '+fmtG(b.maxHp);BOSS_CUR=b;}else if(!$i('bossDrop').classList.contains('hidden')){$i('bossDrop').classList.add('hidden');}}
+let BOSS_CUR=null;
+function bossDropText(type){const d=BOSS_DROP_INFO[type];return d||BOSS_DROP_INFO._default;}
+const BOSS_DROP_INFO={
+  velnias:['Garantuotai numeta unikalų artefaktą „Velnio akmuo“, taip pat stiprią įrangą ir ritinius.','Guaranteed to drop the unique "Devil\'s Stone" artifact, plus strong gear and scrolls.'],
+  slibinas:['Garantuotai numeta unikalų artefaktą „Slibino širdis“, 2 stiprias (+3..+6) įrangas ir didžiuosius ritinius.','Guaranteed to drop the unique "Dragon\'s Heart" artifact, 2 strong (+3..+6) gear pieces and the great scrolls.'],
+  baubas:['~15% šansas numesti unikalų „Baubo žiedą“ – galingiausią žiedą žaidime.','~15% chance to drop the unique "Ring of Baubas" – the mightiest ring in the game.'],
+  zgoat:['Garantuotai numeta geriausią ginklą žaidime ir unikalų „Užmaršties akmenį“.','Guaranteed to drop the best weapon in the game and the unique "Stone of Oblivion".'],
+  gdb1:['~20% šansas numesti unikalų „Amžinybės pakabuką“, be to – Dievų zonos medžiagas ir įrangą.','~20% chance to drop the unique "Pendant of Eternity", plus Gods-zone materials and gear.'],
+  gdb4:['Garantuotai numeta unikalų artefaktą „Ugnikalnio širdis“, be to – Dievų zonos medžiagas ir įrangą.','Guaranteed to drop the unique "Heart of the Volcano" artifact, plus Gods-zone materials and gear.'],
+  gdb4s:['Garantuotai numeta unikalų artefaktą „Ugnikalnio širdis“, be to – Dievų zonos medžiagas ir įrangą.','Guaranteed to drop the unique "Heart of the Volcano" artifact, plus Gods-zone materials and gear.'],
+  nzfinal:['Garantuotai numeta unikalų amuletą „Šešėlio Atmintis“, be to – „Anapus Dievų“ zonos medžiagas ir stiprią įrangą.','Guaranteed to drop the unique "Memory of the Shadow" amulet, plus "Beyond the Gods" zone materials and strong gear.'],
+  _default:['Numeta auksą, šios zonos/vietovės medžiagas amatams, padidintą šansą stipriai (žaliai/mėlynai) įrangai bei progines ritinius/akmenis.','Drops gold, this zone/area\'s crafting materials, a boosted chance at strong (green/blue) gear, plus occasional scrolls/gems.']
+};
+document.addEventListener('click',e=>{
+  if(e.target&&e.target.id==='bossQ'){e.stopPropagation();const el=$i('bossDrop');if(!BOSS_CUR){el.classList.add('hidden');return;}
+    const[lt,en]=bossDropText(BOSS_CUR.type);el.innerHTML=`<h4>${tx(BOSS_CUR.t.name)}</h4>${tr(lt,en)}`;el.classList.toggle('hidden');return;}
+  if(!e.target.closest('#bossDrop')&&!(e.target&&e.target.id==='bossQ'))$i('bossDrop').classList.add('hidden');
+});
 
 /* ================= UŽDUOTYS ================= */
 const TNAME={lape:['lapių','foxes'],ragana:['pelkių raganų','bog witches'],lokys:['lokių','bears'],trolis:['uolų trolių','rock trolls'],salamandra:['ugnies salamandrų','fire salamanders'],jriteris:['juodųjų riterių','black knights'],snake:['gyvačių','vipers'],boar:['šernų','boars'],bandit:['plėšikų','bandits'],kaukas:['kaukų','kaukas sprites'],cspider:['urvo vorų','cave spiders'],werewolf:['vilkolakių','werewolves'],skeleton:['skeletų','skeletons'],vele:['vėlių','lost souls'],laume:['laumių','laumės'],aitvaras:['aitvarų','aitvarai'],gvele:['kapų vėlių','grave souls'],imp:['pragaro kipšų','hell imps'],velnias:['Velnią','the Devil'],rabbit:['triušių','rabbits'],spider:['vorų','spiders'],wolf:['vilkų','wolves'],goblin:['goblinų','goblins'],golem:['golemų','golems'],demon:['demonų','demons']};
