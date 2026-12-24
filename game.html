@@ -5918,23 +5918,29 @@ for(const _t of['wood','stone'])GNODES[_t].forEach((nd,i)=>GNODE_POS[_t].set(Mat
   for(let k=0;k<10;k++){const s=freeSpot();if(!s)break;GNODES.herb.push({x:s.x+.5,y:s.y+.5,...RT});}
   const pd=freeSpot();if(pd)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const px=pd.x+dx,py=pd.y+dy;if(inRealm(px,py)&&objs[I(px,py)]===0)tiles[I(px,py)]=T_WATER;}
 })();
-/* PAPILDYTA 2026-12-23: Anapilyje medžių ir akmenų IR TAIP netrūko (genAN() juos sodina gana tankiai),
-   bet bendras viso pasaulio kirtimo/kasimo taškų generatorius paskirsto fiksuotą (GNODE_WOOD_PER_TIER
-   ir t.t.) kiekį taškų PER VISĄ žemėlapį pagal atstumą nuo miestelio, o Anapilis tą atstumo juostą
-   dalijasi su daugybe kitų vietų – todėl realiai kertamų taškų ten likdavo vos keli, nors medžių matosi
-   daug. Pridedama tiesiogiai Anapilyje papildomų, tikrai kertamų/skaldomų/renkamų taškų. */
+/* PAPILDYTA 2026-12-23, PERDARYTA 2026-12-24: pirma versija sodino 20 NAUJŲ medžių tuščiose vietose,
+   išsibarsčiusiose po visą 110x110 Anapilio plotą - žaidėjas tarp šimtų jau esančių DEKORATYVIŲ
+   (nekertamų) O_TREE objektų (genAN() juos sodina labai tankiai pakraščio juostoje) tų 20 naujų
+   tiesiog nerasdavo, ir atrodė, kad medžių kirtimui beveik nėra. Dabar vietoj naujų medžių sodinimo
+   PAVERČIAME dalį JAU ESAMŲ, žaidėjo matomų medžių/akmenų tikrais, kertamais/skaldomais mazgais -
+   taip kertami/skaldomi taškai yra tie patys medžiai/akmenys, kuriuos žaidėjas jau mato vaikščiodamas. */
 (function addAnGNodes(){
   const RT={req:40,xp:34,amt:3,dur:1.3};
   const R=mulberry32(90901);
   const far=(x,y)=>dist(x+.5,y+.5,AN_ENT.x,AN_ENT.y)>7&&dist(x+.5,y+.5,AN_BOSS.x,AN_BOSS.y)>12;
+  const trees=[],rocks=[];
+  for(let y=ANY+1;y<ANY+ANS-1;y++)for(let x=ANX+1;x<ANX+ANS-1;x++){
+    if(!far(x,y))continue;const i=I(x,y);
+    if(objs[i]===O_TREE)trees.push([x,y]);else if(objs[i]===O_ROCK)rocks.push([x,y]);}
+  const shuffle=arr=>{for(let i=arr.length-1;i>0;i--){const j=Math.floor(R()*(i+1));const t=arr[i];arr[i]=arr[j];arr[j]=t;}return arr;};
+  shuffle(trees);shuffle(rocks);
+  const pickSpread=(arr,n)=>{const out=[];for(const p of arr){if(out.length>=n)break;if(out.some(o=>dist(o[0],o[1],p[0],p[1])<4))continue;out.push(p);}return out;};
+  for(const[x,y]of pickSpread(trees,60)){GNODE_POS.wood.set(x+'_'+y,GNODES.wood.length);GNODES.wood.push({x:x+.5,y:y+.5,...RT});}
+  for(const[x,y]of pickSpread(rocks,24)){GNODE_POS.stone.set(x+'_'+y,GNODES.stone.length);GNODES.stone.push({x:x+.5,y:y+.5,...RT});}
   const freeSpot=()=>{for(let tries=0;tries<4000;tries++){const x=ANX+2+Math.floor(R()*(ANS-4)),y=ANY+2+Math.floor(R()*(ANS-4));
     if(tiles[I(x,y)]!==T_GRASS||objs[I(x,y)]!==0||!far(x,y))continue;
-    if(GNODES.wood.concat(GNODES.stone).some(nd=>dist(nd.x,nd.y,x+.5,y+.5)<4))continue;return{x,y};}return null;};
-  for(let k=0;k<20;k++){const s=freeSpot();if(!s)break;if(!hasWalkableNeighbor(s.x,s.y))continue;objs[I(s.x,s.y)]=O_TREE;
-    GNODE_POS.wood.set(s.x+'_'+s.y,GNODES.wood.length);GNODES.wood.push({x:s.x+.5,y:s.y+.5,...RT});}
-  for(let k=0;k<8;k++){const s=freeSpot();if(!s)break;if(!hasWalkableNeighbor(s.x,s.y))continue;objs[I(s.x,s.y)]=O_ROCK;
-    GNODE_POS.stone.set(s.x+'_'+s.y,GNODES.stone.length);GNODES.stone.push({x:s.x+.5,y:s.y+.5,...RT});}
-  for(let k=0;k<10;k++){const s=freeSpot();if(!s)break;GNODES.herb.push({x:s.x+.5,y:s.y+.5,...RT});}
+    if(GNODES.herb.some(nd=>dist(nd.x,nd.y,x+.5,y+.5)<4))continue;return{x,y};}return null;};
+  for(let k=0;k<15;k++){const s=freeSpot();if(!s)break;GNODES.herb.push({x:s.x+.5,y:s.y+.5,...RT});}
 })();
 function gnodeBrokenAt(type,x,y){const m=GNODE_POS[type];if(!m)return false;const i=m.get(x+'_'+y);return i!==undefined&&!nodeReady(type,i);}
 function nodeReady(type,i){const k=type+'_'+i,t=P.nodeCd&&P.nodeCd[k];return!t||Date.now()-t>=GNODE_RESP*1000;}
