@@ -5895,7 +5895,7 @@ function fishSpotsNearPlayer(){const out=[];if(!P||!GATHER_LAYERS.has(layerOf(P.
 function nodeAt(type,i){if(type==='fish'){const p=(''+i).split('_'),x=+p[0],y=+p[1];if(!fishSpotSelected(x,y))return null;const tier=fishTierAt(x,y);
     return{x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt,dur:tier.dur};}
   return GNODES[type]&&GNODES[type][i];}
-const GNODE_STONE_PER_TIER=11,GNODE_WOOD_PER_TIER=24,GNODE_HERB_PER_TIER=24; // žaidėjai skundėsi, kad plačiuose plotuose medžių kirtimui per mažai – padidinta dar kartą; žolelių buvo kelis kartus mažiau nei medžių (2026-12-23), todėl prilyginta medžių kiekiui
+const GNODE_STONE_PER_TIER=24,GNODE_WOOD_PER_TIER=24,GNODE_HERB_PER_TIER=24; // žaidėjai skundėsi, kad plačiuose plotuose medžių kirtimui per mažai – padidinta dar kartą; žolelių buvo kelis kartus mažiau nei medžių (2026-12-23), todėl prilyginta medžių kiekiui; 2026-12-24: akmenų skaldymo irgi buvo gerokai mažiau (11) nei medžių/žolelių (24) visame pasaulyje – prilyginta
 const GNODES={wood:genGNodesObj(810401,O_TREE,GNODE_WOOD_PER_TIER,GATHER_TIERS,MAP),stone:genGNodesObj(810402,O_ROCK,GNODE_STONE_PER_TIER,GATHER_TIERS,MAP),herb:genGNodesFree(810404,GNODE_HERB_PER_TIER,GATHER_TIERS,MAP)};
 /* Tam, kad medis po nukirtimo atrodytų nuverstas, o akmuo – suskaldytas, kol laukia atsinaujinimo */
 const GNODE_POS={wood:new Map(),stone:new Map()};
@@ -5913,7 +5913,7 @@ for(const _t of['wood','stone'])GNODES[_t].forEach((nd,i)=>GNODE_POS[_t].set(Mat
     if(GNODES.wood.concat(GNODES.stone).some(nd=>dist(nd.x,nd.y,x+.5,y+.5)<5))continue;return{x,y};}return null;};
   for(let k=0;k<10;k++){const s=freeSpot();if(!s)break;if(!hasWalkableNeighbor(s.x,s.y))continue;objs[I(s.x,s.y)]=O_TREE;
     GNODE_POS.wood.set(s.x+'_'+s.y,GNODES.wood.length);GNODES.wood.push({x:s.x+.5,y:s.y+.5,...RT});}
-  for(let k=0;k<8;k++){const s=freeSpot();if(!s)break;if(!hasWalkableNeighbor(s.x,s.y))continue;objs[I(s.x,s.y)]=O_ROCK;
+  for(let k=0;k<10;k++){const s=freeSpot();if(!s)break;if(!hasWalkableNeighbor(s.x,s.y))continue;objs[I(s.x,s.y)]=O_ROCK;
     GNODE_POS.stone.set(s.x+'_'+s.y,GNODES.stone.length);GNODES.stone.push({x:s.x+.5,y:s.y+.5,...RT});}
   for(let k=0;k<10;k++){const s=freeSpot();if(!s)break;GNODES.herb.push({x:s.x+.5,y:s.y+.5,...RT});}
   const pd=freeSpot();if(pd)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const px=pd.x+dx,py=pd.y+dy;if(inRealm(px,py)&&objs[I(px,py)]===0)tiles[I(px,py)]=T_WATER;}
@@ -5940,7 +5940,7 @@ for(const _t of['wood','stone'])GNODES[_t].forEach((nd,i)=>GNODE_POS[_t].set(Mat
   shuffle(trees);shuffle(rocks);
   const pickSpread=(arr,n)=>{const out=[];for(const p of arr){if(out.length>=n)break;if(out.some(o=>dist(o[0],o[1],p[0],p[1])<4))continue;out.push(p);}return out;};
   for(const[x,y]of pickSpread(trees,60)){GNODE_POS.wood.set(x+'_'+y,GNODES.wood.length);GNODES.wood.push({x:x+.5,y:y+.5,...RT});}
-  for(const[x,y]of pickSpread(rocks,24)){GNODE_POS.stone.set(x+'_'+y,GNODES.stone.length);GNODES.stone.push({x:x+.5,y:y+.5,...RT});}
+  for(const[x,y]of pickSpread(rocks,40)){GNODE_POS.stone.set(x+'_'+y,GNODES.stone.length);GNODES.stone.push({x:x+.5,y:y+.5,...RT});}
   const freeSpot=()=>{for(let tries=0;tries<4000;tries++){const x=ANX+2+Math.floor(R()*(ANS-4)),y=ANY+2+Math.floor(R()*(ANS-4));
     if(tiles[I(x,y)]!==T_GRASS||objs[I(x,y)]!==0||!far(x,y))continue;
     if(GNODES.herb.some(nd=>dist(nd.x,nd.y,x+.5,y+.5)<4))continue;return{x,y};}return null;};
