@@ -5930,7 +5930,7 @@ for(const _t of['wood','stone'])GNODES[_t].forEach((nd,i)=>GNODE_POS[_t].set(Mat
   const far=(x,y)=>dist(x+.5,y+.5,AN_ENT.x,AN_ENT.y)>7&&dist(x+.5,y+.5,AN_BOSS.x,AN_BOSS.y)>12;
   const trees=[],rocks=[];
   for(let y=ANY+1;y<ANY+ANS-1;y++)for(let x=ANX+1;x<ANX+ANS-1;x++){
-    if(!far(x,y))continue;const i=I(x,y);
+    if(!far(x,y)||!hasWalkableNeighbor(x,y))continue;const i=I(x,y);
     if(objs[i]===O_TREE)trees.push([x,y]);else if(objs[i]===O_ROCK)rocks.push([x,y]);}
   const shuffle=arr=>{for(let i=arr.length-1;i>0;i--){const j=Math.floor(R()*(i+1));const t=arr[i];arr[i]=arr[j];arr[j]=t;}return arr;};
   shuffle(trees);shuffle(rocks);
