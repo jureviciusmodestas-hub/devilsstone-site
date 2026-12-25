@@ -819,6 +819,12 @@ let GFX_HI=(()=>{try{return localStorage.getItem('sz_gfx')!=='0';}catch(e){retur
 /* UHD: papildomas pasirinkimas aukštos tankio (devicePixelRatio) ekranams – pašalina 2x raiškos ribą, piešia beveik natūralia ekrano raiška (iki 3x), bet reikalauja daugiau GPU/CPU */
 let GFX_UHD=(()=>{try{return localStorage.getItem('sz_gfx')==='3';}catch(e){return false;}})();
 const SPR_DPR_MAX=()=>GFX_UHD?3:2;
+/* 2026-12-25: kovos dalelių (sparks) efektai (smūgio/mirties švytėjimas) anksčiau NEBUVO mažinami kartu su
+   grafikos nustatymu – net ir telefone su "lengva" grafika (GFX_MID) kiekvienas smūgis/mirtis vis tiek
+   sukurdavo pilną dalelių kiekį, todėl specifiškai kovos metu (ne mieste, kur kovos nėra) silpni telefonai
+   užlaguodavo. Dabar kovos dalelių kiekis skalinamas pagal esamą grafikos režimą: TLOW (automatinis
+   avarinis sumažinimas) – ~1/4 dalelių, GFX_MID (lengva grafika) – ~1/2, kitaip – pilnas kiekis. */
+function spkN(n){return TLOW?Math.max(1,Math.ceil(n*.25)):GFX_MID?Math.max(1,Math.ceil(n*.5)):n;}
 var LSC=2;
 // "Greita" grafika (GFX_MID) visiškai išjungia canvas shadowBlur švytėjimo efektus – Safari/WebKit
 // juos apdoroja programiškai ir daug lėčiau nei Chrome, todėl net sumažinus raišką jie vis tiek laguoja.
@@ -2069,10 +2075,10 @@ function hitMonster(m,d){if(m.pl){pvpHit(m,d);return;}if(m.dead)return;if(PARTY.
   if(S.gems&&!d.gem&&!m.pl){const G=S.gems;if(G.ice){m.slowT=Math.max(m.slowT||0,.4+.2*G.ice);}if(G.fire){m.burnT=3;m.burnD=Math.max((m.burnT>0&&m.burnD)||0,dmg*.04*G.fire);}
     if(G.shock){let best=null,bd=3.5;for(const o of monsters){if(o===m||o.dead||o.arena)continue;const dd=dist(o.x,o.y,m.x,m.y);if(dd<bd){bd=dd;best=o;}}if(best){effects.push({type:'chain',x:m.x,y:m.y,t:0,dur:.3,pts:[[m.x,m.y],[best.x,best.y]],seed:rnd()});setTimeout(()=>{if(!best.dead)hitMonster(best,{v:Math.max(1,Math.round(dmg*.1*G.shock))+mDef(best),crit:false,gem:1});},60);}}}
   if(S.T.lifesteal)P.hp=Math.min(S.maxHp,P.hp+dmg*S.T.lifesteal);
-  for(let i=0;i<4;i++)sparks.push({wx:m.x,wy:m.y,ox:0,oy:-18*mSize(m),vx:(rnd()-.5)*90,vy:-rnd()*80,life:.35,max:.35,col:'#ffdca0',g:200});
+  for(let i=0;i<spkN(4);i++)sparks.push({wx:m.x,wy:m.y,ox:0,oy:-18*mSize(m),vx:(rnd()-.5)*90,vy:-rnd()*80,life:.35,max:.35,col:'#ffdca0',g:200});
   if(m.t.boss&&m.type!=='slibinas'&&!m.dead){try{bossTick(m,0);}catch(e){}}/*Prieš galimą mirtį – leidžia bosui "pamatyti" savo HP ribas (pvz. šauksmą <50%) net jei vienas smūgis jį iškart pribaigia, kad gebėjimas nebūtų praleistas.*/
   if(m.hp<=0)killMonster(m);}
-function killMonster(m){if(m.dummy){m.hp=m.maxHp;m.dead=false;return;}if(m.arena){m.hp=0;sfx('die');endDuel(true);return;}sfx(m.t.boss?'bossdie':'die');fxHitstop(m.t.boss?.08:m.elite||m.rare?.06:.035);fxDeath(m);for(let i=0;i<14;i++)sparks.push({wx:m.x,wy:m.y,ox:(rnd()-.5)*24,oy:-10-rnd()*20,vx:(rnd()-.5)*30,vy:-20-rnd()*40,life:.9,max:.9,col:m.rare?'#ff6a1a':m.elite?'#ffcf4a':m.t.boss?'#c060ff':'#8a7a9a',g:-8,soft:true});m.dead=true;m.deadT=0;m.burnT=0;m.burnD=0;m._bA=0;m.slowT=0;m.respawnT=(!m.t.boss&&dunAt(m.sx,m.sy))?180:(m.t.respawn||60);m.hp=0;
+function killMonster(m){if(m.dummy){m.hp=m.maxHp;m.dead=false;return;}if(m.arena){m.hp=0;sfx('die');endDuel(true);return;}sfx(m.t.boss?'bossdie':'die');fxHitstop(m.t.boss?.08:m.elite||m.rare?.06:.035);fxDeath(m);for(let i=0;i<spkN(14);i++)sparks.push({wx:m.x,wy:m.y,ox:(rnd()-.5)*24,oy:-10-rnd()*20,vx:(rnd()-.5)*30,vy:-20-rnd()*40,life:.9,max:.9,col:m.rare?'#ff6a1a':m.elite?'#ffcf4a':m.t.boss?'#c060ff':'#8a7a9a',g:-8,soft:true});m.dead=true;m.deadT=0;m.burnT=0;m.burnD=0;m._bA=0;m.slowT=0;m.respawnT=(!m.t.boss&&dunAt(m.sx,m.sy))?180:(m.t.respawn||60);m.hp=0;
   {const _mi=monsters.indexOf(m);if(P&&_mi>=0&&_mi<BASE_N){if(!P.mk)P.mk={};P.mk[_mi]=Date.now()+m.respawnT*1000;if(m.elite){const W=eliteWin();if(!P.ek||P.ek.w!==W)P.ek={w:W,l:[]};if(!P.ek.l.includes(_mi))P.ek.l.push(_mi);}}}
   if(m.type==='ozys'&&P){const gx=Math.round(need(P.lvl)*.05/1.725);setTimeout(()=>{if(!P)return;gainXp(gx);banner(tr('Laukinis ožys!','Wild Goat!'),tr('+5 % patirties ir 2 šarvų pliusavimo ritinėliai','+5% experience and 2 armor enchant scrolls'),'#ffd86a');sfx('quest');},200);}
   const f=clamp(1-(P.lvl-m.t.lvl)*.08,.1,1.3);const xp=Math.max(1,Math.round(m.t.xp*f*(m.rare?10:m.elite?4:1)*DG_LOOT_MUL[m.dgLvl||1]));gainXp(xp);try{dlyKill(m);}catch(e){}
@@ -4609,7 +4615,7 @@ function bossTick(m,dt){if(PARTY.proxy||!P)return;
     const enr=f<.3;if(enr)bEnrage(m,'a',1.35,1.3,'Baubo ugnis liepsnoja!','The fire of Baubas blazes!');
     if(m.a1<=0){m.a1=enr?1.9:2.8;say('Ugnies kamuoliai!','Fireballs!','#ff7a2a');for(const q of tg){effects.push({type:'fbolt',x0:m.x,y0:m.y,x:q.x,y:q.y,t:0,dur:1.05});bZone(m,q.x,q.y,1.7,1.1,.14,{col:'#ff5a1a',dot:4});}
       bHint('baubas','Baubas mėto ugnies kamuolius į kiekvieną žaidėją – trauk iš raudono rato!','Baubas hurls fireballs at every player – step out of the red circle!');}
-    if(m.a2<=0){m.a2=enr?5:7;const q=tg[Math.floor(rnd()*tg.length)];const x=q.x,y=q.y;say('Šuolis!','Leap!','#ffb04a');m.jumpT=m.jumpD=1.2;bZone(m,x,y,3,1.2,.26,{col:'#ff8a2a',knock:3,then:()=>{if(walkable(x,y)){m.x=x;m.y=y;m.mpath=null;}for(let k=0;k<12;k++)sparks.push({wx:x,wy:y,ox:0,oy:-6,vx:(rnd()-.5)*160,vy:-rnd()*120,life:.6,max:.6,col:'#ffb04a',g:260});}});}
+    if(m.a2<=0){m.a2=enr?5:7;const q=tg[Math.floor(rnd()*tg.length)];const x=q.x,y=q.y;say('Šuolis!','Leap!','#ffb04a');m.jumpT=m.jumpD=1.2;bZone(m,x,y,3,1.2,.26,{col:'#ff8a2a',knock:3,then:()=>{if(walkable(x,y)){m.x=x;m.y=y;m.mpath=null;}for(let k=0;k<spkN(12);k++)sparks.push({wx:x,wy:y,ox:0,oy:-6,vx:(rnd()-.5)*160,vy:-rnd()*120,life:.6,max:.6,col:'#ffb04a',g:260});}});}
     if(m.a3<=0){m.a3=12;say('Ugnies žiedas!','Ring of Fire!','#ff3a1a');bZone(m,m.x,m.y,5,1.5,.3,{col:'#ff2a0a',dot:5});}
     if(f<.6){m.a4=(m.a4==null?3:m.a4)-dt;if(m.a4<=0){m.a4=10;say('Meteorai!','Meteors!','#ffcf4a');for(let k=0;k<7;k++){const a=rnd()*6.283,r=2+rnd()*9;bZone(m,m.x+Math.cos(a)*r,m.y+Math.sin(a)*r,2,1.6,.2,{col:'#ffb000',dot:4});}}}
     break;}
@@ -8096,7 +8102,7 @@ function pvpList(){if(!NET.on||!myPvp())return[];const A=inArena(P.x,P.y),r=[];f
 function pvpHit(m,d){if(m.dead||!myPvp())return;if(!pvpList().includes(m))return;if(!losClear(P.x,P.y,m.x,m.y)){floatText(m.x,m.y,tr('Užstoja siena','Blocked'),'#cfd8e0',13);return;}
   sfx('hit');m.flash=.12;NET.hs++;NET.hq.push([m.id,Math.max(1,Math.round(d.v)),d.crit?1:0,NET.hs,Date.now()]);if(NET.hq.length>12)NET.hq.shift();NET.hforce=true;
   floatText(m.x,m.y,String(Math.max(1,Math.round(d.v*.5))),d.crit?'#5ad1ff':'#ffb347',d.crit?19:15);
-  for(let i=0;i<4;i++)sparks.push({wx:m.x,wy:m.y,ox:0,oy:-18,vx:(rnd()-.5)*90,vy:-rnd()*80,life:.35,max:.35,col:'#ffdca0',g:200});}
+  for(let i=0;i<spkN(4);i++)sparks.push({wx:m.x,wy:m.y,ox:0,oy:-18,vx:(rnd()-.5)*90,vy:-rnd()*80,life:.35,max:.35,col:'#ffdca0',g:200});}
 function netHits(id,d,o){
   // smūgiai, skirti man
   let mq=0;const hs=Array.isArray(d.h)?d.h:[];for(const h of hs)if(Array.isArray(h)&&h[0]===NET.id)mq=Math.max(mq,h[3]|0);
@@ -8174,7 +8180,7 @@ function partyHit(m,d){if(P&&!losClear(P.x,P.y,m.x,m.y)){floatText(m.x,m.y,tr('U
   if(m.t.raid&&!raidReady()){floatText(m.x,m.y,tr('Reikia visos 3 žaidėjų grupės!','Needs the whole party of 3!'),'#ff8a7a',14);return;}
   sfx('hit');const dmg=Math.max(1,Math.round((d.v-mDef(m))*(m.shieldT>0?.25:1)));m.flash=.12;m.hp=Math.max(1,m.hp-dmg);m._my=(m._my||0)+dmg;floatText(m.x,m.y,String(dmg),d.crit?'#5ad1ff':'#ffb347',d.crit?19:15);
   if(S.T.lifesteal)P.hp=Math.min(S.maxHp,P.hp+dmg*S.T.lifesteal);
-  for(let i=0;i<4;i++)sparks.push({wx:m.x,wy:m.y,ox:0,oy:-18*mSize(m),vx:(rnd()-.5)*90,vy:-rnd()*80,life:.35,max:.35,col:'#ffdca0',g:200});
+  for(let i=0;i<spkN(4);i++)sparks.push({wx:m.x,wy:m.y,ox:0,oy:-18*mSize(m),vx:(rnd()-.5)*90,vy:-rnd()*80,life:.35,max:.35,col:'#ffdca0',g:200});
   const _mi=monsters.indexOf(m);if(!PARTY.hitQ)PARTY.hitQ={};PARTY.hitQ[_mi]=(PARTY.hitQ[_mi]||0)+dmg;}
 function partyGotHit(k,h){if(!PARTY.leader||!PARTY.ok||PARTY.hseen[k]||!h||typeof h!=='object')return;PARTY.hseen[k]=1;
   try{fetch(NET.db+'/q/'+NET.id+'/h/'+encodeURIComponent(k)+'.json',{method:'DELETE'}).catch(()=>{});}catch(e){}
