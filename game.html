@@ -5778,11 +5778,16 @@ const STALLS=[];
 {const c=findSpot(Z_ENT.x+4,Z_ENT.y-4);ZCRAFT.x=c.x;ZCRAFT.y=c.y;NPCS.push(ZCRAFT);placeBenches([[c.x+2.4,c.y+1.2,-1,1],[c.x-1.6,c.y-1.8,1,0],[c.x+2.6,c.y-1.6,-1,0]]);}
 {const c=findSpot(GD_ENT.x+4,GD_ENT.y-4);GDCRAFT.x=c.x;GDCRAFT.y=c.y;NPCS.push(GDCRAFT);}
 {const c=findSpot(NZ_ENT.x+4,NZ_ENT.y-4);NZCRAFT.x=c.x;NZCRAFT.y=c.y;NPCS.push(NZCRAFT);}
-{const c=findSpot(Z_ENT.x-4,Z_ENT.y+4);NPCS.push({name:['Gerintojas Daumantas','Daumantas the Enhancer'],role:['Daiktų gerinimas','Item enhancement'],x:c.x,y:c.y,shop:'upgrade'});}
-{const c=findSpot(GD_ENT.x-4,GD_ENT.y+4);NPCS.push({name:['Gerintojas Daumantas','Daumantas the Enhancer'],role:['Daiktų gerinimas','Item enhancement'],x:c.x,y:c.y,shop:'upgrade'});}
-{const c=findSpot(NZ_ENT.x-4,NZ_ENT.y+4);NPCS.push({name:['Gerintojas Daumantas','Daumantas the Enhancer'],role:['Daiktų gerinimas','Item enhancement'],x:c.x,y:c.y,shop:'upgrade'});}
+/* 2026-12-26: žaidėjo pastaba su nuotrauka - prie Dievų zonos įėjimo "Gerintojas Daumantas" ir
+   "Perkūnas" (GDCAPT) atsidurdavo LYGIAI tame pačiame taške (abu kvietė findSpot su tais pačiais
+   x-4,y+4 koordinatėmis, be jokio NPC-persidengimo tikrinimo), todėl jų vardo/rolės etiketės
+   persidengdavo ir virsdavo neperskaitomu tekstu. Pridėtas predikatas, neleidžiantis atsirasti
+   per arti jau pastatyto NPC (ta pati schema kaip ir pagrindinio miestelio Gerintojo pastatyme). */
+{const c=findSpot(Z_ENT.x-4,Z_ENT.y+4,(x,y)=>!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<2.5));NPCS.push({name:['Gerintojas Daumantas','Daumantas the Enhancer'],role:['Daiktų gerinimas','Item enhancement'],x:c.x,y:c.y,shop:'upgrade'});}
+{const c=findSpot(GD_ENT.x-4,GD_ENT.y+4,(x,y)=>!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<2.5));NPCS.push({name:['Gerintojas Daumantas','Daumantas the Enhancer'],role:['Daiktų gerinimas','Item enhancement'],x:c.x,y:c.y,shop:'upgrade'});}
+{const c=findSpot(NZ_ENT.x-4,NZ_ENT.y+4,(x,y)=>!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<2.5));NPCS.push({name:['Gerintojas Daumantas','Daumantas the Enhancer'],role:['Daiktų gerinimas','Item enhancement'],x:c.x,y:c.y,shop:'upgrade'});}
 const GDCAPT={name:['Perkūnas','Perkūnas'],role:['Sunkios užduotys','Hard quests'],x:0,y:0,shop:'captain',myth:true,furCol:'#3a3a5a',fur2Col:'#20203a',chestCol:'#55558a',eyeCol:'#9ad8ff',amulet:true,gd:true};
-{const c=findSpot(GD_ENT.x-4,GD_ENT.y+4);GDCAPT.x=c.x;GDCAPT.y=c.y;NPCS.push(GDCAPT);}
+{const c=findSpot(GD_ENT.x-4,GD_ENT.y+4,(x,y)=>!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<2.5));GDCAPT.x=c.x;GDCAPT.y=c.y;NPCS.push(GDCAPT);}
 const GDFOLK=[];
 (function placeGDFolk(){const defs=[
     {name:['Žemyna','Žemyna'],role:['Žemės Motina','Mother Earth'],ang:2.4,r:9,fur:'#5a6a3a',fur2:'#3a4624',chest:'#9aa878',eye:'#9cff7a',amulet:true},
