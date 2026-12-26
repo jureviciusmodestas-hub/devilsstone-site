@@ -1083,7 +1083,10 @@ const MAXW=16,MAXA=10,SAFE=3,POT_PRICE=75;
 let ITEMID=1;
 const LOOTBUFF={gxp:{ico:'📜',col:'#c99bff',v:.30,dur:3600,n:['Išminties ritinys','Scroll of Wisdom'],d:['+30% patirties','+30% experience']},lhp:{ico:'🐱',col:'#ffb070',v:.10,dur:120,n:['Priusės murkimas',"Priuse's Purr"],d:['+10% gyvybės','+10% health']},lmp:{ico:'🐶',col:'#7ab0ff',v:.10,dur:120,n:['Lokio džiaugsmas',"Lokis' Joy"],d:['+10% manos','+10% mana']},ldmg:{ico:'⚔️',col:'#ff6a4a',v:.10,n:['Žalos palaima','Blessing of Might'],d:['+10% žalos','+10% damage']},ldef:{ico:'🛡️',col:'#6ab0ff',v:.10,n:['Gynybos palaima','Blessing of Guard'],d:['+10% gynybos','+10% defense']},lspd:{ico:'💨',col:'#9cff9c',v:.10,n:['Greičio palaima','Blessing of Haste'],d:['+10% atakos greičio','+10% attack speed']},lxp:{ico:'✨',col:'#c99bff',v:.20,n:['Išminties palaima','Blessing of Wisdom'],d:['+20% patirties','+20% experience']},gapple:{ico:'🍎',col:'#ffd23b',v:.15,dur:180,n:['Auksinis obuolys','Golden Apple'],d:['+15% patirties','+15% experience']},
   chp:{ico:'🍲',col:'#ff9a6a',v:.10,dur:300,n:['Kepta žuvis','Fried Fish'],d:['+10% gyvybės','+10% health']},cmp:{ico:'🍵',col:'#7ab0ff',v:.10,dur:300,n:['Žolelių arbata','Herb Tea'],d:['+10% manos','+10% mana']},cxp:{ico:'🍜',col:'#c99bff',v:.10,dur:300,n:['Ypatinga sriuba','Special Soup'],d:['+10% patirties','+10% experience']},
-  bdmg:{ico:'🔥',col:'#ff6a4a',v:.15,dur:720,n:['Kovos troškinys','Battle Stew'],d:['+15% žalos','+15% damage']},bdef:{ico:'🛡️',col:'#6ab0ff',v:.15,dur:720,n:['Gynybos troškinys','Guard Stew'],d:['+15% gynybos','+15% defense']},bspd:{ico:'💨',col:'#9cff9c',v:.15,dur:720,n:['Greičio troškinys','Haste Stew'],d:['+15% atakos greičio','+15% attack speed']},bcrit:{ico:'🎯',col:'#ffd23b',v:.08,dur:720,n:['Taiklumo troškinys','Precision Stew'],d:['+8% kritinio smūgio','+8% critical hit']}};const LBUFF_DUR=180;
+  /* 2026-12-26: žaidėjo (Amaury) pastaba - kova dažnai trunka ilgiau nei troškinio buffas (12 min), ypač
+     prieš bosus. Trukmė pailginta 12->20 min (720->1200s). Virimo mechanika (iš karto suveikia prie katilo,
+     ne inventoriaus daiktas) paliekama kaip buvusi - tik trukmė keičiasi. */
+  bdmg:{ico:'🔥',col:'#ff6a4a',v:.15,dur:1200,n:['Kovos troškinys','Battle Stew'],d:['+15% žalos','+15% damage']},bdef:{ico:'🛡️',col:'#6ab0ff',v:.15,dur:1200,n:['Gynybos troškinys','Guard Stew'],d:['+15% gynybos','+15% defense']},bspd:{ico:'💨',col:'#9cff9c',v:.15,dur:1200,n:['Greičio troškinys','Haste Stew'],d:['+15% atakos greičio','+15% attack speed']},bcrit:{ico:'🎯',col:'#ffd23b',v:.08,dur:1200,n:['Taiklumo troškinys','Precision Stew'],d:['+8% kritinio smūgio','+8% critical hit']}};const LBUFF_DUR=180;
 const isPot=it=>it&&(it.kind==='potHP'||it.kind==='potMP'||it.kind==='potHP2'||it.kind==='potMP2');const isHpPot=it=>it.kind==='potHP'||it.kind==='potHP2';
 function isScroll(it){return!!(it&&SCROLLS[it.kind]);}
 function stackInto(arr,it){if(!isScroll(it)||!arr)return false;const ex=arr.find(x=>x&&x!==it&&x.kind===it.kind&&isScroll(x));if(!ex)return false;ex.n=(ex.n||1)+(it.n||1);return true;}
@@ -5489,10 +5492,10 @@ const KATILA_RECIPES=[
 ];
 // "Prieš bosą" receptai – didesnės medžiagų sąnaudos, stiprūs ir ilgi (12 min) kovos buffai.
 const KATILA_BOSS_RECIPES=[
-  {id:'kdmg',need:[['gwood',10],['gstone',6]],name:['Kovos troškinys','Battle Stew'],ico:'🔥',desc:['+15% žalos, 12 min','+15% damage, 12 min'],xp:24},
-  {id:'kdef',need:[['gstone',10],['gherb',6]],name:['Gynybos troškinys','Guard Stew'],ico:'🛡️',desc:['+15% gynybos, 12 min','+15% defense, 12 min'],xp:24},
-  {id:'kspd',need:[['gfish',10],['gwood',6]],name:['Greičio troškinys','Haste Stew'],ico:'💨',desc:['+15% atakos greičio, 12 min','+15% attack speed, 12 min'],xp:24},
-  {id:'kcrit',need:[['gherb',10],['gfish',6]],name:['Taiklumo troškinys','Precision Stew'],ico:'🎯',desc:['+8% kritinio smūgio, 12 min','+8% critical hit, 12 min'],xp:24},
+  {id:'kdmg',need:[['gwood',10],['gstone',6]],name:['Kovos troškinys','Battle Stew'],ico:'🔥',desc:['+15% žalos, 20 min','+15% damage, 20 min'],xp:24},
+  {id:'kdef',need:[['gstone',10],['gherb',6]],name:['Gynybos troškinys','Guard Stew'],ico:'🛡️',desc:['+15% gynybos, 20 min','+15% defense, 20 min'],xp:24},
+  {id:'kspd',need:[['gfish',10],['gwood',6]],name:['Greičio troškinys','Haste Stew'],ico:'💨',desc:['+15% atakos greičio, 20 min','+15% attack speed, 20 min'],xp:24},
+  {id:'kcrit',need:[['gherb',10],['gfish',6]],name:['Taiklumo troškinys','Precision Stew'],ico:'🎯',desc:['+8% kritinio smūgio, 20 min','+8% critical hit, 20 min'],xp:24},
   {id:'kfeast',need:[['gwood',10],['gstone',10],['gfish',10],['gherb',10]],name:['Didžioji puota','Grand Feast'],ico:'🍖',desc:['+15% žalos, gynybos, atakos greičio ir +8% kritinio – visi kartu, 12 min','+15% damage, defense, attack speed and +8% critical – all at once, 12 min'],xp:60}
 ];
 function openKatilas(n){shopOpen=n;let h=`<h2>🍲 ${tr('Katilas','Cauldron')} <button class="x" data-close="panelShop">×</button></h2><div class="qbox">`;
