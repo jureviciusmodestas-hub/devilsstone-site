@@ -7102,7 +7102,6 @@ function openSavior(n){shopOpen=n;let h=`<h2>${tx(n.name)} <button class="x" dat
   else if(!saviorAllDone()){h+=`<div>${tr('„Paskutinis dalykas. Kad pasaulis liktų ramus, turi dar kartą nugalėti visus didžiuosius šio pasaulio bosus, iš eilės.“','"One last thing. For the world to remain at peace, you must once more defeat all the great bosses of this world."')}</div><div class="hint" style="margin-top:6px">`+SAVIOR_BOSSES.map((t,i)=>{const done=saviorBossKills(t)>(P.saviorBase[t]||0);return`${i+1}. ${tx(MT[t].name)} ${done?'✅':'❌'}`;}).join('<br>')+`</div>`;}
   else if(!P.saviorGold){h+=`<div>${tr('„Puiku – visi bosai vėl nugalėti. Dabar paskutinė auka: atnešk man 80 000 000 aukso, kad atstatytume šį pasaulį.“','"Excellent – all the bosses are defeated once more. Now the final tribute: bring me 80,000,000 gold, so we may rebuild this world."')}</div><div class="hint">${tr('Auksas','Gold')}: ${fmtG(P.gold)}/80,000,000</div>`+(P.gold>=8e7?`<button ${bigBtn} id="svGold">${tr('Atiduoti auksą','Hand over the gold')}</button>`:'');}
   else{h+=`<div>${tr('„Viskas atlikta – pasaulis saugus. Tu esi tikras šio pasaulio Pasaulio Išgelbėtojas!“','"Everything is done – the world is safe. You are the true World Savior of this world!"')}</div><button ${bigBtn} id="svClaim">${tr('Priimti titulą','Accept the title')}</button>`;}
-  if(P.saviorHerb&&!P.saviorGauntlet){h+=`<div class="hint" style="margin-top:10px;opacity:.85">${tr('Nori dar kartą nueiti prie Puntuko akmens?','Want to visit the Puntukas Stone again?')}</div><button ${bigBtn} id="svRedoStone" style="margin-top:4px">${tr('Eiti prie Puntuko akmens dar kartą','Go to the Puntukas Stone again')}</button>`;}
   h+='</div>';pShop.innerHTML=h;pShop.classList.remove('hidden');}
 function svCollect(n){const got=[];for(let i=0;i<P.inv.length&&got.length<n;i++){const it=P.inv[i];if(it&&rarLvl(it)>=2){got.push(i);}}return got;}
 function openSvTree(n){shopOpen=n;let h=`<h2>${tx(n.name)} <button class="x" data-close="panelShop">×</button></h2><div class="qbox">`;
@@ -7154,6 +7153,10 @@ function openItemMerge(n){shopOpen=n;let h=`<h2>${tx(n.name)} <button class="x" 
     h+=`<div class="cell" data-mslot="${s}" style="width:52px;height:52px;flex:0 0 auto;border:2px dashed ${it?'#9fd8ff':'#6a5a3a'};${it?cellStyle(it):'background:rgba(0,0,0,.25)'}">${it?cellHTML(it):'<span style="opacity:.4;font-size:11px;display:flex;align-items:center;justify-content:center;height:100%">'+(s+1)+'</span>'}</div>`;}
   h+='</div>';
   h+=`<div class="hint" style="margin-top:8px">${tr('Be rango → ★ Puikus → ✦ Epinis → 👑 Legendinis','None → ★ Excellent → ✦ Epic → 👑 Legendary')}</div>`;
+  if(MERGE_SEL.length===3){const its=MERGE_SEL.map(i=>P.inv[i]);
+    if(its.every(Boolean)){const sample=its[0],rl=rarLvl(sample),ni=RARITY_INFO[rl+1];
+      const warn=its.some(it2=>(it2.plus|0)>0||(it2.sock&&it2.sock.some(Boolean)))?`<div style="color:#ffcf6a;margin-top:6px">⚠ ${tr('Dėmesio: visi +pliusai ir įdėti akmenys šiuose daiktuose bus prarasti.','Warning: any +enchant levels and socketed gems on these items will be lost.')}</div>`:'';
+      h+=`<div style="margin-top:10px">${tr('Pagaminti','Craft')} <b style="color:${ni.col}">${tx(ni.n)}</b>?${warn}</div><button ${bigBtn} id="mergeConfirm" style="margin-top:6px">🛠 ${tr('Gaminti geresnį','Craft a better one')}</button>`;}}
   h+='</div>';pShop.innerHTML=h;pShop.classList.remove('hidden');refreshInv();}
 function mergeToggle(i){if(!P||!shopOpen||shopOpen.shop!=='itemmerge')return;const it=P.inv[i];if(!it)return;
   const idx=MERGE_SEL.indexOf(i);
@@ -7162,12 +7165,6 @@ function mergeToggle(i){if(!P||!shopOpen||shopOpen.shop!=='itemmerge')return;con
   if(MERGE_SEL.length&&P.inv[MERGE_SEL[0]]&&mergeKey(P.inv[MERGE_SEL[0]])!==mergeKey(it)){log(tr('Visi 3 daiktai turi būti vienodi.','All 3 items must be identical.'),'#ff7070');return;}
   if(MERGE_SEL.length>=3)return;
   MERGE_SEL.push(i);
-  if(MERGE_SEL.length===3){const ids=MERGE_SEL.slice();MERGE_SEL=[];const its=ids.map(x=>P.inv[x]),sample=its[0];
-    if(sample){const rl=rarLvl(sample),ni=RARITY_INFO[rl+1];
-      const warn=its.some(it2=>(it2.plus|0)>0||(it2.sock&&it2.sock.some(Boolean)))?`<div style="color:#ffcf6a;margin-top:6px">⚠ ${tr('Dėmesio: visi +pliusai ir įdėti akmenys šiuose daiktuose bus prarasti.','Warning: any +enchant levels and socketed gems on these items will be lost.')}</div>`:'';
-      askConfirm('🛠 '+tr('Gaminti geresnį?','Craft a better one?'),
-        tr('Sunaudoti','Use')+' <b>'+itemName(sample)+' ×3</b> '+tr('ir pagaminti','and craft')+' <b style="color:'+ni.col+'">'+tx(ni.n)+'</b>?'+warn,
-        tr('Gaminti','Craft'),()=>mergeCraft(ids));}}
   openItemMerge(shopOpen);}
 function mergeCraft(ids){const its=ids.map(i=>P.inv[i]);if(its.some(x=>!x))return;
   const key0=mergeKey(its[0]);if(!its.every(it=>mergeKey(it)===key0))return;
@@ -7791,6 +7788,7 @@ function openShop(n){if(n.shop==='stall')return;if(n.shop==='folk'){n.say={txt:t
 function closeShop(){sellMode=false;MERGE_SEL=[];if(shopOpen&&shopOpen.shop==='guide')npcHush();shopOpen=null;pShop.classList.add('hidden');hideTip();refreshInv();}
 pShop.addEventListener('click',e=>{const id=e.target.id;if(id==='sellBtn'){sellMode=!sellMode;openShop(shopOpen);if(sellMode)log(tr('Pardavimo režimas: spauskite daiktą inventoriuje, kad jį parduotumėte.','Sell mode: click an item in your inventory to sell it.'),'#ffd84a');return;}
   {const msb=e.target.closest('[data-mslot]');if(msb){const si=+msb.dataset.mslot,idx=MERGE_SEL[si];if(idx!=null)mergeToggle(idx);return;}}
+  if(id==='mergeConfirm'){const ids=MERGE_SEL.slice();MERGE_SEL=[];mergeCraft(ids);return;}
   if(id==='qAccept'){const q=nextQuest();if(q)acceptQuest(q);openQuest(shopOpen);return;}
   if(id==='qTurn'){turnIn();openQuest(shopOpen);return;}
   if(id==='qLetters'){exchangeLetters();openQuest(shopOpen);return;}
