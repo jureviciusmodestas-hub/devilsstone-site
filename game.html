@@ -1142,11 +1142,19 @@ function upgReq(it){const rl=rarLvl(it),stage=rl+1,t=it.tier|0;if(stage>3)return
   // 1/2.5/5), tad santykis tarp aukso ir medžiagų keitėsi nenuosekliai nuo stadijos į stadiją.
   // Dabar abu (auksas ir medžiagos) auga PER STADIJAS tuo pačiu stageMul, o aukso bazė pririšta prie
   // tikro aukso srauto tame tier'e ((t+1)²), todėl pakėlimas kainuoja proporcingai panašų priešų
-  // kiekį (auksu) nepriklausomai nuo daikto tier'o. Žaidėjo prašymu - gerokai daugiau ir medžiagų, ir
-  // (ypač) aukso negu anksčiau.
+  // kiekį (auksu) nepriklausomai nuo daikto tier'o.
+  // 2026-12-26 (trečia pastaba) - "prof" (universalios gwood/gstone/gfish/gherb medžiagos, renkamos
+  // bet kur) anksčiau augo IR su tier'u, IR su stadija - aukščiausio tier'o Legendiniam daiktui
+  // reikėdavo ~150+ vnt. KIEKVIENOS iš 4 medžiagų (t.y. šimtus medžių/akmenų/žuvų/žolelių). Žaidėjo
+  // nuomone - tai nelogiška ir per žiauru: sunkumas turi reikštis auksu ir to daikto PAČIOS ZONOS
+  // (essKey) medžiaga, o ne universaliu, bet kur surenkamu kiekiu. Dabar: prof - kuklus ir
+  // NEPRIKLAUSO nuo tier'o (vienodas visoms zonoms, auga tik su stadija); auksas - pagrindinis,
+  // smarkiai augantis sunkumo veiksnys (nepakeista); "vietinė" to daikto zonos medžiaga (essKey) -
+  // dabar ji, o ne universalus prof, auga su tier'u, nes tai logiška - kuo aukštesnė zona, tuo daugiau
+  // jos paties specifinės medžiagos reikia.
   const stageMul=stage===1?1:stage===2?2.5:5;
-  const prof=Math.round((8+t*1.2)*stageMul);
-  const essKey=upgEssKey(t),ess=stage===1?0:Math.round(8*stageMul*.6);
+  const prof=Math.round(6*stageMul);
+  const essKey=upgEssKey(t),ess=stage===1?0:Math.round((5+t*.5)*stageMul);
   const gold=Math.round(6000*(t+1)*(t+1)*stageMul);
   return{stage,prof,essKey,ess,gold};}
 function upgAfford(r){if(!r)return false;if(P.gold<r.gold)return false;for(const k of UPG_PROF)if(matCount(k)<r.prof)return false;if(r.ess&&matCount(r.essKey)<r.ess)return false;return true;}
