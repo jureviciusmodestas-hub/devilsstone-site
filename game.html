@@ -1921,7 +1921,7 @@ let PUNTUKAS_POS=null,WARDEN_POS=null,SAVIOR_TREE_POS=null;
   WARDEN_POS={x:gp.x,y:gp.y};
   const tx0=Math.floor(gp.x)-3,ty0=Math.floor(gp.y);
   if(inb(tx0,ty0)&&walkable(tx0,ty0)&&objs[I(tx0,ty0)]===0)objs[I(tx0,ty0)]=O_TREE;
-  SAVIOR_TREE_POS={x:tx0+.5,y:ty0+1.2};
+  SAVIOR_TREE_POS={x:tx0+.5,y:ty0+.5};
   /* 2026-12-26: medis - pavadintas "Stelmužės Ąžuolas" - dabar yra atskiras paspaudžiamas taškas (treeSpot:
      true => drawNPC nepiešia jokio papildomo kūno, lieka tik vardo etiketė virš jau nupiešto O_TREE
      dekoracijos), kad žaidėjas, nuėjęs iki jo, PATS pamatytų meistriškumo reikalavimą, o ne sužinotų
