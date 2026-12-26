@@ -841,8 +841,15 @@ exports.adminLookupBuyer = onRequest({ region: "europe-west1", cors: true }, asy
         "</table></body></html>"
     );
   } catch (e) {
-    console.error(e);
-    const msg = { ok: false, error: "internal" };
-    return wantJson ? res.status(500).json(msg) : res.status(500).send("<p>Internal error.</p>");
+    console.error("adminLookupBuyer failed:", e);
+    // Owner-only diagnostic tool, no sensitive data at stake beyond what's
+    // already visible here - show the real error instead of a generic
+    // message, so a problem can be diagnosed from the browser alone, with
+    // no need to open Cloud Functions logs.
+    const detail = String((e && e.message) || e || "unknown");
+    const msg = { ok: false, error: "internal", detail };
+    return wantJson
+      ? res.status(500).json(msg)
+      : res.status(500).send("<p>Internal error: " + detail.replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c]) + "</p>");
   }
 });
