@@ -791,6 +791,21 @@ exports.adminLookupBuyer = onRequest({ region: "europe-west1", cors: true }, asy
         }
       }
     }
+    // A code existing in codesByEmail/codesByName only means PayPal's payment
+    // was matched and a redemption code was generated - it does NOT mean the
+    // player ever actually entered it in-game. redeemCode() is what flips
+    // premCodes/<code>.used to true (see above), so that's the real signal
+    // for "did they actually receive the item". Look that up for every code
+    // row found, so "paid" vs "actually redeemed in-game" aren't confused.
+    for (const r of rows) {
+      if (!r.code) continue;
+      try {
+        const csnap = await db.ref("premCodes/" + r.code + "/used").get();
+        r.redeemed = csnap.exists() ? !!csnap.val() : null; // null = code no longer exists / unknown
+      } catch (e) {
+        r.redeemed = null;
+      }
+    }
     rows.sort((a, b) => (b.ts || 0) - (a.ts || 0));
     if (wantJson) return res.json({ ok: true, rows });
     if (!rows.length) {
@@ -814,12 +829,14 @@ exports.adminLookupBuyer = onRequest({ region: "europe-west1", cors: true }, asy
           esc(r.code || "") +
           "</td><td>" +
           (r.consumed === undefined ? "" : r.consumed ? "yes" : "no") +
-          "</td></tr>"
+          "</td><td><b>" +
+          (r.redeemed === undefined ? "" : r.redeemed === null ? "?" : r.redeemed ? "TAIP - gavo žaidime" : "NE - dar negavo") +
+          "</b></td></tr>"
       )
       .join("");
     res.send(
       "<html><body style='font-family:monospace'><table border=1 cellpadding=6 cellspacing=0>" +
-        "<tr><th>time (UTC)</th><th>source</th><th>name</th><th>email</th><th>itemId</th><th>code</th><th>matched?</th></tr>" +
+        "<tr><th>time (UTC)</th><th>source</th><th>name</th><th>email</th><th>itemId</th><th>code</th><th>matched?</th><th>gavo žaidime?</th></tr>" +
         tr +
         "</table></body></html>"
     );
