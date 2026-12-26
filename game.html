@@ -7297,7 +7297,12 @@ let SLIB=null;
   // g17 questas reikalauja nukauti 40 gd16 (Ugnies vilkolakių) - su bendru per=14 populiacija per
   // maža tokiam kiekiui, ypač kad priešai neatgimsta, kol žaidėjas stovi arti (žr. žemiau ~eil. 2054).
   // Palyginimui: Anapilio analogiškam 40-kill questui (avilk) populiacija yra 22, ne 14.
-  const PER={gd16:26};
+  // 2026-12-26: žaidėjo pastaba - "Gelmės žuvis" (gm4) beveik neiškrisdavo, o trolių/gargulių (golem
+  // išvaizdos padarų - gd10,gd11,gd12) labai daug. Priežastis: kiekvieną iš gm2/gm3/gm5 meta PO DU
+  // skirtingus padarus (po 14 kiekvieno = 28 iš viso), o gm1 ir gm4 turi tik VIENĄ šaltinį (14 vnt.).
+  // "Stiklo aitvaras" (gd4, vienintelis gm4 šaltinis) pakeltas iki 28, kad būtų tiek pat dažnas, kiek
+  // kitų medžiagų padarai.
+  const PER={gd16:26,gd4:28};
   for(const type of T){const band=MT[type].gd;let c=0,tries=0;const per2=PER[type]||per;
     while(c<per2&&tries<40000){tries++;const x=GDX+6+Math.floor(R()*(GDS-12)),y=GDY+6+Math.floor(R()*(GDS-12));
       if(!walkable(x,y)||gdBand(x+.5,y+.5)!==band||dist(x,y,GD_ENT.x,GD_ENT.y)<16||dist(x,y,GD_BOSS.x,GD_BOSS.y)<15)continue;
