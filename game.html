@@ -1391,7 +1391,12 @@ const BOSS_M=monsters[monsters.length-1];
   spawnMonster('velnias',REALM.boss.x,REALM.boss.y);})();
 const VELNIAS_M=monsters[monsters.length-1];
 // vartai
-const GATES={throne:{x:BOSS_POS.x,y:BOSS_POS.y+4},village:{x:18.5,y:12.5},realm:{x:REALM.start.x,y:REALM.start.y-2},pz:{x:14.5,y:4.6},pzBack:{x:PZX+3.5,y:PZY+3.5},lrBack:{x:LRX+13,y:LRY+23.6},anap:{x:LRX+13,y:LRY+2.8},anBack:{x:ANX+5.5,y:ANY+5.5},zn:{x:LRX+17.5,y:LRY+2.8},gods:{x:LRX+8.5,y:LRY+2.8},znBack:{x:ZX+6.5,y:ZY+6.5},gdBack:{x:GDX+6.5,y:GDY+6.5},nz:{x:LRX+22,y:LRY+2.8},nzBack:{x:NZX+NZS/2,y:NZY+2.5}};
+const GATES={throne:{x:BOSS_POS.x,y:BOSS_POS.y+4},village:{x:18.5,y:12.5},realm:{x:REALM.start.x,y:REALM.start.y-2},pz:{x:14.5,y:4.6},pzBack:{x:PZX+3.5,y:PZY+3.5},lrBack:{x:LRX+13,y:LRY+23.6},anap:{x:LRX+13,y:LRY+2.8},anBack:{x:ANX+5.5,y:ANY+5.5},zn:{x:LRX+17.5,y:LRY+2.8},gods:{x:LRX+8.5,y:LRY+2.8},znBack:{x:ZX+6.5,y:ZY+6.5},gdBack:{x:GDX+6.5,y:GDY+6.5},nz:{x:LRX+22,y:LRY+2.8},nzBack:{x:NZX+NZS/2-7,y:NZY+5}};
+/* 2026-12-26: žaidėjo pastaba - nzBack portalas vizualiai lindo į sieną. Priežastis: kitų zonų "atgal"
+   vartai stovi 5.5-6.5 langelių gilumoje nuo krašto (žr. anBack/znBack/gdBack aukščiau), o nzBack stovėjo
+   vos 1.5 langelio nuo sienos žiedo (objs=O_AWALL ties NZY+1, žr. žemiau ~1549 eil.). Perkelta giliau į
+   vidų IR į šoną nuo centrinės ašies, kad nesusikirstų su NZ_BOSSES[0] (stovi lygiai x=NZX+NZS/2,
+   y=NZY+6.5) bei to boso požemio įėjimo vieta. */
 const ZN_START={x:ZX+9.5,y:ZY+9.5};
 function enterRealm(){sfx('portal');P.x=REALM.start.x;P.y=REALM.start.y+1.5;P.path=[];P.target=null;P.tpCd=1.5;effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:1,col:'#7fd0ff'});banner(tr('Dausos','Dausos'),tr('Mirusiųjų pasaulis','The realm of the dead'),'#9fd8ff');lastZone=tx(realmZone(P.x,P.y).name);}
 function updateGates(){if(P.dead||P.tpCd>0)return;
