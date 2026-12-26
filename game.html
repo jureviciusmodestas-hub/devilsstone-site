@@ -5793,6 +5793,15 @@ const STALLS=[];
 {const c=findSpot(Z_ENT.x+4,Z_ENT.y-4);ZCRAFT.x=c.x;ZCRAFT.y=c.y;NPCS.push(ZCRAFT);placeBenches([[c.x+2.4,c.y+1.2,-1,1],[c.x-1.6,c.y-1.8,1,0],[c.x+2.6,c.y-1.6,-1,0]]);}
 {const c=findSpot(GD_ENT.x+4,GD_ENT.y-4);GDCRAFT.x=c.x;GDCRAFT.y=c.y;NPCS.push(GDCRAFT);}
 {const c=findSpot(NZ_ENT.x+4,NZ_ENT.y-4);NZCRAFT.x=c.x;NZCRAFT.y=c.y;NPCS.push(NZCRAFT);}
+/* 2026-12-26: DAIKTŲ GERINTOJAS LAIKINAI IŠJUNGTAS (NPC nebešaukiamas į žaidimą).
+   Žaidėjo sprendimas: idėja gera, bet kainos logika (auksas/universalios medžiagos/
+   vietinė zonos medžiaga) po kelių iteracijų vis tiek neatrodė teisinga, tad nuspręsta
+   laikinai ištraukti NPC iš žaidimo, kol bus sugalvota geresnė balanso schema. Visa
+   mechanika (isUpgradable/upgReq/upgAfford/doUpgradeItem/openUpgrade, openShop
+   dispatcher'is) PALIKTA kode, nepaliesta - tik šie keturi NPC placement iškvietimai
+   užkomentuoti, kad NPC niekur nebeatsirastų. Idėja neišmesta - žr. projekto
+   'zaidimo-dizainas.md' dokumentą dėl detalesnių pastabų, ką dar reikia apgalvoti prieš
+   vėl įjungiant. Norint sugrąžinti - tiesiog atkomentuoti žemiau esančias eilutes. */
 /* 2026-12-26: žaidėjo pastaba su nuotrauka - prie Dievų zonos įėjimo "Gerintojas Daumantas" ir
    "Perkūnas" (GDCAPT) atsidurdavo LYGIAI tame pačiame taške (abu kvietė findSpot su tais pačiais
    x-4,y+4 koordinatėmis, be jokio NPC-persidengimo tikrinimo), todėl jų vardo/rolės etiketės
@@ -5804,9 +5813,9 @@ const STALLS=[];
    0px horizontaliu - t.y. dvi dvieilės etiketės atsidurdavo beveik lygiai viena po kita, vos
    per plauką neperstandavo. Atstumas pakeltas iki 6 tilų, kad net blogiausiu atveju liktų bent
    ~130px laisvos vietos tarp etikečių. */
-{const c=findSpot(Z_ENT.x-4,Z_ENT.y+4,(x,y)=>!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<6));NPCS.push({name:['Gerintojas Daumantas','Daumantas the Enhancer'],role:['Daiktų gerinimas','Item enhancement'],x:c.x,y:c.y,shop:'upgrade'});}
-{const c=findSpot(GD_ENT.x-4,GD_ENT.y+4,(x,y)=>!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<6));NPCS.push({name:['Gerintojas Daumantas','Daumantas the Enhancer'],role:['Daiktų gerinimas','Item enhancement'],x:c.x,y:c.y,shop:'upgrade'});}
-{const c=findSpot(NZ_ENT.x-4,NZ_ENT.y+4,(x,y)=>!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<6));NPCS.push({name:['Gerintojas Daumantas','Daumantas the Enhancer'],role:['Daiktų gerinimas','Item enhancement'],x:c.x,y:c.y,shop:'upgrade'});}
+/* IŠJUNGTA: {const c=findSpot(Z_ENT.x-4,Z_ENT.y+4,(x,y)=>!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<6));NPCS.push({name:['Gerintojas Daumantas','Daumantas the Enhancer'],role:['Daiktų gerinimas','Item enhancement'],x:c.x,y:c.y,shop:'upgrade'});} */
+/* IŠJUNGTA: {const c=findSpot(GD_ENT.x-4,GD_ENT.y+4,(x,y)=>!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<6));NPCS.push({name:['Gerintojas Daumantas','Daumantas the Enhancer'],role:['Daiktų gerinimas','Item enhancement'],x:c.x,y:c.y,shop:'upgrade'});} */
+/* IŠJUNGTA: {const c=findSpot(NZ_ENT.x-4,NZ_ENT.y+4,(x,y)=>!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<6));NPCS.push({name:['Gerintojas Daumantas','Daumantas the Enhancer'],role:['Daiktų gerinimas','Item enhancement'],x:c.x,y:c.y,shop:'upgrade'});} */
 const GDCAPT={name:['Perkūnas','Perkūnas'],role:['Sunkios užduotys','Hard quests'],x:0,y:0,shop:'captain',myth:true,furCol:'#3a3a5a',fur2Col:'#20203a',chestCol:'#55558a',eyeCol:'#9ad8ff',amulet:true,gd:true};
 {const c=findSpot(GD_ENT.x-4,GD_ENT.y+4,(x,y)=>!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<6));GDCAPT.x=c.x;GDCAPT.y=c.y;NPCS.push(GDCAPT);}
 const GDFOLK=[];
@@ -7094,7 +7103,7 @@ NPCS.push({name:['Sandėlininkas Feliksas','Feliks the Keeper'],role:['Saugykla'
 // Legendų statulos (10.1,17.4) - vos 0.45 atstumu. Perkelta į atvirą, laisvą žolės plotą tarp
 // Tomo (žirgynas) ir Barboros (uogos), su kolizijos vengimu nuo visų jau pastatytų NPC, kaip ir kiti
 // panašūs vėliau pridėti kaimelio NPC (žr. MOUNTSHOP aukščiau).
-{const c=findSpot(32,10,(x,y)=>inTown(x,y)&&!onTrail(x,y)&&!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<6));NPCS.push({name:['Gerintojas Daumantas','Daumantas the Enhancer'],role:['Daiktų gerinimas','Item enhancement'],x:c.x,y:c.y,shop:'upgrade'});}
+/* IŠJUNGTA: {const c=findSpot(32,10,(x,y)=>inTown(x,y)&&!onTrail(x,y)&&!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<6));NPCS.push({name:['Gerintojas Daumantas','Daumantas the Enhancer'],role:['Daiktų gerinimas','Item enhancement'],x:c.x,y:c.y,shop:'upgrade'});} */
 const BANK_N=40;
 function openBank(n){shopOpen=n;if(!P.bank)P.bank=new Array(BANK_N).fill(null);let h=`<h2>${tx(n.name)} <button class="x" data-close="panelShop">×</button></h2><div class="sub2" style="margin-bottom:6px">${tr('„Pas mane tavo daiktai saugūs kaip pas Dievo užantį. Ir nemokamai!“','"Your things are safe with me as in God\'s pocket. And free of charge!"')}</div><div class="invgrid">`;
   P.bank.forEach((it,i)=>{h+=`<div class="cell" data-bank="${i}" title="${it?itemName(it).replace(/"/g,''):''}" style="${cellStyle(it)}">${cellHTML(it)}</div>`;});
