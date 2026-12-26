@@ -2263,12 +2263,15 @@ function gdLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,gi=m.t.gi,gb=m.t.gd
   if(boss){const base=g*5+1,n=6;for(let k=0;k<n;k++){const mi=base+rint(0,4);drops.push({kind:'mat',mat:'gm'+mi,amount:rint(3,6)});}
     if(rnd()<.2){const left=GDREC_KINDS.filter(k=>!(P.gdrec&&P.gdrec[k]));const part=(left.length?left:GDREC_KINDS)[rint(0,(left.length?left:GDREC_KINDS).length-1)];drops.push({id:ITEMID++,kind:'gdrecipe',part});}}
   // Šansas, kad vietoj (ar be) gamybos iš medžiagų iškris paruoštas ginklas/šarvas/žiedas/pakabukas.
-  // 2026-12-26: žaidėjo pastaba - "Puikaus" rango daiktai Dievų zonoje praktiškai neiškrisdavo, nes du maži
-  // šansai (pats daikto iškritimas ir jo rango ridas viduje randomDrop) buvo sudauginami vienas su kitu.
-  // Pakelta bazinė iškritimo tikimybė ir pridėtas atskiras, gerokai didesnis "Puikaus" rango šansas šitai
-  // zonai, kad reti-bet-ne-neįmanomi daiktai iš tiesų pasitaikytų reguliariai žaidžiant.
-  if(rnd()<(boss?.45:el?.12:.035)){const _rd=randomDrop(m.t.lvl,boss||el,true,0,dm);_rd.tier=GDT0+g;addSock(_rd);
-    if(rarLvl(_rd)<1&&rnd()<(boss?.4:el?.25:.1))_rd.exc=true;
+  // 2026-12-26 (12:26): žaidėjo pastaba - "Puikaus" rango daiktai Dievų zonoje praktiškai neiškrisdavo,
+  // nes du maži šansai (pats daikto iškritimas ir jo rango ridas viduje randomDrop) buvo sudauginami.
+  // Pakelta bazinė iškritimo tikimybė ir pridėtas atskiras "Puikaus" rango šansas.
+  // 2026-12-26 (14:58): PERLENKTA - žaidėjas per 10 min išsimušė 3 žalius + keletą baltų, per daug.
+  // Problema: naujasis "Puikaus" šansas buvo PRIDĖTAS (OR) prie jau egzistuojančio randomDrop() vidinio
+  // exc rido (elite?.25:.02), tad realus šansas buvo dvigubai didesnis nei atrodė iš šio kodo. Pataisyta:
+  // dabar šis zonos šansas PAKEIČIA (ne papildo) randomDrop() ridą, ir visos tikimybės sumažintos.
+  if(rnd()<(boss?.3:el?.07:.02)){const _rd=randomDrop(m.t.lvl,boss||el,true,0,dm);_rd.tier=GDT0+g;addSock(_rd);
+    if(rarLvl(_rd)<1)_rd.exc=rnd()<(boss?.2:el?.12:.05);
     drops.push(_rd);sfx('enchant_ok');floatText(m.x,m.y,'✨ '+itemName(_rd),itemColor(_rd),15);}
   drops.forEach((it,i)=>{const a=i*2.4+rnd()*6,r=i===0?.25:.5+rnd()*.9;let gx=m.x+Math.cos(a)*r,gy=m.y+Math.sin(a)*r;if(!walkable(gx,gy)){gx=m.x+(rnd()-.5)*.4;gy=m.y+(rnd()-.5)*.4;}ground.push({id:ITEMID++,item:it,x:gx,y:gy,t:0});
     if(it.tier!==undefined||isScroll(it)||it.kind==='gdrecipe')log(tr('Iškrito: ','Dropped: ')+itemName(it),itemColor(it));});}
