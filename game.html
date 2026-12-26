@@ -1379,7 +1379,7 @@ const BOSS_M=monsters[monsters.length-1];
     for(let y=Math.floor(cy-r-2);y<=cy+r+2;y++)for(let x=Math.floor(cx-r-2);x<=cx+r+2;x++){if(!inRealm(x,y))continue;if(dist(x+.5,y+.5,cx,cy)+(hash(x,y)-.5)*2<r)tiles[I(x,y)]=T_VOID;}}
   const path=(x0,y0,x1,y1)=>{const n=Math.ceil(dist(x0,y0,x1,y1)*2);for(let i=0;i<=n;i++){const t=i/n;const x=x0+(x1-x0)*t+Math.sin(t*8)*2,y=y0+(y1-y0)*t+Math.cos(t*6)*2;for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const xx=Math.floor(x)+dx,yy=Math.floor(y)+dy;if(inRealm(xx,yy)&&xx>RX+1&&yy>RY+1&&xx<RX+RS-2&&yy<RY+RS-2)tiles[I(xx,yy)]=T_RPATH;}}};
   path(REALM.start.x,REALM.start.y,REALM.boss.x,REALM.boss.y);path(REALM.start.x,REALM.start.y,RX+160,RY+20);path(REALM.start.x,REALM.start.y,RX+20,RY+160);path(RX+160,RY+20,REALM.boss.x,REALM.boss.y);path(RX+20,RY+160,REALM.boss.x,REALM.boss.y);path(RX+90,RY+20,RX+90,RY+160);path(RX+20,RY+90,RX+160,RY+90);
-  for(let y=RY;y<RY+RS;y++)for(let x=RX;x<RX+RS;x++){const i=I(x,y);if(tiles[i]!==T_RGRASS)continue;if(dist(x,y,REALM.start.x,REALM.start.y)<8||dist(x+.5,y+.5,REALM.boss.x,REALM.boss.y)<7)continue;const r=R();if(r<.06)objs[i]=O_CTREE;else if(r<.07)objs[i]=O_ROCK;}
+  for(let y=RY;y<RY+RS;y++)for(let x=RX;x<RX+RS;x++){const i=I(x,y);if(tiles[i]!==T_RGRASS)continue;if(dist(x,y,REALM.start.x,REALM.start.y)<8||dist(x+.5,y+.5,REALM.boss.x,REALM.boss.y)<7)continue;const r=R();if(r<.06)objs[i]=O_CTREE;else if(r<.16)objs[i]=O_ROCK;}
   for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){if(x*x+y*y<=17)tiles[I(Math.floor(REALM.start.x)+x,Math.floor(REALM.start.y)+y)]=T_STONE;}
   for(const[a,b]of[[-4,-4],[4,-4],[-4,4],[4,4]])objs[I(Math.floor(REALM.start.x)+a,Math.floor(REALM.start.y)+b)]=O_TORCH;
   objs[I(Math.floor(REALM.boss.x)+2,Math.floor(REALM.boss.y)-2)]=O_DSTONE;
