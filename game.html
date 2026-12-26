@@ -6033,9 +6033,19 @@ const GNODE_RESP=150,GNODE_PER_TIER=6;
    negali prieiti pakankamai arti (findPath() tokiu atveju grąžina tuščią kelią), ir taškas lieka
    amžinai nepasiekiamas (gali nutikti tankiame medžių/akmenų sambryje). */
 function hasWalkableNeighbor(x,y){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;if(walkable(x+dx,y+dy))return true;}return false;}
+/* 2026-12-26 (žaidėjo pranešimas - Dziumbras: "pirmame miestelyje, kažkur netoli pirmo boso, tiesiog
+   daužiau akmenį ir išlindo krūva baisių priešų"): amatų taškai (genGNodesObj/genGNodesFree) parenkami
+   VISAME pasaulio žemėlapyje, žinant tik atstumą nuo miesto - jie visiškai nežino apie Puntuko akmens
+   aikštelę (PX0:200,PY0:30,10x10), kurią šiandien papildėme 4 lygio-285 sargais. Ta aikštelė yra ~193
+   langelių nuo miesto - tiksliai patenka į 20-ojo amatų lygio juostą (rMin:185,rMax:235) - IR nėra
+   apsupta sienų (tiesiog iškirsta atvirame žemėlapyje), tad bet kuris žaidėjas galėjo ten tiesiog
+   nueiti pėsčiomis ir, grinde'indamas įprastą profesiją, netyčia atsidurti tarp naujų sargų. Dabar
+   abi generavimo funkcijos tiesiog vengia šios aikštelės (su nedideliu apsauginiu rėžiu).*/
+function nearPuntukas(x,y){return x>=193&&x<=217&&y>=23&&y<=47;}
 function genGNodesObj(seed,objConst,perTier,tiers,maxCoord){perTier=perTier||GNODE_PER_TIER;tiers=tiers||GNODE_TIERS;maxCoord=maxCoord||WORLD;const R=mulberry32(seed),out=[];
   for(const tier of tiers){let got=0,tries=0;while(got<perTier&&tries<50000){tries++;
     const x=Math.floor(R()*maxCoord),y=Math.floor(R()*maxCoord);if(!inb(x,y)||objs[I(x,y)]!==objConst)continue;
+    if(nearPuntukas(x,y))continue;
     if(!hasWalkableNeighbor(x,y))continue;
     const d=dist(x+.5,y+.5,TOWN.x,TOWN.y);if(d<tier.rMin||d>=tier.rMax)continue;
     if(out.some(p=>dist(p.x,p.y,x+.5,y+.5)<6))continue;
@@ -6044,6 +6054,7 @@ function genGNodesObj(seed,objConst,perTier,tiers,maxCoord){perTier=perTier||GNO
 function genGNodesFree(seed,perTier,tiers,maxCoord){perTier=perTier||GNODE_PER_TIER;tiers=tiers||GNODE_TIERS;maxCoord=maxCoord||WORLD;const R=mulberry32(seed),out=[];
   for(const tier of tiers){let got=0,tries=0;while(got<perTier&&tries<50000){tries++;
     const x=Math.floor(R()*maxCoord),y=Math.floor(R()*maxCoord);if(!walkable(x,y)||inTown(x,y)||onTrail(x,y)||tiles[I(x,y)]!==T_GRASS)continue;
+    if(nearPuntukas(x,y))continue;
     const d=dist(x+.5,y+.5,TOWN.x,TOWN.y);if(d<tier.rMin||d>=tier.rMax)continue;
     if(out.some(p=>dist(p.x,p.y,x+.5,y+.5)<6))continue;
     out.push({x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt,dur:tier.dur});got++;}}
