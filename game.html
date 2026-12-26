@@ -5051,7 +5051,7 @@ function render(){FRAME++,MON3_B=0;
     else if(e.q)drawRemote(e.q);
     else if(e.p)drawPlayer(psx,psy);}catch(err){try{ctx=cv.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}catch(_){}}}
   for(const[n,cx,cy]of sayQ)drawSay(n,cx,cy);sayQ.length=0;if(P&&HPBAR&&!P.dead&&psx!=null)try{drawOwnBars(psx,psy);}catch(e){}
-  drawProjectiles();drawEffects();if(curD)dunMotes();drawSigns();drawGateLabels();if(P&&P.trackQ&&GOAL)try{drawGoalArrow();}catch(err){}if(P){drawLetters();drawFeatures();try{drawGNodes();}catch(e){}try{drawPondFish();}catch(e){}try{drawPondCrocs();}catch(e){}}
+  drawProjectiles();drawEffects();if(curD)dunMotes();drawSigns();drawGateLabels();if(P&&(P.trackQ||(GOAL&&GOAL.force))&&GOAL)try{drawGoalArrow();}catch(err){}if(P){drawLetters();drawFeatures();try{drawGNodes();}catch(e){}try{drawPondFish();}catch(e){}try{drawPondCrocs();}catch(e){}}
   ctx.save();ctx.globalCompositeOperation='lighter';for(const s of sparks){const[sx,sy]=toScreen(s.wx,s.wy);ctx.globalAlpha=s.life/s.max;if(s.soft){ctx.globalCompositeOperation='source-over';circ(sx+s.ox,sy+s.oy,2.6*(1.6-s.life/s.max),s.col);ctx.globalCompositeOperation='lighter';}else circ(sx+s.ox,sy+s.oy,1.8,s.col);}ctx.restore();
   drawAmbient();drawCritters();
   drawDungeonMarks();if(P&&P.recall){const f=1-P.recall.t/(P.recall.T||RECALL_T);ctx.save();ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.arc(psx,psy-112,13,0,6.283);ctx.stroke();ctx.strokeStyle='#9fd8ff';ctx.shadowColor='#9fd8ff';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(psx,psy-112,13,-Math.PI/2,-Math.PI/2+f*6.283);ctx.stroke();ctx.restore();label(String(Math.ceil(P.recall.t)),psx,psy-108,'#cfeaff','bold 11px "Alegreya",sans-serif');addLight(psx,psy-30,120,.5);}
@@ -7235,7 +7235,7 @@ function renderQL(){const el=$i('panelQL');if(!P||el.classList.contains('hidden'
   el.innerHTML=h;}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-qtk]');if(b&&P)trackQ(b.dataset.qtk);});
 setInterval(()=>{try{renderQL();const d=$i('dotQ');if(d&&P){const any=NPCS.some(n=>npcMark(n)==='?');d.classList.toggle('hidden',!any);}}catch(e){}},1500);
-function saviorGoal(){if(!P||P.savior||stK('nzfinal')<=0)return null;if(!P.saviorTree)return SAVIOR_TREE_POS?{x:SAVIOR_TREE_POS.x,y:SAVIOR_TREE_POS.y,lbl:tr('Stelmužės Ąžuolas','The Stelmužė Oak')}:null;return WARDEN_POS?{x:WARDEN_POS.x,y:WARDEN_POS.y,lbl:tr('Pamirštas Sargas','The Forgotten Warden')}:null;}
+function saviorGoal(){if(!P||P.savior||stK('nzfinal')<=0)return null;if(!P.saviorTree)return SAVIOR_TREE_POS?{x:SAVIOR_TREE_POS.x,y:SAVIOR_TREE_POS.y,lbl:tr('Stelmužės Ąžuolas','The Stelmužė Oak'),force:1}:null;return WARDEN_POS?{x:WARDEN_POS.x,y:WARDEN_POS.y,lbl:tr('Pamirštas Sargas','The Forgotten Warden'),force:1}:null;}
 function calcGoal(){if(!P){GOAL=null;return;}let sg=null;try{sg=saviorGoal();}catch(e){}if(sg){GOAL=sg;return;}if(P.trackQ){let tg=null;try{tg=trackGoal();}catch(e){}if(tg){GOAL=tg;return;}}if(!P.quest&&!P.gq){GOAL=null;return;}
   const npcAt=sh=>{const n=NPCS.find(n=>n.shop===sh&&npcVis(n));return n?hopTo(n.x,n.y):null;};
   const killT=type=>{let best=null,bd=1e9;for(const m of monsters){if(m.type!==type||m.arena)continue;const h=hopTo(m.x,m.y);if(!h)continue;const d=dist(P.x,P.y,h.x,h.y)+(m.dead?60:0);if(d<bd){bd=d;best=h;}}return best;};
