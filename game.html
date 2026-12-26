@@ -7133,24 +7133,29 @@ function openPkHerb(n){shopOpen=n;let h=`<h2>${tx(n.name)} <button class="x" dat
   if(P.craft.herb.lvl>=50)h+=`<button ${bigBtn} id="pkHerbDo">${tr('Rauti žolę','Pull up the weed')}</button>`;
   else h+=`<div class="hint" style="margin-top:6px;color:#ff8a7a">${tr('Reikia žolelių rinkimo meistriškumo 50 lygio.','Requires Herbalism mastery level 50.')}</div><div class="hint">${tr('Dabartinis lygis','Current level')}: ${P.craft.herb.lvl}/50</div>`;
   h+='</div>';pShop.innerHTML=h;pShop.classList.remove('hidden');}
-/* ===== Daiktų mainytojas: 3 vienodi balti (be rar/plius/akmenų) daiktai -> 1 puikus (žalias) ===== */
-function mergeGroups(){const map={};for(const it of P.inv){if(!it||rarLvl(it)!==0||it.unique||it.starter||it.curse||(it.plus|0)>0)continue;
+/* ===== Daiktų mainytojas: 3 vienodo rango (be plius/akmenų) daiktai -> 1 kito, aukštesnio rango =====
+   Be rango -> ★ Puikus(1) -> ✦ Epinis(2) -> 👑 Legendinis(3). Raktas apima ir patį rangą (rl), kad
+   skirtingo rango tos pačios rūšies daiktai nebūtų sumaišyti į vieną grupę. */
+function mergeGroups(){const map={};for(const it of P.inv){if(!it)continue;const rl=rarLvl(it);if(rl>=3)continue;
+    if(it.unique||it.starter||it.curse||(it.plus|0)>0)continue;
     if(it.sock&&it.sock.some(Boolean))continue;if(!(it.kind==='weapon'||ARMOR_KINDS.has(it.kind)||isJewel(it)))continue;
-    const key=it.kind+'|'+it.tier+'|'+(it.cls||'')+'|'+(it.stat||'');(map[key]=map[key]||[]).push(it);}return map;}
+    const key=rl+'|'+it.kind+'|'+it.tier+'|'+(it.cls||'')+'|'+(it.stat||'');(map[key]=map[key]||[]).push(it);}return map;}
 function openItemMerge(n){shopOpen=n;let h=`<h2>${tx(n.name)} <button class="x" data-close="panelShop">×</button></h2><div class="qbox">`;
-  h+=`<div>${tr('„Atnešk man 3 vienodus paprastus (baltus, nepliusintus) daiktus – iškeisiu juos į vieną puikesnį (žalią).“','"Bring me 3 identical plain (white, unenchanted) items – I\'ll trade them for one finer (green) one."')}</div>`;
-  const map=mergeGroups(),keys=Object.keys(map).sort((a,b)=>map[b].length-map[a].length);
-  if(!keys.length)h+=`<div class="hint" style="margin-top:8px">${tr('Neturi tinkamų (baltų, nepliusintų, be akmenų) daiktų.','You have no eligible (white, unenchanted, gemless) items.')}</div>`;
-  else{h+='<div style="margin-top:8px">';for(const key of keys){const g=map[key],it=g[0],cnt=g.length;
-    h+=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">${iconImg(it,'width:36px;height:36px')}<span style="flex:1">${itemName(it)} ×${cnt}</span>`+(cnt>=3?`<button ${bigBtn} data-mkey="${key}">${tr('Iškeisti 3 → 1','Trade 3 → 1')}</button>`:`<span class="hint">${tr('reikia 3','need 3')}</span>`)+`</div>`;}
+  h+=`<div>${tr('„Atnešk man 3 vienodus, to paties rango daiktus – iškeisiu juos į vieną, kito, aukštesnio rango.“','"Bring me 3 identical items of the same rank – I\'ll trade them for one of the next rank up."')}</div>`;
+  h+=`<div class="hint" style="margin-top:4px">${tr('Be rango → ★ Puikus → ✦ Epinis → 👑 Legendinis','None → ★ Excellent → ✦ Epic → 👑 Legendary')}</div>`;
+  h+=`<div class="hint">${tr('(tik nepliusinti, be akmenų daiktai)','(unenchanted, gemless items only)')}</div>`;
+  const map=mergeGroups(),keys=Object.keys(map).sort((a,b)=>{const ra=+a.split('|')[0],rb=+b.split('|')[0];return ra-rb||map[b].length-map[a].length;});
+  if(!keys.length)h+=`<div class="hint" style="margin-top:8px">${tr('Neturi tinkamų daiktų.','You have no eligible items.')}</div>`;
+  else{h+='<div style="margin-top:8px">';for(const key of keys){const g=map[key],it=g[0],cnt=g.length,rl=rarLvl(it),ni=RARITY_INFO[rl+1];
+    h+=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">${iconImg(it,'width:36px;height:36px')}<span style="flex:1">${itemName(it)} ×${cnt} <span style="color:${ni.col}">→ ${tx(ni.n)}</span></span>`+(cnt>=3?`<button ${bigBtn} data-mkey="${key}">${tr('Iškeisti 3 → 1','Trade 3 → 1')}</button>`:`<span class="hint">${tr('reikia 3','need 3')}</span>`)+`</div>`;}
     h+='</div>';}
   h+='</div>';pShop.innerHTML=h;pShop.classList.remove('hidden');}
-function mergeDo(key){const map=mergeGroups(),g=map[key];if(!g||g.length<3)return;const sample=g[0];
+function mergeDo(key){const map=mergeGroups(),g=map[key];if(!g||g.length<3)return;const sample=g[0],rl=rarLvl(sample);if(rl>=3)return;
   const used=g.slice(0,3);for(const it of used){const idx=P.inv.indexOf(it);if(idx>=0)P.inv[idx]=null;}
-  const ni=makeItem(sample.kind,sample.tier,sample.cls);if(sample.kind==='ring')ni.stat=sample.stat;ni.rar=1;
+  const ni=makeItem(sample.kind,sample.tier,sample.cls);if(sample.kind==='ring')ni.stat=sample.stat;ni.rar=rl+1;
   if(!invPut(ni)){for(const it of used)invPut(it);log(tr('Inventorius pilnas!','Inventory is full!'),'#ff7070');return;}
-  sfx('enchant_ok');effects.push({type:'enchant',x:P.x,y:P.y,t:0,dur:1,col:RARITY_INFO[1].col});
-  banner(itemName(ni),tr('Iškeista į ','Traded for ')+tx(RARITY_INFO[1].n)+' '+tr('daiktą!','item!'),RARITY_INFO[1].col);
+  sfx('enchant_ok');effects.push({type:'enchant',x:P.x,y:P.y,t:0,dur:1,col:RARITY_INFO[rl+1].col});
+  banner(itemName(ni),tr('Iškeista į ','Traded for ')+tx(RARITY_INFO[rl+1].n)+' '+tr('daiktą!','item!'),RARITY_INFO[rl+1].col);
   refreshInv();save();openItemMerge(shopOpen);}
 function gTurnIn(){const q=GQMAP[P.gq.id],r=q.reward;if(r.scroll&&!invRoom(r.scroll)){log(tr('Inventorius pilnas!','Inventory is full!'),'#ff7070');banner(tr('Inventorius pilnas!','Inventory is full!'),tr('Atlaisvinkite vietos kuprinėje (I) ir bandykite dar kartą','Free up space in your backpack (I) and try again'),'#ff8a7a');return;}
   P.qdone.push(q.id);P.gq=null;P.gold+=r.gold||0;if(r.scroll)for(let k=0;k<(r.sn||1);k++)invPut({id:ITEMID++,kind:r.scroll});let gtMsg='';if(q.gd&&gtalCanGrant()){P.gtp=(P.gtp|0)+1;gtMsg=' · ☀ +1 '+tr('Dievų talento taškas','Divine talent point');gTalBtn();}banner(tr('Sunki užduotis atlikta!','Hard quest complete!'),tx(q.title)+gtMsg);log(tr('Apdovanojimas: ','Reward: ')+rewardText(r)+gtMsg,'#ffd84a');sfx('quest');if(r.xp)gainXp(r.xp);refreshQuest();refreshInv();save();}
