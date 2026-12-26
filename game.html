@@ -7133,30 +7133,43 @@ function openPkHerb(n){shopOpen=n;let h=`<h2>${tx(n.name)} <button class="x" dat
   if(P.craft.herb.lvl>=50)h+=`<button ${bigBtn} id="pkHerbDo">${tr('Rauti žolę','Pull up the weed')}</button>`;
   else h+=`<div class="hint" style="margin-top:6px;color:#ff8a7a">${tr('Reikia žolelių rinkimo meistriškumo 50 lygio.','Requires Herbalism mastery level 50.')}</div><div class="hint">${tr('Dabartinis lygis','Current level')}: ${P.craft.herb.lvl}/50</div>`;
   h+='</div>';pShop.innerHTML=h;pShop.classList.remove('hidden');}
-/* ===== Daiktų mainytojas: 3 vienodo rango (be plius/akmenų) daiktai -> 1 kito, aukštesnio rango =====
-   Be rango -> ★ Puikus(1) -> ✦ Epinis(2) -> 👑 Legendinis(3). Raktas apima ir patį rangą (rl), kad
-   skirtingo rango tos pačios rūšies daiktai nebūtų sumaišyti į vieną grupę. */
-function mergeGroups(){const map={};for(const it of P.inv){if(!it)continue;const rl=rarLvl(it);if(rl>=3)continue;
-    if(it.unique||it.starter||it.curse||(it.plus|0)>0)continue;
-    if(it.sock&&it.sock.some(Boolean))continue;if(!(it.kind==='weapon'||ARMOR_KINDS.has(it.kind)||isJewel(it)))continue;
-    const key=rl+'|'+it.kind+'|'+it.tier+'|'+(it.cls||'')+'|'+(it.stat||'');(map[key]=map[key]||[]).push(it);}return map;}
+/* ===== Daiktų mainytojas: paspaudi 3 vienodus, to paties rango (be plius/akmenų) daiktus savo
+   kuprinėje (kol šis NPC atidarytas) -> iššoka patvirtinimas "Gaminti geresnį?" -> Taip = 1 daiktas
+   kito, aukštesnio rango. Be rango -> ★ Puikus(1) -> ✦ Epinis(2) -> 👑 Legendinis(3). ===== */
+let MERGE_SEL=[];
+function mergeEligible(it){if(!it)return false;const rl=rarLvl(it);if(rl>=3)return false;
+  if(it.unique||it.starter||it.curse||(it.plus|0)>0)return false;
+  if(it.sock&&it.sock.some(Boolean))return false;
+  return it.kind==='weapon'||ARMOR_KINDS.has(it.kind)||isJewel(it);}
+function mergeKey(it){return rarLvl(it)+'|'+it.kind+'|'+it.tier+'|'+(it.cls||'')+'|'+(it.stat||'');}
 function openItemMerge(n){shopOpen=n;let h=`<h2>${tx(n.name)} <button class="x" data-close="panelShop">×</button></h2><div class="qbox">`;
-  h+=`<div>${tr('„Atnešk man 3 vienodus, to paties rango daiktus – iškeisiu juos į vieną, kito, aukštesnio rango.“','"Bring me 3 identical items of the same rank – I\'ll trade them for one of the next rank up."')}</div>`;
+  h+=`<div>${tr('„Paspausk ant 3 vienodų, to paties rango daiktų savo kuprinėje – iškeisiu juos į vieną, kito, aukštesnio rango.“','"Click 3 identical items of the same rank in your bag – I\'ll trade them for one of the next rank up."')}</div>`;
   h+=`<div class="hint" style="margin-top:4px">${tr('Be rango → ★ Puikus → ✦ Epinis → 👑 Legendinis','None → ★ Excellent → ✦ Epic → 👑 Legendary')}</div>`;
   h+=`<div class="hint">${tr('(tik nepliusinti, be akmenų daiktai)','(unenchanted, gemless items only)')}</div>`;
-  const map=mergeGroups(),keys=Object.keys(map).sort((a,b)=>{const ra=+a.split('|')[0],rb=+b.split('|')[0];return ra-rb||map[b].length-map[a].length;});
-  if(!keys.length)h+=`<div class="hint" style="margin-top:8px">${tr('Neturi tinkamų daiktų.','You have no eligible items.')}</div>`;
-  else{h+='<div style="margin-top:8px">';for(const key of keys){const g=map[key],it=g[0],cnt=g.length,rl=rarLvl(it),ni=RARITY_INFO[rl+1];
-    h+=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">${iconImg(it,'width:36px;height:36px')}<span style="flex:1">${itemName(it)} ×${cnt} <span style="color:${ni.col}">→ ${tx(ni.n)}</span></span>`+(cnt>=3?`<button ${bigBtn} data-mkey="${key}">${tr('Iškeisti 3 → 1','Trade 3 → 1')}</button>`:`<span class="hint">${tr('reikia 3','need 3')}</span>`)+`</div>`;}
-    h+='</div>';}
-  h+='</div>';pShop.innerHTML=h;pShop.classList.remove('hidden');}
-function mergeDo(key){const map=mergeGroups(),g=map[key];if(!g||g.length<3)return;const sample=g[0],rl=rarLvl(sample);if(rl>=3)return;
-  const used=g.slice(0,3);for(const it of used){const idx=P.inv.indexOf(it);if(idx>=0)P.inv[idx]=null;}
+  h+=`<div class="hint" style="margin-top:8px;color:#9fd8ff">${tr('Pasirinkta','Selected')}: ${MERGE_SEL.length}/3</div>`;
+  h+='</div>';pShop.innerHTML=h;pShop.classList.remove('hidden');refreshInv();}
+function mergeToggle(i){if(!P||!shopOpen||shopOpen.shop!=='itemmerge')return;const it=P.inv[i];if(!it)return;
+  const idx=MERGE_SEL.indexOf(i);
+  if(idx>=0){MERGE_SEL.splice(idx,1);openItemMerge(shopOpen);return;}
+  if(!mergeEligible(it)){log(tr('Šis daiktas netinka mainams (turi būti be pliuso/akmenų, ne Legendinis).','This item cannot be traded (must be unenchanted/gemless, not already Legendary).'),'#ff7070');return;}
+  if(MERGE_SEL.length&&P.inv[MERGE_SEL[0]]&&mergeKey(P.inv[MERGE_SEL[0]])!==mergeKey(it)){log(tr('Visi 3 daiktai turi būti vienodi.','All 3 items must be identical.'),'#ff7070');return;}
+  if(MERGE_SEL.length>=3)return;
+  MERGE_SEL.push(i);
+  if(MERGE_SEL.length===3){const ids=MERGE_SEL.slice();MERGE_SEL=[];const sample=P.inv[ids[0]];
+    if(sample){const rl=rarLvl(sample),ni=RARITY_INFO[rl+1];
+      askConfirm('🛠 '+tr('Gaminti geresnį?','Craft a better one?'),
+        tr('Sunaudoti','Use')+' <b>'+itemName(sample)+' ×3</b> '+tr('ir pagaminti','and craft')+' <b style="color:'+ni.col+'">'+tx(ni.n)+'</b>?',
+        tr('Gaminti','Craft'),()=>mergeCraft(ids));}}
+  openItemMerge(shopOpen);}
+function mergeCraft(ids){const its=ids.map(i=>P.inv[i]);if(its.some(x=>!x))return;
+  const key0=mergeKey(its[0]);if(!its.every(it=>mergeKey(it)===key0))return;
+  const sample=its[0],rl=rarLvl(sample);
+  ids.forEach(i=>{P.inv[i]=null;});
   const ni=makeItem(sample.kind,sample.tier,sample.cls);if(sample.kind==='ring')ni.stat=sample.stat;ni.rar=rl+1;
-  if(!invPut(ni)){for(const it of used)invPut(it);log(tr('Inventorius pilnas!','Inventory is full!'),'#ff7070');return;}
+  if(!invPut(ni)){ids.forEach((i,k)=>{P.inv[i]=its[k];});log(tr('Inventorius pilnas!','Inventory is full!'),'#ff7070');refreshInv();return;}
   sfx('enchant_ok');effects.push({type:'enchant',x:P.x,y:P.y,t:0,dur:1,col:RARITY_INFO[rl+1].col});
-  banner(itemName(ni),tr('Iškeista į ','Traded for ')+tx(RARITY_INFO[rl+1].n)+' '+tr('daiktą!','item!'),RARITY_INFO[rl+1].col);
-  refreshInv();save();openItemMerge(shopOpen);}
+  banner(itemName(ni),tr('Pagaminta: ','Crafted: ')+tx(RARITY_INFO[rl+1].n)+'!',RARITY_INFO[rl+1].col);
+  refreshInv();save();if(shopOpen&&shopOpen.shop==='itemmerge')openItemMerge(shopOpen);}
 function gTurnIn(){const q=GQMAP[P.gq.id],r=q.reward;if(r.scroll&&!invRoom(r.scroll)){log(tr('Inventorius pilnas!','Inventory is full!'),'#ff7070');banner(tr('Inventorius pilnas!','Inventory is full!'),tr('Atlaisvinkite vietos kuprinėje (I) ir bandykite dar kartą','Free up space in your backpack (I) and try again'),'#ff8a7a');return;}
   P.qdone.push(q.id);P.gq=null;P.gold+=r.gold||0;if(r.scroll)for(let k=0;k<(r.sn||1);k++)invPut({id:ITEMID++,kind:r.scroll});let gtMsg='';if(q.gd&&gtalCanGrant()){P.gtp=(P.gtp|0)+1;gtMsg=' · ☀ +1 '+tr('Dievų talento taškas','Divine talent point');gTalBtn();}banner(tr('Sunki užduotis atlikta!','Hard quest complete!'),tx(q.title)+gtMsg);log(tr('Apdovanojimas: ','Reward: ')+rewardText(r)+gtMsg,'#ffd84a');sfx('quest');if(r.xp)gainXp(r.xp);refreshQuest();refreshInv();save();}
 
@@ -7170,7 +7183,11 @@ NPCS.push({name:['Sandėlininkas Feliksas','Feliks the Keeper'],role:['Saugykla'
 /* IŠJUNGTA: {const c=findSpot(32,10,(x,y)=>inTown(x,y)&&!onTrail(x,y)&&!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<6));NPCS.push({name:['Gerintojas Daumantas','Daumantas the Enhancer'],role:['Daiktų gerinimas','Item enhancement'],x:c.x,y:c.y,shop:'upgrade'});} */
 // 2026-12-26: naujas, paprastesnis daiktų gerinimo mechanizmas (žaidėjo idėja) vietoj panaikinto
 // Gerintojo Daumanto: 3 vienodi balti (nepliusinti, be akmenų) daiktai iškeičiami į 1 puikų (žalią).
-{const c=findSpot(32,10,(x,y)=>inTown(x,y)&&!onTrail(x,y)&&!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<6));NPCS.push({name:['Mainytojas Rolandas','Rolandas the Trader'],role:['Daiktų mainai','Item trading'],x:c.x,y:c.y,shop:'itemmerge'});}
+// 2026-12-26: pirminė vieta (anchor 32,10, tas pats kaip buvusio Daumanto) per arti kitų vėliau
+// faile pridedamų kaimelio NPC (findSpot kolizijos patikra mato tik JAU pastatytus NPC vykdymo metu,
+// ne vėliau faile pridedamus) - lipo etiketės. Perkelta į atokesnį, anksčiau niekieno nenaudotą
+// kampą (vakarinė kaimo pusė), padidintas kolizijos atstumas 6->9 saugumui.
+{const c=findSpot(6,7,(x,y)=>inTown(x,y)&&!onTrail(x,y)&&!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<9));NPCS.push({name:['Mainytojas Rolandas','Rolandas the Trader'],role:['Daiktų mainai','Item trading'],x:c.x,y:c.y,shop:'itemmerge'});}
 const BANK_N=40;
 function openBank(n){shopOpen=n;if(!P.bank)P.bank=new Array(BANK_N).fill(null);let h=`<h2>${tx(n.name)} <button class="x" data-close="panelShop">×</button></h2><div class="sub2" style="margin-bottom:6px">${tr('„Pas mane tavo daiktai saugūs kaip pas Dievo užantį. Ir nemokamai!“','"Your things are safe with me as in God\'s pocket. And free of charge!"')}</div><div class="invgrid">`;
   P.bank.forEach((it,i)=>{h+=`<div class="cell" data-bank="${i}" title="${it?itemName(it).replace(/"/g,''):''}" style="${cellStyle(it)}">${cellHTML(it)}</div>`;});
@@ -7528,7 +7545,7 @@ function invExpand(){const info=invExtInfo();if(!info||!P)return;if(P.gold<info.
 function refreshInv(){if(!P||pInv.classList.contains('hidden'))return;invNorm();pInv.classList.toggle('selling',!!(shopOpen&&sellMode&&shopOpen.shop!=='bank'));
   let h=`<h2>${tr('Inventorius','Inventory')}<span style="font-size:13px;font-weight:700;color:var(--gold2)">💰 ${fmtG(P.gold)}</span><button class="x" data-close="panelInv">×</button></h2><div class="eqgrid">`;
   for(const k of SLOTS){const it=P.eq[k];h+=`<div class="eq" data-eq="${k}" style="${cellStyle(it)}"><small>${tx(SLOT_N[k])}</small>${it?cellHTML(it):`<img class="rag" src="${iconURL({kind:'rag',slot:k,cls:P.cls})}" alt="">`}</div>`;}
-  h+=`</div><div style="display:flex;justify-content:flex-end;margin:6px 0 4px">${inTown(P.x,P.y)?'':`<button class="sbtn ${INVM==='drop'?'on':''}" id="invDrop" style="padding:2px 10px;font-size:12px;margin-right:6px;${INVM==='drop'?'background:#5a4a1a;border-color:#ffcf6a':''}">⤓ ${tr('Išmesti','Drop')}</button><button class="sbtn" id="invDestroy" style="padding:2px 10px;font-size:12px;margin-right:auto;${INVM==='destroy'?'background:#5a1a1a;border-color:#ff6a5a':''}">🗑 ${tr('Sunaikinti','Destroy')}</button>`}<button class="sbtn" id="invSort" style="padding:2px 10px;font-size:12px">⇅ ${tr('Rūšiuoti','Sort')}</button></div>${INVM&&!inTown(P.x,P.y)?`<div class="sub2" style="color:${INVM==='drop'?'#ffcf6a':'#ff8a7a'};margin-bottom:4px">${INVM==='drop'?tr('Spauskite daiktą – jis bus numestas ant žemės (galėsite vėl pakelti).','Click an item – it will be dropped on the ground (you can pick it up again).'):tr('Spauskite daiktą – jis bus sunaikintas visam laikui.','Click an item – it will be destroyed forever.')}</div>`:''}<div class="invgrid">`;P.inv.forEach((it,i)=>{h+=`<div class="cell ${selScroll===i||(TR.open&&it&&TR.ids.includes(it.id))?'sel':''}" data-inv="${i}" style="${cellStyle(it)}">${cellHTML(it)}${TR.open&&it&&TR.ids.includes(it.id)?'<span class="pl" style="left:2px;right:auto;color:#9fd8ff">🤝</span>':''}</div>`;});
+  h+=`</div><div style="display:flex;justify-content:flex-end;margin:6px 0 4px">${inTown(P.x,P.y)?'':`<button class="sbtn ${INVM==='drop'?'on':''}" id="invDrop" style="padding:2px 10px;font-size:12px;margin-right:6px;${INVM==='drop'?'background:#5a4a1a;border-color:#ffcf6a':''}">⤓ ${tr('Išmesti','Drop')}</button><button class="sbtn" id="invDestroy" style="padding:2px 10px;font-size:12px;margin-right:auto;${INVM==='destroy'?'background:#5a1a1a;border-color:#ff6a5a':''}">🗑 ${tr('Sunaikinti','Destroy')}</button>`}<button class="sbtn" id="invSort" style="padding:2px 10px;font-size:12px">⇅ ${tr('Rūšiuoti','Sort')}</button></div>${INVM&&!inTown(P.x,P.y)?`<div class="sub2" style="color:${INVM==='drop'?'#ffcf6a':'#ff8a7a'};margin-bottom:4px">${INVM==='drop'?tr('Spauskite daiktą – jis bus numestas ant žemės (galėsite vėl pakelti).','Click an item – it will be dropped on the ground (you can pick it up again).'):tr('Spauskite daiktą – jis bus sunaikintas visam laikui.','Click an item – it will be destroyed forever.')}</div>`:''}<div class="invgrid">`;P.inv.forEach((it,i)=>{const mSel=shopOpen&&shopOpen.shop==='itemmerge'&&MERGE_SEL.includes(i);h+=`<div class="cell ${selScroll===i||(TR.open&&it&&TR.ids.includes(it.id))||mSel?'sel':''}" data-inv="${i}" style="${cellStyle(it)}">${cellHTML(it)}${TR.open&&it&&TR.ids.includes(it.id)?'<span class="pl" style="left:2px;right:auto;color:#9fd8ff">🤝</span>':mSel?'<span class="pl" style="left:2px;right:auto;color:#9fd8ff">✦</span>':''}</div>`;});
   h+=`</div>`;{const nx=invExtInfo();h+=nx?`<button class="sbtn" id="invExpand" style="width:100%;margin:6px 0;padding:6px;font-size:13px${P.gold<nx.cost?';opacity:.55':''}">🎒 ${tr('Išplėsti inventorių','Expand inventory')} +${nx.slots} – 💰 ${fmtG(nx.cost)}</button>`:`<div class="sub2" style="text-align:center;margin:6px 0">🎒 ${tr('Inventorius pilnai išplėstas','Inventory fully expanded')}</div>`;}
   h+=`<div class="gold">💰 ${fmtG(P.gold)} ${tr('aukso','gold')}</div><div class="hint">${tr('Spauskite daiktą – užsidėti / nusiimti. Ritinys: spauskite jį, tada ginklą ar šarvą.','Click an item to equip / unequip. Scroll: click it, then a weapon or armor piece.')} ${shopOpen&&shopOpen.shop!=='bank'?(sellMode?`<b style="color:#ffd84a">💰 ${tr('Pardavimo režimas: spauskite daiktą – jis bus parduotas.','Sell mode: click an item to sell it.')}</b>`:`<b style="color:#9cff9c">${TOUCH?tr('Palaikykite pirštą ant daikto – parduoti.','Press and hold an item – sell.'):tr('Dešinys pelės mygtukas – parduoti.','Right click – sell.')}</b>`):tr('Prie prekeivio daiktus galima parduoti.','You can sell items at a merchant.')}</div>`;
   // PATAISYTA 2026-12-22: anksčiau "Medžiagos" dėžutė kompiuteryje (ne TOUCH) būdavo įkeliama TIESIAI į
@@ -7707,6 +7724,7 @@ pInv.addEventListener('click',e=>{const t=e.target;if(t&&t.id==='invExpand'){inv
   const c=e.target.closest('[data-inv],[data-eq]');if(!c)return;
   if(TR.open&&c.dataset.inv!==undefined){trToggle(+c.dataset.inv);hideTip();return;}
   if(c.dataset.inv!==undefined&&shopOpen&&shopOpen.shop==='bank'){bankPut(+c.dataset.inv);hideTip();return;}
+  if(c.dataset.inv!==undefined&&shopOpen&&shopOpen.shop==='itemmerge'){mergeToggle(+c.dataset.inv);hideTip();return;}
   if(c.dataset.inv!==undefined&&shopOpen&&sellMode){sellAsk(+c.dataset.inv);return;}
   if(c.dataset.inv!==undefined){const i=+c.dataset.inv,it=P.inv[i];
     if(selScroll!==null&&selScroll!==i&&it&&!isScroll(it)){tryEnchant(selScroll,{inv:i});return;}
@@ -7760,7 +7778,7 @@ function openShop(n){if(n.shop==='stall')return;if(n.shop==='folk'){n.say={txt:t
   shopList.forEach((it,i)=>{const rq=reqLvl(it);h+=`<div class="shoprow" data-si="${i}"><span class="sico">${iconImg(it)}</span><span class="n" style="color:${isPot(it)?'#e9dfc8':itemColor(it)}">${itemName(it)}<br><span class="sub2">${fmtG(buyPrice(it))} ${tr('aukso','gold')}${rq?` · ${tr('lygis','level')} ${rq}`:''}</span></span><button class="sbtn" data-buy="${i}" data-n="1">${tr('Pirkti','Buy')}</button>${isPot(it)?`<button class="sbtn" data-buy="${i}" data-n="10">×10</button>`:''}</div>`;});
   h+=`</div><div class="hint">${n.shop==='smith'||n.shop==='armor'?tr('Parduodami bronzos, sidabro ir plieno komplektai. Aukštesnius tenka pasigaminti pas meistrą Jurgį, rasti arba gauti už užduotis. ','Bronze, silver and steel sets are sold here. Higher sets must be crafted by Jurgis, found or earned from quests. '):''}${(TOUCH?tr('Parduoti: įjunkite „Parduoti savo daiktus“ arba palaikykite pirštą ant daikto inventoriuje.','To sell: turn on “Sell your items” or press and hold an item in your inventory.'):tr('Parduoti: įjunkite „Parduoti savo daiktus“ arba spauskite dešiniu pelės mygtuku ant daikto inventoriuje.','To sell: turn on “Sell your items” or right-click an item in your inventory.'))}</div>`;
   pShop.innerHTML=h;pShop.classList.remove('hidden');pInv.classList.remove('hidden');refreshInv();}
-function closeShop(){sellMode=false;if(shopOpen&&shopOpen.shop==='guide')npcHush();shopOpen=null;pShop.classList.add('hidden');hideTip();refreshInv();}
+function closeShop(){sellMode=false;MERGE_SEL=[];if(shopOpen&&shopOpen.shop==='guide')npcHush();shopOpen=null;pShop.classList.add('hidden');hideTip();refreshInv();}
 pShop.addEventListener('click',e=>{const id=e.target.id;if(id==='sellBtn'){sellMode=!sellMode;openShop(shopOpen);if(sellMode)log(tr('Pardavimo režimas: spauskite daiktą inventoriuje, kad jį parduotumėte.','Sell mode: click an item in your inventory to sell it.'),'#ffd84a');return;}
   if(id==='qAccept'){const q=nextQuest();if(q)acceptQuest(q);openQuest(shopOpen);return;}
   if(id==='qTurn'){turnIn();openQuest(shopOpen);return;}
@@ -7783,7 +7801,6 @@ pShop.addEventListener('click',e=>{const id=e.target.id;if(id==='sellBtn'){sellM
   if(id==='pkBack'){closeShop();P.x=WARDEN_POS.x;P.y=WARDEN_POS.y;P.path=[];sfx('portal');effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:.9,col:'#a46cf0'});return;}
   const pb=e.target.closest('[data-pvpbuy]');if(pb){pvpBuy(+pb.dataset.pvpbuy);return;}
   const lb=e.target.closest('[data-learn]');if(lb){learnSkill(+lb.dataset.learn);return;}
-  const mkb=e.target.closest('[data-mkey]');if(mkb){mergeDo(mkb.dataset.mkey);return;}
   if(id==='gSkip'){guideEnd();return;}
   if(id==='gNextPg'){shopOpen.pg=(shopOpen.pg||0)+1;openGuide(shopOpen);return;}
   if(id==='gEnd'){guideEnd();return;}
