@@ -7143,7 +7143,8 @@ function mergeEligible(it){if(!it)return false;const rl=rarLvl(it);if(rl>=3)retu
   return it.kind==='weapon'||ARMOR_KINDS.has(it.kind)||isJewel(it);}
 function mergeKey(it){return rarLvl(it)+'|'+it.kind+'|'+it.tier+'|'+(it.cls||'')+'|'+(it.stat||'');}
 function openItemMerge(n){shopOpen=n;let h=`<h2>${tx(n.name)} <button class="x" data-close="panelShop">×</button></h2><div class="qbox">`;
-  h+=`<div>${tr('„Paspausk ant 3 vienodų, to paties rango daiktų savo kuprinėje – iškeisiu juos į vieną, kito, aukštesnio rango.“','"Click 3 identical items of the same rank in your bag – I\'ll trade them for one of the next rank up."')}</div>`;
+  h+=`<div>${tr('„Idėk 3 vienodus daiktus – pagaminsiu vieną, bet geresnį!“','"Put in 3 identical items – I\'ll craft you one better one!"')}</div>`;
+  h+=`<div class="hint" style="margin-top:4px">${tr('Paspausk 3 vienodus daiktus savo kuprinėje žemiau','Click 3 identical items in your bag below')}</div>`;
   h+=`<div class="hint" style="margin-top:4px">${tr('Be rango → ★ Puikus → ✦ Epinis → 👑 Legendinis','None → ★ Excellent → ✦ Epic → 👑 Legendary')}</div>`;
   h+=`<div class="hint">${tr('(tik nepliusinti, be akmenų daiktai)','(unenchanted, gemless items only)')}</div>`;
   h+=`<div class="hint" style="margin-top:8px;color:#9fd8ff">${tr('Pasirinkta','Selected')}: ${MERGE_SEL.length}/3</div>`;
