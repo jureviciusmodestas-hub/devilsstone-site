@@ -7186,9 +7186,11 @@ NPCS.push({name:['Sandėlininkas Feliksas','Feliks the Keeper'],role:['Saugykla'
 // Gerintojo Daumanto: 3 vienodi balti (nepliusinti, be akmenų) daiktai iškeičiami į 1 puikų (žalią).
 // 2026-12-26: pirminė vieta (anchor 32,10, tas pats kaip buvusio Daumanto) per arti kitų vėliau
 // faile pridedamų kaimelio NPC (findSpot kolizijos patikra mato tik JAU pastatytus NPC vykdymo metu,
-// ne vėliau faile pridedamus) - lipo etiketės. Perkelta į atokesnį, anksčiau niekieno nenaudotą
-// kampą (vakarinė kaimo pusė), padidintas kolizijos atstumas 6->9 saugumui.
-{const c=findSpot(6,7,(x,y)=>inTown(x,y)&&!onTrail(x,y)&&!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<9));NPCS.push({name:['Mainytojas Rolandas','Rolandas the Trader'],role:['Daiktų mainai','Item trading'],x:c.x,y:c.y,shop:'itemmerge'});}
+// ne vėliau faile pridedamus) - lipo etiketės. Žaidėjo paprašyta pastatyti konkrečiai tuščioje
+// tvoros vidaus pievelėje netoli Steponą (žr. ekrano nuotrauką 2026-12-26) - anchor pakeistas į
+// (31,5) (šiaurinis kaimo kraštas, netoli Stepono/Tomo, bet dar atviroje tuščioje vietoje),
+// padidintas kolizijos atstumas 6->9 saugumui.
+{const c=findSpot(31,5,(x,y)=>inTown(x,y)&&!onTrail(x,y)&&!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<9));NPCS.push({name:['Mainytojas Rolandas','Rolandas the Trader'],role:['Daiktų mainai','Item trading'],x:c.x,y:c.y,shop:'itemmerge'});}
 const BANK_N=40;
 function openBank(n){shopOpen=n;if(!P.bank)P.bank=new Array(BANK_N).fill(null);let h=`<h2>${tx(n.name)} <button class="x" data-close="panelShop">×</button></h2><div class="sub2" style="margin-bottom:6px">${tr('„Pas mane tavo daiktai saugūs kaip pas Dievo užantį. Ir nemokamai!“','"Your things are safe with me as in God\'s pocket. And free of charge!"')}</div><div class="invgrid">`;
   P.bank.forEach((it,i)=>{h+=`<div class="cell" data-bank="${i}" title="${it?itemName(it).replace(/"/g,''):''}" style="${cellStyle(it)}">${cellHTML(it)}</div>`;});
