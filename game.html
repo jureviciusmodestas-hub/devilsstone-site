@@ -1336,11 +1336,16 @@ const DG_TIER_NAMES=[null,['Lengva','Easy'],['Vidutinis','Medium'],['Sunkus','Ha
 const DG_TIER_NAMES_NZ=[null,['Lengva','Easy'],['Vidutinis','Medium'],['Sunkus','Hard'],['Hardcore','Hardcore'],['Tik bosas','Boss Only'],['Epic Hardcore','Epic Hardcore'],['Neįmanoma','Impossible']];
 function dgTierNm(dg,t){return(dg&&dg.nz?DG_TIER_NAMES_NZ:DG_TIER_NAMES)[t];}
 const DG_HP_MUL=[0,1,1.8,2.8,4.2,6.2,9.0,13.0],DG_DMG_MUL=[0,1,1.3,1.7,2.2,2.8,3.6,4.6],DG_LOOT_MUL=[0,1,1.5,2.2,3.2,4.6,6.6,9.4];
+/* 2026-12-26: bosai turėdavo per daug HP – kovos pavirsdavo ilgu, nuobodžiu "mušimu", o ne sunkia kova.
+   Žaidėjas paprašė sumažinti HP, PALIEKANT žalą/gynybą (DG_DMG_MUL ir t.t.cikl) nepakeistus – bosas lieka
+   pavojingas (vis dar skauda stipriai), bet kova trunka trumpiau. Taikoma vienoje vietoje (rollElite),
+   taigi veikia VISIEMS bosams (įprastiems, požemių, zb/gd/nz zonų), neliečiant 40+ atskirų MT įrašų. */
+const BOSS_HP_MUL=0.65;
 /* Senesni požemiai dabar turi 6 lygius (riba iki Epic Hardcore/Impossible, be „tik bosas"); Anapus Dievų – 7 (su „tik bosas"). Pridėta 2026-12-21. */
 function dgMaxUnlocked(id){const dg=DUNGEONS.find(d=>d.id===id);const cap=dg&&dg.nz?7:6;return clamp((P.dgTierU&&P.dgTierU[id])||1,1,cap);}
 function rollElite(m){m.elite=!m.t.boss&&!m.t.noElite&&!m.event&&rnd()<.03;m.rare=false;
   try{if(m.elite&&P&&(!P.rareLast||Date.now()-P.rareLast>=RARE_ELITE_COOLDOWN)&&rnd()<RARE_ELITE_CHANCE){m.rare=true;P.rareLast=Date.now();}}catch(e){}
-  m.maxHp=Math.round(m.t.hp*(m.rare?9:m.elite?3:1)*DG_HP_MUL[m.dgLvl||1]);m.hp=m.maxHp;}
+  m.maxHp=Math.round(m.t.hp*(m.rare?9:m.elite?3:1)*DG_HP_MUL[m.dgLvl||1]*(m.t.boss?BOSS_HP_MUL:1));m.hp=m.maxHp;}
 const mDef=m=>Math.round(m.t.def*(m.rare?1.7:m.elite?1.3:1));
 const mSize=m=>m.t.size*(m.rare?1.5:m.elite?1.2:1);
 const mName=m=>(m.rare?tr('Retas elitinis ','Rare Elite '):m.elite?tr('Elitinis ','Elite '):'')+tx(m.t.name);
@@ -8198,9 +8203,9 @@ function partyGotHit(k,h){if(!PARTY.leader||!PARTY.ok||PARTY.hseen[k]||!h||typeo
   apply(h.i,h.d);}
 function partyGotState(s){if(PARTY.leader||!PARTY.ok||!s||!Array.isArray(s.m))return;const now=pNow();PARTY.lastS=now;
   for(const e of s.m){if(!Array.isArray(e))continue;const i=e[0]|0,m=monsters[i];if(!m||i>=BASE_N)continue;m.netT=now;m.nx=e[1]/10;m.ny=e[2]/10;
-    const hp=+e[3];const nDg=clamp(e[7]|0,1,7)||1;if(((e[6]!==undefined&&!!e[6]!==m.elite)||nDg!==(m.dgLvl||1))&&!m.dead){if(e[6]!==undefined)m.elite=!!e[6];m.dgLvl=nDg;m.maxHp=Math.round(m.t.hp*(m.elite?3:1)*DG_HP_MUL[m.dgLvl]);}else m.dgLvl=nDg;
+    const hp=+e[3];const nDg=clamp(e[7]|0,1,7)||1;if(((e[6]!==undefined&&!!e[6]!==m.elite)||nDg!==(m.dgLvl||1))&&!m.dead){if(e[6]!==undefined)m.elite=!!e[6];m.dgLvl=nDg;m.maxHp=Math.round(m.t.hp*(m.elite?3:1)*DG_HP_MUL[m.dgLvl]*(m.t.boss?BOSS_HP_MUL:1));}else m.dgLvl=nDg;
     if(hp<0){if(!m.dead){m.hp=0;killMonster(m);}continue;}
-    if(m.dead){Object.assign(m,{dead:false,deadT:0,x:m.nx,y:m.ny,aggroed:false});m.elite=!!e[6];m.dgLvl=nDg;m.maxHp=Math.round(m.t.hp*(m.elite?3:1)*DG_HP_MUL[m.dgLvl]);}
+    if(m.dead){Object.assign(m,{dead:false,deadT:0,x:m.nx,y:m.ny,aggroed:false});m.elite=!!e[6];m.dgLvl=nDg;m.maxHp=Math.round(m.t.hp*(m.elite?3:1)*DG_HP_MUL[m.dgLvl]*(m.t.boss?BOSS_HP_MUL:1));}
     if(dist(m.x,m.y,m.nx,m.ny)>6){m.x=m.nx;m.y=m.ny;}{if(m.netHp!=null&&hp<=m.netHp){let o=m.netHp-hp-(m._my||0);if(o<0){m._my=-o;o=0;}else m._my=0;if(o>=1&&P&&dist(m.x,m.y,P.x,P.y)<16){floatText(m.x+(Math.random()-.5)*.6,m.y,String(Math.round(o)),'#b8c8ff',13);m.flash=.1;}}else m._my=0;m.netHp=hp;}m.hp=Math.min(m.maxHp,hp);m.state=['idle','chase','return'][e[4]|0]||'idle';m.face=e[5]<0?-1:1;if(e[8])m.shieldT=e[8]/10;}
   if(Array.isArray(s.e))for(const ev of s.e){if(!Array.isArray(ev))continue;const q=ev[0]|0;if(PARTY.lastEv<0){PARTY.lastEv=Math.max(PARTY.lastEv,q);continue;}if(q<=PARTY.lastEv)continue;PARTY.lastEv=q;
     if(ev[2]&&ev[2]!==NET.id)continue;const m=monsters[ev[1]|0];if(m&&!m.dead&&P&&!P.dead&&dist(m.x,m.y,P.x,P.y)<4.5){m.atk=.3;m.face=((P.x-P.y)-(m.x-m.y))>=0?1:-1;playerHit(m);}}
@@ -8266,7 +8271,7 @@ function drawRemote(o){const[cx,cy]=toScreen(o.rx,o.ry);if(cx<-80||cx>W+80||cy<-
 const eliteWin=()=>Math.floor(Date.now()/1800000);
 function applyWorldState(){const now=Date.now(),W=eliteWin(),ek=P.ek&&P.ek.w===W?P.ek.l:[];
   for(let i=0;i<BASE_N;i++){const m=monsters[i];Object.assign(m,{dead:false,deadT:0,x:m.sx,y:m.sy,state:'idle',aggroed:false,mpath:null,evadeT:0,stuckT:0,netT:0,respawnT:12,phase:0,spdMul:1});
-    m.elite=!m.t.boss&&!m.t.noElite&&!ek.includes(i)&&mulberry32(i*7919+W*104729)()<.03;m.rare=false;m.maxHp=Math.round(m.t.hp*(m.elite?3:1));m.hp=m.maxHp;
+    m.elite=!m.t.boss&&!m.t.noElite&&!ek.includes(i)&&mulberry32(i*7919+W*104729)()<.03;m.rare=false;m.maxHp=Math.round(m.t.hp*(m.elite?3:1)*(m.t.boss?BOSS_HP_MUL:1));m.hp=m.maxHp;
     const e=P.mk&&P.mk[i];if(e&&e>now){m.dead=true;m.hp=0;m.respawnT=(e-now)/1000;}}
   if(P.mk)for(const k in P.mk)if(!(P.mk[k]>now))delete P.mk[k];}
 // įterptas į puslapį (itch.io ir pan.) kompiuteryje – paspaudus „žaisti“ iškart per visą ekraną
