@@ -184,15 +184,35 @@ function nameKey(name) {
 // entry — for two concurrent buyers of the same item, that could silently
 // pair buyer A's email with buyer B's name. Always call this once per
 // granted code and use both fields from its result together.
-async function pendingBuyerInfo(itemId) {
+// nearTs (optional): the actual transaction's own completion time (ms since
+// epoch). Fixed 2026-12-26: this used to always take the OLDEST not-yet-
+// consumed pendingBuys entry for the item, with no check that it actually
+// belonged to the transaction being processed at all. With two purchases of
+// the same item close together (two different buyers, or one buyer retrying
+// after an abandoned checkout) this could attach the wrong buyer's name/email
+// to a code, or exhaust every real entry on unrelated transactions, leaving a
+// later genuine buyer's code with no name/email index at all — generated,
+// but unfindable by either getCodeByName or getCodeByEmail. That silent
+// failure mode is the most likely explanation for repeated "paid but never
+// got anything" reports. Now the CLOSEST entry in time to this specific
+// transaction is used instead of the oldest one, and anything more than
+// MAX_SKEW_MS away is treated as no match at all rather than guessing.
+const PENDING_MAX_SKEW_MS = 6 * 60 * 60 * 1000; // 6 hours
+async function pendingBuyerInfo(itemId, nearTs) {
   try {
     const snap = await db.ref("pendingBuys").orderByChild("itemId").equalTo(itemId).get();
     if (!snap.exists()) return { email: null, name: null };
     const val = snap.val();
-    const entries = Object.entries(val)
-      .filter(([, v]) => v && !v.consumed && (v.email || v.name))
-      .sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+    const entries = Object.entries(val).filter(([, v]) => v && !v.consumed && (v.email || v.name));
     if (!entries.length) return { email: null, name: null };
+    if (Number.isFinite(nearTs)) {
+      entries.sort((a, b) => Math.abs((a[1].ts || 0) - nearTs) - Math.abs((b[1].ts || 0) - nearTs));
+      if (Math.abs((entries[0][1].ts || 0) - nearTs) > PENDING_MAX_SKEW_MS) {
+        return { email: null, name: null };
+      }
+    } else {
+      entries.sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+    }
     const [key, v] = entries[0];
     await db.ref("pendingBuys/" + key + "/consumed").set(true);
     return { email: v.email || null, name: v.name || null };
@@ -326,7 +346,8 @@ exports.paypalWebhook = onRequest(
 
       let buyerName = null;
       if (!payerEmail) {
-        const pending = await pendingBuyerInfo(itemId);
+        const captureTs = capture.create_time ? Date.parse(capture.create_time) : Date.now();
+        const pending = await pendingBuyerInfo(itemId, captureTs);
         payerEmail = pending.email;
         buyerName = pending.name;
       }
@@ -479,8 +500,11 @@ async function runReconciliation(lookbackHours, debug) {
     const code = randomCode();
     // PayPal never tells us the buyer's in-game name (it has no idea such a
     // thing exists), so the pending-buy record is consulted every time for
-    // that, regardless of whether PayPal already gave us an email.
-    const pending = await pendingBuyerInfo(itemId);
+    // that, regardless of whether PayPal already gave us an email. nearTs:
+    // this transaction's own completion time, so the pendingBuys entry
+    // actually belonging to THIS purchase is picked (see pendingBuyerInfo).
+    const txnTs = Date.parse(info.transaction_updated_date || info.transaction_initiation_date || "") || Date.now();
+    const pending = await pendingBuyerInfo(itemId, txnTs);
     let payerEmail = (t.payer_info && t.payer_info.email_address) || pending.email;
     const buyerName = pending.name;
     await db.ref("premCodes/" + code).set({
