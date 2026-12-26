@@ -4769,7 +4769,14 @@ function bossTick(m,dt){if(PARTY.proxy||!P)return;
     break;}
   case'velnias':case'vshade':
     if(m.a1<=0){m.a1=4.5;say('Pragaro ugnis!','Hellfire!','#ff5a3a');for(const[x,y]of [[P.x,P.y]].concat(bAround(4,3.5)))bZone(m,x,y,1.9,1.3,.16,{col:'#ff2a0a',dot:4});}
-    if(m.a2<=0){m.a2=10;say('Ateik pas mane!','Come to me!','#ff3a3a');bPull(m);bZone(m,m.x,m.y,3.5,1,.26,{col:'#b0001a'});bHint('velnias','Velnias pritraukia tave – bėk iš rato, kol nesprogo!','The Devil drags you in – run out of the circle before it bursts!');}
+    if(m.a2<=0){m.a2=10;say('Ateik pas mane!','Come to me!','#ff3a3a');bPull(m);
+      // 2026-12-26: žaidėjų pastaba (Pinčiukas/Dziumbras/Amaury) - šis "pritraukimas + sprogimas"
+      // 10500000 HP NZ-zonos bosui (vshade) buvo stipriausias tokio tipo gebėjimas visame žaidime:
+      // ir didžiausias spindulys (3.5, kiti panašūs - 3.0), ir didžiausia % žala (.26, palyginimui
+      // Tamsos Valdovas/boss naudoja .22 su tuo pačiu mechanizmu). Originalus, žemo lygio "Velnias"
+      // (q12 questo bosas) paliktas nepakeistas - dėl jo skundų nebuvo.
+      bZone(m,m.x,m.y,3.5,1,m.type==='vshade'?.22:.26,{col:'#b0001a'});
+      bHint('velnias','Velnias pritraukia tave – bėk iš rato, kol nesprogo!','The Devil drags you in – run out of the circle before it bursts!');}
     if(f<.5)once('s',()=>{say('Velniūkščiai!','Imps!');bSummon(m,'imp',4,5);});
     if(f<.25)bEnrage(m,'a',1.3,1.25,'Pragaras atsiveria!','Hell opens!');
     break;}}
