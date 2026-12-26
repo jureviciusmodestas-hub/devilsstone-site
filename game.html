@@ -7169,8 +7169,10 @@ function openItemMerge(n){shopOpen=n;let h=`<h2>${tx(n.name)} <button class="x" 
   h+=`<div class="hint" style="margin-top:8px">${tr('Be rango → ★ Puikus → ✦ Epinis → 👑 Legendinis','None → ★ Excellent → ✦ Epic → 👑 Legendary')}</div>`;
   if(MERGE_SEL.length===3){const its=MERGE_SEL.map(i=>P.inv[i]);
     if(its.every(Boolean)){const sample=its[0],rl=rarLvl(sample),ni=RARITY_INFO[rl+1];
-      const warn=its.some(it2=>(it2.plus|0)>0||(it2.sock&&it2.sock.some(Boolean)))?`<div style="color:#ffcf6a;margin-top:6px">⚠ ${tr('Dėmesio: visi +pliusai ir įdėti akmenys šiuose daiktuose bus prarasti.','Warning: any +enchant levels and socketed gems on these items will be lost.')}</div>`:'';
-      h+=`<div style="margin-top:10px">${tr('Pagaminti','Craft')} <b style="color:${ni.col}">${tx(ni.n)}</b>?${warn}</div><button ${bigBtn} id="mergeConfirm" style="margin-top:6px">🛠 ${tr('Gaminti geresnį','Craft a better one')}</button>`;}}
+      const maxPlus=Math.max(0,...its.map(it2=>it2.plus|0));
+      const warn=its.some(it2=>it2.sock&&it2.sock.some(Boolean))?`<div style="color:#ffcf6a;margin-top:6px">⚠ ${tr('Dėmesio: įdėti akmenys šiuose daiktuose bus prarasti.','Warning: socketed gems on these items will be lost.')}</div>`:'';
+      const plusNote=maxPlus>0?`<div class="sub2" style="margin-top:2px">${tr(`Naujas daiktas gaus aukščiausią pliusą iš trijų: +${maxPlus}`,`The new item will keep the highest of the three: +${maxPlus}`)}</div>`:'';
+      h+=`<div style="margin-top:10px">${tr('Pagaminti','Craft')} <b style="color:${ni.col}">${tx(ni.n)}</b>?${plusNote}${warn}</div><button ${bigBtn} id="mergeConfirm" style="margin-top:6px">🛠 ${tr('Gaminti geresnį','Craft a better one')}</button>`;}}
   h+='</div>';pShop.innerHTML=h;pShop.classList.remove('hidden');refreshInv();}
 function mergeToggle(i){if(!P||!shopOpen||shopOpen.shop!=='itemmerge')return;const it=P.inv[i];if(!it)return;
   const idx=MERGE_SEL.indexOf(i);
@@ -7182,9 +7184,9 @@ function mergeToggle(i){if(!P||!shopOpen||shopOpen.shop!=='itemmerge')return;con
   openItemMerge(shopOpen);}
 function mergeCraft(ids){const its=ids.map(i=>P.inv[i]);if(its.some(x=>!x))return;
   const key0=mergeKey(its[0]);if(!its.every(it=>mergeKey(it)===key0))return;
-  const sample=its[0],rl=rarLvl(sample);
+  const sample=its[0],rl=rarLvl(sample),maxPlus=Math.max(0,...its.map(it2=>it2.plus|0));
   ids.forEach(i=>{P.inv[i]=null;});
-  const ni=makeItem(sample.kind,sample.tier,sample.cls);if(sample.kind==='ring')ni.stat=sample.stat;ni.rar=rl+1;
+  const ni=makeItem(sample.kind,sample.tier,sample.cls);if(sample.kind==='ring')ni.stat=sample.stat;ni.rar=rl+1;if(maxPlus>0)ni.plus=maxPlus;
   if(!invPut(ni)){ids.forEach((i,k)=>{P.inv[i]=its[k];});log(tr('Inventorius pilnas!','Inventory is full!'),'#ff7070');refreshInv();return;}
   sfx('enchant_ok');effects.push({type:'enchant',x:P.x,y:P.y,t:0,dur:1,col:RARITY_INFO[rl+1].col});
   banner(itemName(ni),tr('Pagaminta: ','Crafted: ')+tx(RARITY_INFO[rl+1].n)+'!',RARITY_INFO[rl+1].col);
