@@ -8742,6 +8742,13 @@ if(TOUCH){document.body.classList.add('touch');
 // drobė: bakstelėjimas = paspaudimas, laikymas = ėjimas
 cv.addEventListener('touchstart',e=>{e.preventDefault();},{passive:false});
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!P)return;if(document.body.classList.contains('mchat'))return;e.preventDefault();touchOn=true;hideTip();armedEl=null;
+  // 2026-12-26: jei po prisilietimo pirštas slenka virš kitų elementų (pvz. chat dėžutės apačioje
+  // kairėje, ten pat kur veikia vairalazdė) ir ten pat pakeliamas, be setPointerCapture naršyklė
+  // 'pointerup'/'pointercancel' siunčia TAM elementui, o ne 'cv' - mūsų klausytojai jo niekada
+  // negauna, JOY lieka "įstrigęs" su paskutine kryptimi, ir žaidėjas bėga ta kryptimi be galo (kol
+  // kas nors kita, pvz. chat atidarymas, eksplicitiškai neišvalo JOY). setPointerCapture užtikrina,
+  // kad visi šio piršto įvykiai (move/up/cancel) visada ateis į 'cv', kad ir kur pirštas atsidurtų.
+  try{cv.setPointerCapture(e.pointerId);}catch(ex){}
   ACTIVE_TOUCHES.add(e.pointerId);
   if(TOUCH)$i('tmenu').classList.add('hidden');mouse.sx=e.clientX/VZ;mouse.sy=e.clientY/VZ;
   touchLeftHalf=e.clientX<innerWidth/2;touchDownRawX=e.clientX;touchDownRawY=e.clientY;touchDownPid=e.pointerId;
