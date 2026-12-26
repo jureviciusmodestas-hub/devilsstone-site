@@ -713,3 +713,119 @@ exports.redeemCode = onRequest({ region: "europe-west1", cors: true }, async (re
     res.status(500).json({ ok: false, error: "internal" });
   }
 });
+
+// GET /adminLookupBuyer?email=<payer email>  or  ?name=<in-game character name>
+//
+// Added 2026-12-26. A PayPal receipt/transaction only ever shows the PayPal
+// account's own name/email - it has no idea what in-game character made the
+// purchase, because that's purely this game's own data. But the game already
+// records {itemId, email, name, ts} into pendingBuys the moment someone
+// clicks "buy" (see openPremLink() in game.html), and once a purchase is
+// matched, the webhook/reconciliation code also indexes the granted code
+// under codesByEmail/<emailKey> and codesByName/<nameKey>. This endpoint just
+// reads those two places back out so you (the owner) can look up "who
+// bought this?" from a PayPal receipt's email, or "what did this character
+// buy?" from their name - open the URL in a browser, no tooling needed.
+//
+// No access control, same as reconcileNow above - this project has no admin
+// login system, so this follows the same "unguessable URL" trust level as
+// every other owner-only endpoint here. Returns a small HTML table by
+// default; add &json=1 for raw JSON.
+exports.adminLookupBuyer = onRequest({ region: "europe-west1", cors: true }, async (req, res) => {
+  setCors(res);
+  if (req.method === "OPTIONS") return res.status(204).send("");
+  const email = String((req.query && req.query.email) || "").trim().toLowerCase();
+  const name = String((req.query && req.query.name) || "").trim();
+  const wantJson = req.query && (req.query.json === "1" || req.query.json === "true");
+  if (!email && !name) {
+    const msg = { ok: false, error: "give ?email=... or ?name=..." };
+    return wantJson
+      ? res.status(400).json(msg)
+      : res.status(400).send("<p>Give ?email=... or ?name=... in the URL.</p>");
+  }
+  try {
+    const rows = [];
+    if (email) {
+      const snap = await db.ref("pendingBuys").orderByChild("email").equalTo(email).get();
+      if (snap.exists()) {
+        const val = snap.val();
+        for (const k in val) {
+          rows.push({
+            source: "pendingBuys",
+            name: val[k].name || null,
+            email: val[k].email || null,
+            itemId: val[k].itemId || null,
+            ts: val[k].ts || 0,
+            consumed: !!val[k].consumed,
+          });
+        }
+      }
+      const csnap = await db.ref("codesByEmail/" + emailKey(email)).get();
+      if (csnap.exists()) {
+        const cv = csnap.val();
+        for (const code in cv) {
+          rows.push({ source: "codesByEmail", code, itemId: cv[code].itemId || null, ts: cv[code].ts || 0 });
+        }
+      }
+    }
+    if (name) {
+      const snap = await db.ref("pendingBuys").orderByChild("name").equalTo(name).get();
+      if (snap.exists()) {
+        const val = snap.val();
+        for (const k in val) {
+          rows.push({
+            source: "pendingBuys",
+            name: val[k].name || null,
+            email: val[k].email || null,
+            itemId: val[k].itemId || null,
+            ts: val[k].ts || 0,
+            consumed: !!val[k].consumed,
+          });
+        }
+      }
+      const csnap = await db.ref("codesByName/" + nameKey(name)).get();
+      if (csnap.exists()) {
+        const cv = csnap.val();
+        for (const code in cv) {
+          rows.push({ source: "codesByName", code, itemId: cv[code].itemId || null, ts: cv[code].ts || 0 });
+        }
+      }
+    }
+    rows.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    if (wantJson) return res.json({ ok: true, rows });
+    if (!rows.length) {
+      return res.send("<p>Nothing found" + (email ? " for email " + email : "") + (name ? " for name " + name : "") + ".</p>");
+    }
+    const esc = (s) => String(s == null ? "" : s).replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c]);
+    const tr = rows
+      .map(
+        (r) =>
+          "<tr><td>" +
+          esc(r.ts ? new Date(r.ts).toISOString() : "") +
+          "</td><td>" +
+          esc(r.source) +
+          "</td><td><b>" +
+          esc(r.name || "") +
+          "</b></td><td>" +
+          esc(r.email || "") +
+          "</td><td>" +
+          esc(r.itemId || "") +
+          "</td><td>" +
+          esc(r.code || "") +
+          "</td><td>" +
+          (r.consumed === undefined ? "" : r.consumed ? "yes" : "no") +
+          "</td></tr>"
+      )
+      .join("");
+    res.send(
+      "<html><body style='font-family:monospace'><table border=1 cellpadding=6 cellspacing=0>" +
+        "<tr><th>time (UTC)</th><th>source</th><th>name</th><th>email</th><th>itemId</th><th>code</th><th>matched?</th></tr>" +
+        tr +
+        "</table></body></html>"
+    );
+  } catch (e) {
+    console.error(e);
+    const msg = { ok: false, error: "internal" };
+    return wantJson ? res.status(500).json(msg) : res.status(500).send("<p>Internal error.</p>");
+  }
+});
