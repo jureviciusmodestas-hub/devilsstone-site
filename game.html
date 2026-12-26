@@ -2003,9 +2003,19 @@ let PUNTUKAS_POS=null,WARDEN_POS=null,SAVIOR_TREE_POS=null,SAVIOR_TREE_TILE=null
   NPCS.push({name:['Milžiniška žuvis','The Giant Fish'],role:['',''],x:SAVIOR_POND_POS.x,y:SAVIOR_POND_POS.y,shop:'svfish',pondSpot:true,priv:()=>!!P&&P.saviorTree&&!P.saviorFish});
   /* Puntuko akmuo – atskira nedidelė aikštelė, pasiekiama TIK per Sargo portalą (teleportu, ne pėsčiomis),
      tad jos vieta pasaulyje gali būti bet kur laisva. PATAISYTA 2026-12-23: anksčiau buvo ox:294,oy:390,
-     kuris realiai pateko į Anapilio zoną (ANX:300-410,ANY:300-410) ir ten lūžo. Dabar x:430-448 stulpelis –
-     visiškai laisvas tarpas tarp Dievų zonos (baigiasi x=430) ir Užmaršties žemių požemių (prasideda x=448). */
-  const PX0=432,PY0=20,PW=10,PH=10;
+     kuris realiai pateko į Anapilio zoną (ANX:300-410,ANY:300-410) ir ten lūžo.
+     PATAISYTA DAR KARTĄ 2026-12-26 (žaidėjo pranešimas - "su juo kosmose esam"): x:432-442,y:20-30
+     ATRODĖ laisvas (nepateko į jokios pavadintos zonos dėžę), bet `zoneAt(x,y)` (naudojama fono/temos
+     pasirinkimui) bet kuriam taškui su x>=WORLD(240), kuris neatitinka jokios vardinės zonos IR
+     jokio aktyvaus požemio instancijos (`dunAt()`), automatiškai grąžina THRONE (Velnio sosto) zoną -
+     o jos fonas/tema akivaizdžiai rodomas kaip tuščia erdvė/"kosmosas", nepriklausomai nuo to, kad
+     `tiles[]` masyve ten buvo tvarkingai pastatytas T_DFLOOR. Grynai "laisva vieta skaičiuose" nereiškia
+     laisva vieta vaizdavimo prasme. Dabar perkelta Į PAGRINDINĮ ŽEMYNĄ (x<WORLD,y<WORLD), kur
+     `zoneAt()` korektiškai patenka į įprastą pasaulio/ZONES[] atvėjį (jokio papildomo pataisymo ten
+     nereikia - tai tas pats mechanizmas, pagal kurį veikia visas likęs pagrindinis žemynas), vietoj
+     ankstesnio "niekieno žemės" ruožo tarp vardinių zonų, kuris ir sukeldavo šią problemą. Vieta
+     parinkta toli nuo kaimo/bosų/kelių/trobelės, kad niekas atsitiktinai neužeitų pėsčiomis. */
+  const PX0=200,PY0=30,PW=10,PH=10;
   for(let y=PY0;y<PY0+PH;y++)for(let x=PX0;x<PX0+PW;x++){tiles[I(x,y)]=T_DFLOOR;objs[I(x,y)]=0;}
   const pkx=PX0+Math.floor(PW/2),pky=PY0+Math.floor(PH/2);
   objs[I(pkx,pky)]=O_DSTONE;
