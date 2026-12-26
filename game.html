@@ -3828,7 +3828,10 @@ function drawMythBeast(n,cx,cy){const fur=n.furCol||'#5a4a3a',fur2=n.fur2Col||'#
   ell(0,-56.5,5.2,4.6,chest);
   glowOn(eye,10);circ(-2.3,-57.5,1,eye);circ(2.3,-57.5,1,eye);glowOff();
   if(n.amulet){glowOn('#ffe9a0',8);ell(0,-38,2.6,3.2,'#ffe9a0');glowOff();}
-  ctx.restore();}
+  ctx.restore();
+  // 2026-12-26: šie mitiniai NPC (Teliavelis, Pirmapradis Kalvis ir pan.) neturėjo jokio pavadinimo/roles
+  // užrašo virš galvos, tad žaidėjui nebuvo jokio būdo iš išvaizdos suprasti, kad tai kalvis/gamintojas.
+  if(n.name)label(tx(n.name),cx,cy-98,'#ffd86a');if(n.role)label(tx(n.role),cx,cy-84,'#cdbb95','11px "Alegreya",sans-serif');}
 function drawXmasTree(n,cx,cy){ctx.save();ctx.translate(cx,cy);shadow(28,9);ctx.restore();
   const _niv=GFX_MID?24:16,_blit=n._cc&&GFX_HI&&((FRAME+(n._k||(n._k=1+Math.floor(Math.random()*(_niv-1)))))%_niv)!==0&&n._ccD===DPR;
   if(_blit){ctx.drawImage(n._cc,cx-CH2.W/2,cy-(CH2.H-45),CH2.W,CH2.H);return;}
@@ -5659,7 +5662,15 @@ const ZCRAFT={name:['Gamintojas Dievaitis','Dievaitis the Crafter'],role:['Užma
 const GDCRAFT={name:['Teliavelis','Teliavelis'],role:['Dangaus kalvis','Smith of the Sky'],x:0,y:0,shop:'gdcraft',myth:true,furCol:'#4a4038',fur2Col:'#2a241e',chestCol:'#8a6a3a',eyeCol:'#ff9a3a',amulet:true};
 const GDREC_KINDS=['weapon','helm','armor','pants','gloves','boots','ring','amulet','waist'];
 let GDCT=GDT0,GDCPREV={};
-function gdMatTip(k){const M=MATS[k];if(!M)return'';return `<div style="color:#e8d8a0;font-weight:700;font-size:14px">${M.ico} ${tx(M.name)}</div><div style="color:#a99">${tr('Gamybos medžiaga','Crafting material')}</div><div>${tr('Turima','Amount')}: <b>${matCount(k)}</b></div><div style="margin-top:4px">${tr('Krenta Dievų zonoje','Drops in the Realm of the Gods')}</div>`;}
+function gdMatTip(k){const M=MATS[k];if(!M)return'';const N=+k.slice(2);
+  // 2026-12-26: žaidėjas klausė, kodėl čia nerodo, kas konkrečiai meta medžiagą (kaip Užmaršties
+  // žemių zMatTip) - anksčiau rodė tik bendrą "krenta Dievų zonoje". Dabar ieško konkretaus padaro
+  // pagal jo "gi" lauką (gm10/gm15 - specialūs atvejai be bendro gi atitikmens).
+  let srcL=[];for(const mt in MT)if(MT[mt].gi===N)srcL.push(mt);
+  if(k==='gm10')srcL=['gd14'];if(k==='gm15')srcL=['gd16'];
+  const names=srcL.filter(mt=>MT[mt]).map(mt=>`<b style="color:#ffb07a">${tx(MT[mt].name)}</b> (${tr('lygis','lvl')} ${MT[mt].lvl})`).join(', ');
+  const src=(names||'?')+`<div class="sub2">${tr('Taip pat gali retkarčiais iškristi iš bet kurio Dievų zonos boso.','Can also occasionally drop from any Realm of the Gods boss.')}</div>`;
+  return `<div style="color:#e8d8a0;font-weight:700;font-size:14px">${M.ico} ${tx(M.name)}</div><div style="color:#a99">${tr('Gamybos medžiaga','Crafting material')}</div><div>${tr('Turima','Amount')}: <b>${matCount(k)}</b></div><div style="margin-top:4px">${tr('Krenta iš','Drops from')}: ${src}</div>`;}
 function gdcTipAt(e){const t=e.target&&e.target.closest&&e.target.closest('#panelShop [data-gmt],#panelShop [data-git]');if(!t)return 0;if(t.dataset.gmt){showTip(gdMatTip(t.dataset.gmt),e);}else{const it=GDCPREV[t.dataset.git];if(!it)return 0;showTip(itemTip(it,false),e);}return 1;}
 document.addEventListener('mousemove',e=>{if(TOUCH||!shopOpen||shopOpen.shop!=='gdcraft')return;const was=document.body._gdct;document.body._gdct=gdcTipAt(e);if(was&&!document.body._gdct)hideTip();});
 document.addEventListener('click',e=>{if(!TOUCH||!shopOpen||shopOpen.shop!=='gdcraft')return;if(e.target.closest&&e.target.closest('[data-gck],[data-gct]'))return;if(gdcTipAt(e)){clearTimeout(document.body._gdctT);document.body._gdctT=setTimeout(hideTip,3500);}});
