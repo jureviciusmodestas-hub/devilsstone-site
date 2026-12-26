@@ -1919,14 +1919,14 @@ const NPCS=[
    abu reikalauja 50 (maksimalaus) atitinkamo amato lygio. Tvenkinys čia natūraliai patenka į
    aukščiausią (req:50) žvejybos atstumo juostą, tad esamos žvejybos (tvenkinių aptikimo) sistemos
    neliečiame – tiesiog padedame T_WATER laukelius, kuriuos ji automatiškai aptiks (2026-12-23). */
-let PUNTUKAS_POS=null,WARDEN_POS=null,SAVIOR_TREE_POS=null;
+let PUNTUKAS_POS=null,WARDEN_POS=null,SAVIOR_TREE_POS=null,SAVIOR_TREE_TILE=null;
 (function addSaviorContent(){
   const nz6=DUNGEONS.find(d=>d.id==='nz6');if(!nz6||!nz6.ent)return;
   const gp=findSpot(nz6.ent.x,Math.floor(nz6.ent.y)+3,(x,y)=>walkable(x,y));
   WARDEN_POS={x:gp.x,y:gp.y};
   const tx0=Math.floor(gp.x)-3,ty0=Math.floor(gp.y);
   if(inb(tx0,ty0)&&walkable(tx0,ty0)&&objs[I(tx0,ty0)]===0)objs[I(tx0,ty0)]=O_TREE;
-  SAVIOR_TREE_POS={x:tx0+.5,y:ty0+.5};
+  SAVIOR_TREE_POS={x:tx0+.5,y:ty0+.5};SAVIOR_TREE_TILE={x:tx0,y:ty0};
   /* 2026-12-26: medis - pavadintas "Stelmužės Ąžuolas" - dabar yra atskiras paspaudžiamas taškas (treeSpot:
      true => drawNPC nepiešia jokio papildomo kūno, lieka tik vardo etiketė virš jau nupiešto O_TREE
      dekoracijos), kad žaidėjas, nuėjęs iki jo, PATS pamatytų meistriškumo reikalavimą, o ne sužinotų
@@ -2593,7 +2593,7 @@ function line(a,b,c,d){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.strok
 /* ================= PLYTELĖS, OBJEKTAI, PASTATAI ================= */
 /* ===== Gamta v2: medžiai ir žolė su talpykla ===== */
 const TREE_SPR=new Map();
-const TSC=[.74,.88,1,1.14,1.32];const treeSb=h=>Math.min(4,Math.floor(h*5));const treeKind=(x,y)=>{const k=hash(x+7,y+3);return k<.28?'pine':k<.44?'birch':k<.56?'bigoak':'oak';};
+const TSC=[.74,.88,1,1.14,1.32];const treeSb=h=>Math.min(4,Math.floor(h*5));const treeKind=(x,y)=>{if(SAVIOR_TREE_TILE&&x===SAVIOR_TREE_TILE.x&&y===SAVIOR_TREE_TILE.y)return'bigoak';const k=hash(x+7,y+3);return k<.28?'pine':k<.44?'birch':k<.56?'bigoak':'oak';};
 function treeSprite(kind,zb,v,sb){const key=kind+'|'+zb+'|'+v+'|'+sb+'|'+DPR;let c=TREE_SPR.get(key);if(c)return c;const sc=TSC[sb];
   const W2=Math.ceil((kind==='bigoak'?104:78)*sc),H2=Math.ceil((kind==='birch'?136:118)*sc),cv2=document.createElement('canvas');const TD=Math.min(DPR,1.25);cv2.width=Math.ceil(W2*TD);cv2.height=Math.ceil(H2*TD);const c2=cv2.getContext('2d');c2.setTransform(TD*sc,0,0,TD*sc,W2/2*TD,(H2-12*sc)*TD);
   const sv=ctx;ctx=c2;const R=mulberry32(1000+v*97+zb*13+(kind==='pine'?5000:kind==='birch'?7000:kind==='bigoak'?9000:0));const z=zb/4,hue=110-z*85,sat=42-z*14;
@@ -2764,7 +2764,7 @@ function drawObj(o,x,y,cx,cy,alpha){const h=hash(x,y),z=farT(x,y);ctx.save();ctx
     ctx.globalCompositeOperation='lighter';const hu=180+h*80;ctx.globalAlpha=.18;circ(0,-48*s,16*s,`hsl(${hu},90%,65%)`);ctx.globalAlpha=1;for(let k=0;k<4;k++){const ox=(k-1.5)*7*s+sw,oy=(-32-k*9-(k%2)*6)*s;poly([ox,oy-14*s,ox+5*s,oy,ox,oy+6*s,ox-5*s,oy],`hsla(${hu+k*12},80%,${55+k*6}%,.85)`);}ctx.globalCompositeOperation='source-over';addLight(cx,cy-40,60,.35);}
   else if(o===O_DSTONE){shadow(60,24);poly([-50,0,-44,-60,-20,-96,14,-104,42,-80,52,-30,46,4],'#1e1a22');poly([-40,-4,-36,-56,-16,-88,12,-94,34,-74,42,-28],'#2a2430');
     glowOn('#ff2a2a',12);ctx.strokeStyle=`rgba(255,60,40,${.6+.3*Math.sin(time*2)})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-14,-70);ctx.lineTo(-4,-50);ctx.lineTo(-16,-36);ctx.moveTo(8,-80);ctx.lineTo(16,-60);ctx.lineTo(6,-44);ctx.lineTo(18,-26);ctx.stroke();glowOff();addLight(cx,cy-60,140,.6);}
-  else if(o===O_TREE){drawTree2(x,y,h);}
+  else if(o===O_TREE){if(SAVIOR_TREE_TILE&&x===SAVIOR_TREE_TILE.x&&y===SAVIOR_TREE_TILE.y){ctx.save();ctx.scale(1.8,1.8);drawTree2(x,y,.95);ctx.restore();}else drawTree2(x,y,h);}
   else if(o===O_ROCK&&GFX_HI){const zq=Math.round(z*4)/4,s2=rockSprite(Math.floor(hash(x+5,y+2)*6),zq,zq<.6&&hash(x,y+9)<.6);ctx.drawImage(s2.cv,s2.ox,s2.oy,s2.w,s2.h);}
   else if(o===O_ROCK){shadow(15,6);poly([-14,0,-11,-12,-2,-18,9,-14,14,-3,6,2],'#6e6a66');poly([-11,-12,-2,-18,9,-14,0,-8],'#8f8b86');}
   else if(o===O_FOUNT){drawFountain2(cx,cy);}
@@ -3795,7 +3795,7 @@ function drawKid(n,cx,cy){ctx.save();ctx.translate(cx,cy);shadow(8,3.2);
   else{circ(-3.1,-26,1.4,'#2a1a10');circ(3.1,-26,1.4,'#2a1a10');circ(-2.7,-26.4,.45,'#fff');circ(3.5,-26.4,.45,'#fff');}
   ctx.strokeStyle='#8a4a3a';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,-22,2.2,.15,Math.PI-.15);ctx.stroke();
   ctx.restore();label(tx(n.name),cx,cy-46,'#9cff9c');}
-function drawNPC(n,cx,cy){if(n.treeSpot){label(tx(n.name),cx,cy-58,'#9cff9c');return;}if(n.statue){drawLegStatue(n,cx,cy);return;}if(n.shop==='bench'){drawBench(n,cx,cy);return;}if(n.stall){drawMarketStall(n,cx,cy);return;}if(n.shop==='kid'){drawKid(n,cx,cy);return;}if(n.snow){drawXmasSnowman(n,cx,cy);return;}if(n.xmas){drawXmasTree(n,cx,cy);return;}if(n.katilas){drawKatilas(n,cx,cy);return;}if(n.myth){drawMythBeast(n,cx,cy);return;}if(n.shop==='zcraft'||n.shop==='gdcraft'||n.shop==='nzcraft'){drawZCrafter(n,cx,cy);return;}if(n.shop==='skillm'){ctx.save();ctx.translate(cx,cy);shadow(16,6);if(GFX_HI)folkBlit(n);else{poly([-11,0,11,0,8,-38,-8,-38],'#1e2a5a');poly([-11,0,-4,0,-2,-30,-8,-36],'#2a3a7a');ctx.fillStyle='#c9a020';ctx.fillRect(-10,-3,20,2);ctx.fillRect(-1,-38,2,36);
+function drawNPC(n,cx,cy){if(n.treeSpot){label(tx(n.name),cx,cy-118,'#9cff9c');if(P){const wl=(P.craft&&P.craft.wood&&P.craft.wood.lvl)||0;label(wl>=50?tr('Galima nukirsti','Can be cut down'):tr(`Reikia medžio kirtimo ${wl}/50 lvl`,`Needs Woodcutting ${wl}/50 lvl`),cx,cy-104,wl>=50?'#9cff6a':'#ff8a7a','11px "Alegreya",sans-serif');}return;}if(n.statue){drawLegStatue(n,cx,cy);return;}if(n.shop==='bench'){drawBench(n,cx,cy);return;}if(n.stall){drawMarketStall(n,cx,cy);return;}if(n.shop==='kid'){drawKid(n,cx,cy);return;}if(n.snow){drawXmasSnowman(n,cx,cy);return;}if(n.xmas){drawXmasTree(n,cx,cy);return;}if(n.katilas){drawKatilas(n,cx,cy);return;}if(n.myth){drawMythBeast(n,cx,cy);return;}if(n.shop==='zcraft'||n.shop==='gdcraft'||n.shop==='nzcraft'){drawZCrafter(n,cx,cy);return;}if(n.shop==='skillm'){ctx.save();ctx.translate(cx,cy);shadow(16,6);if(GFX_HI)folkBlit(n);else{poly([-11,0,11,0,8,-38,-8,-38],'#1e2a5a');poly([-11,0,-4,0,-2,-30,-8,-36],'#2a3a7a');ctx.fillStyle='#c9a020';ctx.fillRect(-10,-3,20,2);ctx.fillRect(-1,-38,2,36);
     ctx.fillStyle='#1a2450';ctx.beginPath();ctx.arc(0,-46,9,Math.PI*.85,Math.PI*2.15);ctx.fill();circ(0,-44,6.5,'#d8b48c');poly([-5,-41,5,-41,0,-28],'#e8e8f0');circ(2.4,-45,.9,'#111');}
     const fl=Math.sin(time*2)*2.5;ctx.save();ctx.translate(15,-34+fl);glowOn('#8ad0ff',16);poly([-7,-4,0,-6,7,-4,7,4,0,2,-7,4],'#3a2a5a');poly([-6,-3.4,0,-5,0,1.4,-6,3.2],'#e8e0c8');poly([0,-5,6,-3.4,6,3.2,0,1.4],'#f0e8d4');glowOff();
     ctx.globalCompositeOperation='lighter';for(let k=0;k<3;k++){const a=time*2+k*2.1;ctx.fillStyle='rgba(140,210,255,.8)';ctx.font='8px serif';ctx.fillText(['✦','ᚱ','ᛟ'][k],Math.cos(a)*10-3,-10+Math.sin(a)*4);}ctx.restore();ctx.restore();
