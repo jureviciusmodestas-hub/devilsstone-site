@@ -6727,7 +6727,7 @@ addEventListener('keydown',e=>{if(!P||(e.target&&e.target.tagName==='INPUT'))ret
 NPCS.push({name:['Vėlių sargas Ramojus','Ramojus, Keeper of Souls'],role:['Užduotys','Quests'],x:AN_ENT.x+2.6,y:AN_ENT.y-1.4,shop:'quest',an:true});
 NPCS.push({name:['Karžygio vėlė Vytis','Vytis, Spirit of a Warrior'],role:['Sunkios užduotys','Hard quests'],x:AN_ENT.x-1.4,y:AN_ENT.y+2.6,shop:'captain',an:true});
 let LEGENDS=[],LEG_T=0,LEG_LOADING=0;const LEG_NPC=[];
-const LEG_HIDE={vaiva:1,arnisxxx:1,'eglė':1,egle:1,banana:1,vytenis:1,banana5:1,apple:1,slipps:1};const NO_LEG={arnisxxx:1};const noLegend=()=>!!P&&!!NO_LEG[String(P.name).toLowerCase().replace(/\s+/g,'')];let LEG_R={};
+const LEG_HIDE={vaiva:1,arnisxxx:1,'eglė':1,egle:1,banana:1,vytenis:1,banana5:1,apple:1,slipps:1,pienininkas:1,pieninkas:1};const NO_LEG={arnisxxx:1};const noLegend=()=>!!P&&!!NO_LEG[String(P.name).toLowerCase().replace(/\s+/g,'')];let LEG_R={};
 /*Konkretus /L.json įrašas, pašalintas iš Legendų menės skaičiavimo: svetimo įrenginio (i:"uniz8o4kmjn_0") testinis l:400+GOAT įrašas po vardu „Gotpilk", kuris per max()-sujungimo logiką teisingai (l:90/136) perkelto tikro žaidėjo statulą rodydavo klaidingai kaip 400 lvl GOAT.*/
 const LEG_KEY_HIDE={'-P8FwcbrJHjK0Sf2yBSN':1};
 function legTierRank(x){return x.f?4:x.d?3:x.g?2:x.s?1:0;}
