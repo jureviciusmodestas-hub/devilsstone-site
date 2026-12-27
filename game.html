@@ -2376,7 +2376,17 @@ function updateRecall(dt){const r=P.recall;if(!r)return;if(P.dead){P.recall=null
   if(r.t<=0&&r.exit){P.recall=null;save();setTimeout(logout,0);return;}
   if(r.t<=0){P.recall=null;effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:.9,col:'#9fd8ff'});P.x=START.x;P.y=START.y;P.path=[];P.target=null;sfx('portal');effects.push({type:'buff',x:P.x,y:P.y,t:0,dur:1.1,col:'#9fd8ff'});banner(tr('Aušros kaimelis','Dawn Village'),tr('Sveiki sugrįžę!','Welcome back!'),'#9fd8ff');save();}}
 $i('bHome').onclick=()=>{startRecall();$i('bHome').blur();};
-function playerHit(m){if(PARTY.proxy){partyEv(m);return;}if(P.dead)return;P.hurtT=Date.now();if(P.recall)cancelRecall(tr('Puolimas nutraukė grįžimą!','Attacked – recall interrupted!'));if(rnd()<.08+S.T.dodge){floatText(P.x,P.y,tr('Išvengta','Dodge'),'#bbb',13);return;}
+function playerHit(m){if(PARTY.proxy){partyEv(m);return;}if(P.dead)return;
+  // 2026-12-27: žaidėjo pastaba - 285 lygio požemio padaras ("Žvaigždės atšvaitas", skirtas TIK
+  // Anapus Dievų nz3/nz6 požemiams) nužudė personažą atvirame pasaulyje, netoli pirmo miestelio.
+  // Statinė kodo analizė nerado tikslaus "nuotėkio" mechanizmo (padaro sugeneravimo koordinatės
+  // visada tikrinamos ir tvirtai apribotos požemio ribose), bet kad ir kas tiksliai tai sukeltų,
+  // šis apsauginis patikrinimas padaro TOKĮ atvejį struktūriškai nebeįmanomą: požemiui priklausantis
+  // padaras (m.t.dungeon) niekada nebegali paliesti žaidėjo, kuris fiziškai nėra tame pačiame
+  // požemyje kaip jis pats. Įprastam žaidimui (žaidėjas tikrai stovi tame pačiame požeme) tai
+  // nieko nekeičia, nes tada abi pusės sutampa.
+  if(m.t.dungeon&&dunAt(m.x,m.y)!==dunAt(P.x,P.y))return;
+  P.hurtT=Date.now();if(P.recall)cancelRecall(tr('Puolimas nutraukė grįžimą!','Attacked – recall interrupted!'));if(rnd()<.08+S.T.dodge){floatText(P.x,P.y,tr('Išvengta','Dodge'),'#bbb',13);return;}
   const d=Math.max(1,Math.round(rint(m.t.dmg[0],m.t.dmg[1])*(m.rare?2.4:m.elite?1.6:1)*DG_DMG_MUL[m.dgLvl||1]*(m.dmgMul||1)*(1-defMit(S.def,m.t.lvl))));let d2=d;if(P.buffs.mshield){const ab=Math.min(P.mp,Math.floor(d*P.buffs.mshield.v));P.mp-=ab;d2=d-ab;}P.hp-=d2;P.flash=.12;sfx('hurt');floatText(P.x,P.y,String(d),'#ff4b4b',15);fxShake(Math.min(2.2,.5+d2/S.maxHp*6));
   if(TURTLE&&hasPrem('pet_turtle')&&TURTLE.cd<=0&&TURTLE.healT>=999&&P.hp<S.maxHp)TURTLE.healT=4;
   if(m.t.onHitSlow){P.slowT=Math.max(P.slowT||0,m.t.onHitSlow);}
@@ -2435,6 +2445,12 @@ function update(dt){
     if(m.dead){m.deadT+=dt;if(m.deadT>m.respawnT&&!(P&&!P.dead&&dist(P.x,P.y,m.sx,m.sy)<11)){Object.assign(m,{dead:false,x:m.sx,y:m.sy,state:'idle',aggroed:false,deadT:0,burnT:0,burnD:0,_bA:0,slowT:0});rollElite(m);}continue;}
     m.cd-=dt*(m.slowT>0?.6:1);if(m.slowT>0)m.slowT-=dt;if(m.burnT>0&&!m.dead){m.burnT-=dt;m._bA=(m._bA||0)+m.burnD*dt;if(m._bA>=1){const d=Math.floor(m._bA);m._bA-=d;m.hp-=d;floatText(m.x,m.y,String(d),'#ff8a3a',12);if(rnd()<.5)sparks.push({wx:m.x,wy:m.y,ox:(rnd()-.5)*16,oy:-14*mSize(m),vx:(rnd()-.5)*20,vy:-30,life:.5,max:.5,col:'#ff8a3a',g:-20,soft:true});if(m.hp<=0)killMonster(m);}}if(m.evadeT>0)m.evadeT-=dt;m.flash=Math.max(0,m.flash-dt);m.atk=Math.max(0,m.atk-dt);m.anim+=dt;m.moving=false;
     const dP=dist(m.x,m.y,P.x,P.y);if(m.arena){if(!duelActive())continue;if(dP>1.3)stepToward(m,P.x,P.y,m.t.spd*dt);else if(m.cd<=0){m.cd=1.4;m.atk=.3;playerHit(m);}continue;}
+    // 2026-12-27: ta pati apsauga kaip playerHit() viduje (žr. ten komentarą) - jei dėl bet kokios
+    // priežasties požemio padaro ir žaidėjo atstumas (dP) klaidingai pasirodytų mažas, kai žaidėjas
+    // realiai nėra tame pačiame požemyje, priverstinai grąžiname padarą į pradinę (ne persekiojimo)
+    // būseną, kad jis nė nebandytų vaikščioti/persekioti - taip padaras niekada nepasirodys
+    // "vaikštantis" atvirame pasaulyje netoli žaidėjo, kuris jo zonoje nėra.
+    if(m.t.dungeon&&(m.state==='chase'||m.aggroed)&&dunAt(m.x,m.y)!==dunAt(P.x,P.y)){m.state='return';m.aggroed=false;}
     if(dP>60&&m.state!=='chase'&&m.state!=='return'){continue;}
     const ag=m.rare?Math.max(5,m.t.aggro*1.6):m.elite?Math.max(4,m.t.aggro*1.3):((P.lvl>=15||m.t.dungeon||m.t.realm)?m.t.aggro:0);if(m.state!=='return'&&pAv&&(m.aggroed||(ag&&dP<ag)))m.state='chase';
     if(m.state==='chase'&&m.t.flee){if(!pAv||dist(m.x,m.y,m.sx,m.sy)>11||dP>9){m.state='return';m.aggroed=false;}else stepToward(m,m.x+(m.x-P.x)*3,m.y+(m.y-P.y)*3,m.t.spd*.62*dt);}
