@@ -2412,7 +2412,17 @@ function playerHit(m){if(PARTY.proxy){partyEv(m);return;}if(P.dead)return;
   // padaras (m.t.dungeon) niekada nebegali paliesti žaidėjo, kuris fiziškai nėra tame pačiame
   // požemyje kaip jis pats. Įprastam žaidimui (žaidėjas tikrai stovi tame pačiame požeme) tai
   // nieko nekeičia, nes tada abi pusės sutampa.
-  if(m.t.dungeon&&dunAt(m.x,m.y)!==dunAt(P.x,P.y))return;
+  // 2026-12-27: žaidėjas vėl pamatė (šįkart nebe mirė nuo jo, tik pamatė) požemiui priklausantį padarą
+  // atvirame pasaulyje (266 lygio - sutampa su nz1 „Vėjų properšos" windwisp 265-270 diapazonu), toli
+  // nuo bet kurio požemio fizinės vietos. Peržiūrėjus kodą paaiškėjo SPRAGA ankstesniame pataisyme:
+  // dunAt(x,y) grąžina null tiek tada, kai koordinatė yra teisėtai atvirame pasaulyje, TIEK tada, kai ji
+  // yra "niekieno" vietoje (pvz., jei padaro sx/sy dėl kokios nors priežasties liko klaidingos, mažesnės
+  // už WORLD=240 ribą). Senas tikrinimas `dunAt(m)!==dunAt(P)` NEPAGAUNA atvejo, kai ir padaras, IR
+  // žaidėjas abu gauna null (abu "atrodo" esantys atvirame pasaulyje) - būtent tokiu atveju šis
+  // požemio padaras galėjo likti matomas/neliečiamas, bet neišnykstantis. Bet koks m.t.dungeon padaras
+  // PAGAL APIBRĖŽIMĄ niekada neturėtų teisėtai stovėti vietoje, kur dunAt() grąžina null - jam tai
+  // visada yra klaidinga būsena, nepriklausomai nuo to, kur tuo metu yra žaidėjas.
+  if(m.t.dungeon&&(dunAt(m.x,m.y)===null||dunAt(m.x,m.y)!==dunAt(P.x,P.y)))return;
   P.hurtT=Date.now();if(P.recall)cancelRecall(tr('Puolimas nutraukė grįžimą!','Attacked – recall interrupted!'));if(rnd()<.08+S.T.dodge){floatText(P.x,P.y,tr('Išvengta','Dodge'),'#bbb',13);return;}
   const d=Math.max(1,Math.round(rint(m.t.dmg[0],m.t.dmg[1])*(m.rare?2.4:m.elite?1.6:1)*DG_DMG_MUL[m.dgLvl||1]*(m.dmgMul||1)*(1-defMit(S.def,m.t.lvl))));let d2=d;if(P.buffs.mshield){const ab=Math.min(P.mp,Math.floor(d*P.buffs.mshield.v));P.mp-=ab;d2=d-ab;}P.hp-=d2;P.flash=.12;sfx('hurt');floatText(P.x,P.y,String(d),'#ff4b4b',15);fxShake(Math.min(2.2,.5+d2/S.maxHp*6));
   if(TURTLE&&hasPrem('pet_turtle')&&TURTLE.cd<=0&&TURTLE.healT>=999&&P.hp<S.maxHp)TURTLE.healT=4;
@@ -2478,8 +2488,16 @@ function update(dt){
     // realiai nėra tame pačiame požemyje, priverstinai grąžiname padarą į pradinę (ne persekiojimo)
     // būseną, kad jis nė nebandytų vaikščioti/persekioti - taip padaras niekada nepasirodys
     // "vaikštantis" atvirame pasaulyje netoli žaidėjo, kuris jo zonoje nėra.
-    if(m.t.dungeon&&(m.state==='chase'||m.aggroed)&&dunAt(m.x,m.y)!==dunAt(P.x,P.y)){m.state='return';m.aggroed=false;}
     if(dP>60&&m.state!=='chase'&&m.state!=='return'){continue;}
+    // 2026-12-27: anksčiau ši apsauga veikdavo TIK kai padaras jau vijosi/buvo agresyvus - jei klaidingai
+    // pastatytas požemio padaras tiesiog stovėdavo/vaikščiodavo "idle" būsenoje atvirame pasaulyje
+    // (niekada netapdamas "chase"), jis niekada nebūdavo priverstas grįžti - likdavo matomas visam laikui.
+    // Dabar tikriname visada (bet kokia būsena), ir naudojame sugriežtintą dunAt()===null patikrinimą
+    // (žr. playerHit komentarą aukščiau) - taip šis padaras bet kuriuo atveju bus nukreiptas atgal "namo".
+    // Pastatyta PO atstumo patikrinimo aukščiau (dP>60), kad toli esantiems (nematomiems) požemio
+    // padarams NEREIKĖTŲ kiekvieną kadrą skaičiuoti dunAt() - tai būtų nereikalingas, pastovus kaštas
+    // VISIEMS žaidimo požemių padarams vienu metu (prieštarautų šiandienos optimizacijos darbui).
+    if(m.t.dungeon&&m.state!=='return'&&(dunAt(m.x,m.y)===null||dunAt(m.x,m.y)!==dunAt(P.x,P.y))){m.state='return';m.aggroed=false;}
     const ag=m.rare?Math.max(5,m.t.aggro*1.6):m.elite?Math.max(4,m.t.aggro*1.3):((P.lvl>=15||m.t.dungeon||m.t.realm)?m.t.aggro:0);if(m.state!=='return'&&pAv&&(m.aggroed||(ag&&dP<ag)))m.state='chase';
     if(m.state==='chase'&&m.t.flee){if(!pAv||dist(m.x,m.y,m.sx,m.sy)>11||dP>9){m.state='return';m.aggroed=false;}else stepToward(m,m.x+(m.x-P.x)*3,m.y+(m.y-P.y)*3,m.t.spd*.62*dt);}
     else if(m.state==='chase'){
