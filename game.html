@@ -2257,8 +2257,9 @@ function gdLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,gi=m.t.gi,gb=m.t.gd
   if(rnd()<(el?.15:.03)*dm)drops.push({kind:rnd()<.6?'potHP2':'potMP2'});
   if(rnd()<(boss?1:el?.25:.05)*dm)drops.push({id:ITEMID++,kind:['gemIce','gemFire','gemShock','gemStr','gemAgi','gemVit','gemEne'][rint(0,6)]});
   // 2026-12-27: žaidėjo prašymu Legendinių ritinių (lscrollW/A, +10→+16 pliusinimas) iškritimo
-  // tikimybė Dievų zonoje (ir Anapus Dievų, žr. nzLoot) pakelta 3×, su 95% riba bosui.
-  if(rnd()<Math.min(.95,(boss?.5:el?.03:.002)*3*dm))drops.push({id:ITEMID++,kind:rnd()<.5?'lscrollW':'lscrollA'});
+  // tikimybė Dievų zonoje pakelta 3× (žr. nzLoot dėl Anapus Dievų), o po žaidėjo atsiliepimo, kad vis
+  // tiek per retai krenta, dar kartą pakelta papildomu 3× (bendrai 9× nuo originalo), su 95% riba bosui.
+  if(rnd()<Math.min(.95,(boss?.5:el?.03:.002)*9*dm))drops.push({id:ITEMID++,kind:rnd()<.5?'lscrollW':'lscrollA'});
   if(rnd()<(boss?.3:el?.02:.0012)*dm)drops.push({id:ITEMID++,kind:rnd()<.5?'sscrollW':'sscrollA'});
   if(boss&&m.type==='gdb1'&&rnd()<.2){drops.push(makeEternal());setTimeout(()=>banner(tr('AMŽINYBĖS PAKABUKAS!','PENDANT OF ETERNITY!'),tr('Galingiausias pakabukas žaidime iškrito!','The mightiest pendant in the game has dropped!'),'#ffe9a0'),2400);}
   if(boss&&(m.type==='gdb4'||m.type==='gdb4s')){drops.push(makeVolcanoHeart());setTimeout(()=>banner(tr('UGNIKALNIO ŠIRDIS!','HEART OF THE VOLCANO!'),tr('Unikalus artefaktas iškrito!','A unique artifact has dropped!'),'#ff6a3a'),2400);}
