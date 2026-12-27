@@ -4901,7 +4901,20 @@ function drawProjectiles(){for(const p of projectiles){drawProjTrail(p);const[sx
 let SHK=0,HURT=0,_lastHp=null,HITSTOP=0;
 function fxShake(a){if(GFX_HI&&!(typeof OPT!=='undefined'&&OPT.noShake))SHK=Math.max(SHK,a);}
 function fxHitstop(a){if(GFX_HI&&!(typeof OPT!=='undefined'&&OPT.noShake))HITSTOP=Math.min(.09,Math.max(HITSTOP,a));}
-function fxImpact(m,crit,col){if(!GFX_HI)return;effects.push({type:'impact',x:m.x,y:m.y,h:18*mSize(m),t:0,dur:crit?.34:.24,crit,col:col||(crit?'#ffe08a':'#ffd8a0'),seed:Math.random()});if(crit){fxShake(2.6);fxHitstop(.045);}}
+// 2026-12-27: žaidėjo pastaba - kiekvienas smūgis (tiksliau, kiekvienas KRITINIS smūgis) sudrebindavo
+// ekraną IR trumpam "pristabdydavo" laiką (fxHitstop - tyčinis "juice" efektas atskiriems kritiniams
+// smūgiams paryškinti). Prieš tai šis trigeris neturėjo jokio apribojimo, kiek dažnai jis gali
+// pasikartoti - masiškai atakuojant (AoE/daug taikinių vienu metu) kritiniai smūgiai gali kristi
+// kelis kartus per sekundę, ir kiekvienas iš jų IŠ NAUJO paleisdavo drebėjimą/laiko pristabdymą dar
+// nespėjus nuslūgti ankstesniam - vietoj atskirų, trumpų "bumpų" tai virsta NUOLATINIU drebėjimu
+// (vizualiai) IR nuolatiniu dt "vagimu" per fxHitstop (realiai sulėtina simuliaciją, kol trunka
+// serija) - tai gali jaustis kaip tikras lagas, ne tik vizualus trukdis. Sprendimas: ribojame, kaip
+// dažnai kritinis smūgis gali iš naujo paleisti drebėjimą/pristabdymą (bent 110ms tarpas) - atskiri
+// kritiniai smūgiai vis tiek jaučiami kaip anksčiau, bet greita serija (AoE prieš daug priešų) duoda
+// tolygų, ne nuolatinį drebėjimą, ir nebevagia dt kas kadrą.
+let _lastCritFxT=0;
+function fxImpact(m,crit,col){if(!GFX_HI)return;effects.push({type:'impact',x:m.x,y:m.y,h:18*mSize(m),t:0,dur:crit?.34:.24,crit,col:col||(crit?'#ffe08a':'#ffd8a0'),seed:Math.random()});
+  if(crit){const now=Date.now();if(now-_lastCritFxT>110){_lastCritFxT=now;fxShake(2.6);fxHitstop(.045);}}}
 function fxSlash(m){if(!GFX_HI)return;const[a,b]=toScreen(P.x,P.y),[c,d]=toScreen(m.x,m.y);const ang=Math.atan2((d-18*mSize(m))-(b-28),c-a);const wg=P.eq.weapon&&weaponGlow(P.eq.weapon.plus);effects.push({type:'slash',x:P.x,y:P.y,a:ang,t:0,dur:.2,col:wg?wg.col:'#ffffff',dir:Math.random()<.5?1:-1});}
 function fxDeath(m){if(!GFX_HI)return;effects.push({type:'mdeath',x:m.x,y:m.y,s:mSize(m),t:0,dur:.9,boss:!!m.t.boss,col:m.rare?'#ff6a1a':m.elite?'#ffcf4a':m.t.boss?'#c060ff':'#cfd6ff'});}
 /* Portalo perėjimo pulsas – trumpas ekrano blyksnis tiksliai persikėlimo tarp zonų akimirką, kad
