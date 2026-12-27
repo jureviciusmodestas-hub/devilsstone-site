@@ -2154,6 +2154,18 @@ const DIRS=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.4
 function hpush(h,f,v){h.push([f,v]);let i=h.length-1;while(i>0){const p=(i-1)>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p;}}
 function hpop(h){const top=h[0],last=h.pop();if(h.length){h[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<h.length&&h[l][0]<h[m][0])m=l;if(r<h.length&&h[r][0]<h[m][0])m=r;if(m===i)break;[h[m],h[i]]=[h[i],h[m]];i=m;}}return top[1];}
 const _PF_N=MAP*MAP,_PF_g=new Float32Array(_PF_N),_PF_came=new Int32Array(_PF_N),_PF_gen=new Uint32Array(_PF_N),_PF_cgen=new Uint32Array(_PF_N);let _PF_tick=0;
+// 2026-12-27: žaidėjo pastaba - lagas ypač padidėja kovojant su 10+ priešų vienu metu. Priežastis:
+// kai padaras "įstringa" (negali artėti prie žaidėjo tiesiai dėl kliūties), jis iškviečia pilną
+// findPath() paiešką (A*/Dijkstra su krūva/heap, iki 40000 iteracijų ribojimo). Su 1-2 priešais tai
+// nejuntama, bet susigrūdus 10+ padarų siaurame praėjime/kambaryje (dažnas Dievų zonos požemiuose),
+// jie gali visi "įstrigti" beveik tuo pačiu metu ir TAME PAČIAME kadre iškviesti po savo findPath()
+// paiešką - kelios dešimtys kartų brangiau nei įprastai tą vieną kadrą. Sprendimas: ribojame, kiek
+// findPath() iškvietimų iš "įstrigo" aptikimo leidžiama per VIENĄ kadrą (žr. _PF_budget žemiau,
+// naudojama update() cikle prie m.stuckT tikrinimo) - likę padarai tiesiog pabando dar kartą kitą
+// kadrą (1/60s vėliau), taip natūraliai išskaidant brangias paieškas per kelis kadrus vietoj to, kad
+// visos susigrūstų į vieną, be jokio pastebimo žaidimo pokyčio (padarai vis tiek atsiranda beveik
+// iš karto, tik ne tiksliai tą pačią mikrosekundę).
+let _PF_budget=0;
 /* 2026-12-27: žaidėjo pastaba - su daugiau priešų (ypač Dievų zonoje) jaučiamas lagas. Priežastis:
    findPath() prieš KIEKVIENĄ kvietimą pilnai išvalydavo tris 640×640 (409 600 langelių) masyvus su
    .fill() - o tai daro kiekvienas "įstrigęs"/persekiojantis padaras, kaskart kai repath'inasi
@@ -2415,6 +2427,7 @@ function moveTo(wx,wy){const dg=caveHit(wx,wy);if(dg){P.path=findPath(P.x,P.y,dg
 
 /* ================= ATNAUJINIMAS ================= */
 function update(dt){
+  _PF_budget=4;
   time+=dt;S=stats();if(P.sit&&(P.dead||Math.abs(P.x-P.sit.x)>.02||Math.abs(P.y-P.sit.y)>.02||(P.path&&P.path.length)))P.sit=null;helpTick(dt);
   if(P.dead){P.deadT-=dt;if(P.deadT<=0){P.dead=false;P.x=START.x;P.y=START.y;P.hp=S.maxHp;P.mp=S.maxMp;}}
   else{P.regenT+=dt;if(P.regenT>=1){P.regenT-=1;const tn=inTown(P.x,P.y),rg=(1+S.T.regen)*(P.sit?3:1);P.hp=Math.min(S.maxHp,P.hp+Math.max(1,S.maxHp*(tn?.05:.007)*rg));P.mp=Math.min(S.maxMp,P.mp+Math.max(1,S.maxMp*(tn?.06:.011)*(1+S.T.regen*.5)));}}
@@ -2492,7 +2505,7 @@ function chaseStep(m,dP,dt){const ox=m.x,oy=m.y,sp=m.t.spd*(m.spdMul||1)*dt;m.re
   if(m.mpath&&m.mpath.length){const n=m.mpath[0];stepToward(m,n.x,n.y,sp);if(dist(m.x,m.y,n.x,n.y)<.25)m.mpath.shift();if(m.repath<=0){m.mpath=null;}}
   else stepToward(m,P.x,P.y,sp);
   const moved=dist(ox,oy,m.x,m.y);if(moved<sp*.35)m.stuckT=(m.stuckT||0)+dt;else m.stuckT=Math.max(0,(m.stuckT||0)-dt*.5);
-  if(m.stuckT>.5&&(!m.mpath||!m.mpath.length)&&m.repath<=0){m.repath=1.5;const pth=dP<26?findPath(m.x,m.y,P.x,P.y):[];m.mpath=pth.length&&pth.length<60?pth:null;}
+  if(m.stuckT>.5&&(!m.mpath||!m.mpath.length)&&m.repath<=0){if(_PF_budget<=0){m.repath=.05;}else{_PF_budget--;m.repath=1.5;const pth=dP<26?findPath(m.x,m.y,P.x,P.y):[];m.mpath=pth.length&&pth.length<60?pth:null;}}
   if(m.t.boss&&(m.t.dungeon||m.type==='slibinas')&&m.stuckT>2.5){m.stuckT=0;m.mpath=null;m.repath=.6;}
   if(m.stuckT>(m.t.boss?2.5:4)){m.stuckT=0;m.mpath=null;m.state='return';m.aggroed=false;m.hp=m.maxHp;m.evadeT=8;floatText(m.x,m.y,tr('Išvengė!','Evade!'),'#cfd8e0',16);if(P.target&&P.target.m===m)P.target=null;}}
 function stepToward(m,tx_,ty_,s,ret){if(m.slowT>0)s*=.5;const dx=tx_-m.x,dy=ty_-m.y,d=Math.hypot(dx,dy);if(d<1e-3)return;const k=Math.min(s,d);const nx=m.x+dx/d*k,ny=m.y+dy/d*k;
