@@ -7673,12 +7673,16 @@ const GEM_INFO={ice:{c:'#8ad8ff',n:['Ledas','Ice'],d:n=>tr(`lėtina priešą ${(
 const GEM_KIND={ice:'gemIce',fire:'gemFire',shock:'gemShock',str:'gemStr',agi:'gemAgi',vit:'gemVit',ene:'gemEne'};
 // Akmenų lygiai (I/II/III): bazinis tipas saugomas kaip tekstas ('ice'), aukštesni lygiai – su skaičiumi gale ('ice2','ice3').
 // Tai leidžia esamiems išsaugojimams veikti nepakitus (visi seni akmenys = I lygis), o GEMS/B agregavimas tiesiog susumuoja svorį.
-function gemBase(g){return g&&/[23]$/.test(g)?g.slice(0,-1):g;}
-function gemLvl(g){return !g?0:/3$/.test(g)?3:/2$/.test(g)?2:1;}
-function gemWeight(lvl){return lvl>=3?5:lvl>=2?2.5:1;}
+function gemBase(g){return g&&/[2345]$/.test(g)?g.slice(0,-1):g;}
+function gemLvl(g){return !g?0:/5$/.test(g)?5:/4$/.test(g)?4:/3$/.test(g)?3:/2$/.test(g)?2:1;}
+/* 2026-12-27: žaidėjo prašymu akmenų lygių riba pakelta nuo 3 iki 5 lygio. Stichijų akmenų (ugnis/
+   ledas/žaibas) "svoris" nuo 4 lygio sąmoningai PRISTABDOMAS (ne tęsiamas tas pats augantis skirtumas
+   1/2.5/5 → 8.5/13, nes tada žaibo akmuo 5 lygyje peršoktų 130% žalos kitam priešui) - vietoj to
+   1/2.5/5/7/9, kad 5 lygio žaibas liktų saugiai po 100% (10%×9=90%).*/
+function gemWeight(lvl){return lvl>=5?9:lvl>=4?7:lvl>=3?5:lvl>=2?2.5:1;}
 function gemEncode(base,lvl){return lvl>=2?base+lvl:base;}
-const GEM_UPG_NEED={2:2,3:3};
-const STAT_GEM_VAL={1:8,2:16,3:28};
+const GEM_UPG_NEED={2:2,3:3,4:4,5:5};
+const STAT_GEM_VAL={1:8,2:16,3:28,4:40,5:54};
 const STAT_GEM_INFO={str:{c:STAT_GEM.str,n:STAT_N.str,d:lvl=>`+${STAT_GEM_VAL[lvl]} ${tx(STAT_N.str)}`},agi:{c:STAT_GEM.agi,n:STAT_N.agi,d:lvl=>`+${STAT_GEM_VAL[lvl]} ${tx(STAT_N.agi)}`},vit:{c:STAT_GEM.vit,n:STAT_N.vit,d:lvl=>`+${STAT_GEM_VAL[lvl]} ${tx(STAT_N.vit)}`},ene:{c:STAT_GEM.ene,n:STAT_N.ene,d:lvl=>`+${STAT_GEM_VAL[lvl]} ${tx(STAT_N.ene)}`}};
 function invGemCount(base){const k=GEM_KIND[base];return P.inv.reduce((s,x)=>x&&x.kind===k?s+(x.n||1):s,0);}
 function gemInfoOf(it,base){return(it.kind==='weapon')?GEM_INFO[base]:STAT_GEM_INFO[base];}
@@ -7688,16 +7692,16 @@ function gemOutHTML(){if(!P)return'';const L=[];for(const k in P.eq){const it=P.
   for(const[r,it]of L){const ref=r.eq?'e:'+r.eq:'i:'+r.inv;
     h+=`<div class="shoprow" style="flex-direction:column;align-items:stretch;gap:4px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span class="sico">${iconImg(it)}</span><span class="n" style="color:${itemColor(it)};flex:1">${itemName(it)}${r.eq?' · '+tr('užsidėtas','equipped'):''}</span><button class="sbtn" data-gemout="${ref}">${tr('Išimti visus','Remove all')}</button></div>`;
     h+=`<div style="display:flex;flex-wrap:wrap;gap:6px">`+it.sock.map((g,si)=>{if(!g)return`<span class="sub2">○ ${tr('tuščias','empty')}</span>`;const base=gemBase(g),lvl=gemLvl(g),info=gemInfoOf(it,base),need=GEM_UPG_NEED[lvl+1],have=invGemCount(base);
-      return `<span style="border:1px solid ${info.c};border-radius:6px;padding:3px 6px;display:inline-flex;align-items:center;gap:5px"><span style="color:${info.c}">● ${tx(info.n)}${lvl>1?' Lv.'+lvl:''}</span>`+(lvl<3?`<button class="sbtn" data-gemup="${ref}|${si}" style="${have>=need?'':'opacity:.55'}" title="${tr('Reikia','Needs')} ${need} × ${tx(info.n)} (${tr('turite','have')} ${have})">⬆ ${tr('iki','to')} Lv.${lvl+1} (${have}/${need})</button>`:`<span style="color:#9cff9c;font-size:11px">MAX</span>`)+'</span>';}).join('')+`</div></div>`;}
+      return `<span style="border:1px solid ${info.c};border-radius:6px;padding:3px 6px;display:inline-flex;align-items:center;gap:5px"><span style="color:${info.c}">● ${tx(info.n)}${lvl>1?' Lv.'+lvl:''}</span>`+(lvl<5?`<button class="sbtn" data-gemup="${ref}|${si}" style="${have>=need?'':'opacity:.55'}" title="${tr('Reikia','Needs')} ${need} × ${tx(info.n)} (${tr('turite','have')} ${have})">⬆ ${tr('iki','to')} Lv.${lvl+1} (${have}/${need})</button>`:`<span style="color:#9cff9c;font-size:11px">MAX</span>`)+'</span>';}).join('')+`</div></div>`;}
   return h+'</div>';}
 function gemOut(key){const ref=key[0]==='e'?{eq:key.slice(2)}:{inv:+key.slice(2)},it=getRef(ref);if(!it||!it.sock)return;const gs=it.sock.filter(Boolean);if(!gs.length)return;
   const free=P.inv.filter(x=>!x).length;if(free<1&&!gs.every(g=>P.inv.some(x=>x&&x.kind===GEM_KIND[gemBase(g)]))){banner(tr('Inventorius pilnas!','Inventory is full!'),tr('Atlaisvinkite vietos kuprinėje','Free up space in your backpack'),'#ff8a7a');return;}
   const anyLvl=gs.some(g=>gemLvl(g)>1);
   askConfirm('💎 '+itemName(it),tr(`Išimti ${gs.length} akmen${gs.length===1?'į':'is'}? Jie grįš į inventorių.`,`Remove ${gs.length} gem${gs.length===1?'':'s'}? They will return to your inventory.`)+(anyLvl?tr(' Patobulinimai bus prarasti – grįš po 1 bazinį akmenį.',' Upgrades will be lost – you get back 1 base gem each.'):''),tr('Išimti','Remove'),()=>{const it2=getRef(ref);if(!it2||!it2.sock)return;
     for(let k=0;k<it2.sock.length;k++){const g=it2.sock[k];if(!g)continue;giveItem({id:ITEMID++,kind:GEM_KIND[gemBase(g)]});it2.sock[k]=null;}sfx('enchant_ok');banner(itemName(it2),tr('Akmenys išimti','Gems removed'),'#8ad8ff');S=stats();refreshUI();save();if(shopOpen)openShop(shopOpen);});}
-function tryUpgradeGem(key,si){const ref=key[0]==='e'?{eq:key.slice(2)}:{inv:+key.slice(2)},it=getRef(ref);if(!it||!it.sock||!it.sock[si])return;const base=gemBase(it.sock[si]),lvl=gemLvl(it.sock[si]);if(lvl>=3)return;const info=gemInfoOf(it,base),need=GEM_UPG_NEED[lvl+1],have=invGemCount(base);
+function tryUpgradeGem(key,si){const ref=key[0]==='e'?{eq:key.slice(2)}:{inv:+key.slice(2)},it=getRef(ref);if(!it||!it.sock||!it.sock[si])return;const base=gemBase(it.sock[si]),lvl=gemLvl(it.sock[si]);if(lvl>=5)return;const info=gemInfoOf(it,base),need=GEM_UPG_NEED[lvl+1],have=invGemCount(base);
   if(have<need){log(tr('Trūksta akmenų: reikia dar ','Not enough gems: need ')+(need-have)+' × '+tx(info.n),'#ff7070');return;}
-  askConfirm('💎 '+itemName(it),tr(`Sulieti ${need} papildomus ${tx(info.n)} akmenis į esamą, kad jis pasiektų ${lvl+1} lygį? Naujas poveikis: ${info.d(it.kind==='weapon'?gemWeight(lvl+1):lvl+1)}.`,`Fuse ${need} extra ${tx(info.n)} gems into this one to reach level ${lvl+1}? New effect: ${info.d(it.kind==='weapon'?gemWeight(lvl+1):lvl+1)}.`),tr('Patobulinti','Upgrade'),()=>{const it2=getRef(ref);if(!it2||!it2.sock||!it2.sock[si])return;const base2=gemBase(it2.sock[si]),lvl2=gemLvl(it2.sock[si]),need2=GEM_UPG_NEED[lvl2+1];if(lvl2>=3||invGemCount(base2)<need2)return;
+  askConfirm('💎 '+itemName(it),tr(`Sulieti ${need} papildomus ${tx(info.n)} akmenis į esamą, kad jis pasiektų ${lvl+1} lygį? Naujas poveikis: ${info.d(it.kind==='weapon'?gemWeight(lvl+1):lvl+1)}.`,`Fuse ${need} extra ${tx(info.n)} gems into this one to reach level ${lvl+1}? New effect: ${info.d(it.kind==='weapon'?gemWeight(lvl+1):lvl+1)}.`),tr('Patobulinti','Upgrade'),()=>{const it2=getRef(ref);if(!it2||!it2.sock||!it2.sock[si])return;const base2=gemBase(it2.sock[si]),lvl2=gemLvl(it2.sock[si]),need2=GEM_UPG_NEED[lvl2+1];if(lvl2>=5||invGemCount(base2)<need2)return;
     let left=need2;const kind=GEM_KIND[base2];for(let i=0;i<P.inv.length&&left>0;i++){const x=P.inv[i];if(!x||x.kind!==kind)continue;const n=x.n||1;if(n<=left){left-=n;P.inv[i]=null;}else{x.n=n-left;left=0;}}it2.sock[si]=gemEncode(base2,lvl2+1);sfx('enchant_ok');effects.push({type:'enchant',x:P.x,y:P.y,t:0,dur:1,col:gemInfoOf(it2,base2).c});banner(itemName(it2),tr('Akmuo patobulintas!','Gem upgraded!'),gemInfoOf(it2,base2).c);S=stats();refreshUI();refreshInv();save();if(shopOpen)openShop(shopOpen);});}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gemout]');if(b&&P)gemOut(b.dataset.gemout);const u=e.target.closest&&e.target.closest('[data-gemup]');if(u&&P){const[ref,si]=u.dataset.gemup.split('|');tryUpgradeGem(ref,+si);}});
 function trySocket(si,ref){const sc=P.inv[si],it=getRef(ref),isStat=!!SCROLLS[sc.kind].stat,g=isStat?SCROLLS[sc.kind].stat:SCROLLS[sc.kind].gem,info=isStat?STAT_GEM_INFO[g]:GEM_INFO[g];
