@@ -1338,6 +1338,9 @@ Object.assign(MT,{
   zbig:{name:['Šernų Karalius Tvirtagalvis','Tvirtagalvis, King of Boars'],lvl:166,hp:4200000,dmg:[1400,1700],def:218,xp:600000,spd:3,acd:1.3,aggro:12,size:3,boss:true,dungeon:true,realm:true,zn:3,zboss:3,look:'boar',hue:340,noElite:true,respawn:600},
   zgoat:{name:['Praamžius, Užmaršties Dievas','Praamžius, God of Oblivion'],lvl:175,hp:14000000,dmg:[1700,2100],def:250,xp:2500000,spd:2.6,acd:1.2,aggro:14,size:2.9,boss:true,realm:true,zn:3,zboss:4,look:'velnias',hue:190,noElite:true,respawn:1800}});
 MT.baubas={name:['Baubas, Ugnies Ėdikas','Baubas the Fire-Eater'],lvl:50,hp:240000,dmg:[240,300],def:58,xp:60000,spd:2.6,acd:1.4,aggro:14,size:2.5,boss:true,dungeon:true,raid:true,look:'demon',noElite:true,respawn:900};
+// Praamžiaus šaukiami pagalbininkai - lygis parinktas pagal paties Praamžiaus (zboss:4, lvl175) galią,
+// ne pagal silpną bazinę 'gvele' (lvl68), kad šaukiniai realiai keltų grėsmę vėlyvo žaidimo žaidėjui.
+MT.uzvele={name:['Užmaršties vėlė','Soul of Oblivion'],lvl:172,hp:150000,dmg:[1550,1850],def:235,xp:42000,spd:3.3,aggro:12,size:1.3,realm:true,look:'vele',hue:190,respawn:60};
 /* Dievų zona: priešai ir bosai (kiekvienos sritis – 2 eiliniai + 1 bosas požemyje) */
 Object.assign(MT,{
   gd1:{name:['Akmens goblinas','Stone Goblin'],lvl:185,hp:180000,dmg:[2200,2600],def:280,xp:32000,spd:2.8,aggro:7,size:1.3,realm:true,gd:1,gi:1,look:'goblin',hue:0,respawn:40},
@@ -2422,7 +2425,7 @@ function playerHit(m){if(PARTY.proxy){partyEv(m);return;}if(P.dead)return;
   // požemio padaras galėjo likti matomas/neliečiamas, bet neišnykstantis. Bet koks m.t.dungeon padaras
   // PAGAL APIBRĖŽIMĄ niekada neturėtų teisėtai stovėti vietoje, kur dunAt() grąžina null - jam tai
   // visada yra klaidinga būsena, nepriklausomai nuo to, kur tuo metu yra žaidėjas.
-  if(m.t.dungeon&&(dunAt(m.x,m.y)===null||dunAt(m.x,m.y)!==dunAt(P.x,P.y)))return;
+  if(!m.summon&&m.t.dungeon&&(dunAt(m.x,m.y)===null||dunAt(m.x,m.y)!==dunAt(P.x,P.y)))return;
   P.hurtT=Date.now();if(P.recall)cancelRecall(tr('Puolimas nutraukė grįžimą!','Attacked – recall interrupted!'));if(rnd()<.08+S.T.dodge){floatText(P.x,P.y,tr('Išvengta','Dodge'),'#bbb',13);return;}
   const d=Math.max(1,Math.round(rint(m.t.dmg[0],m.t.dmg[1])*(m.rare?2.4:m.elite?1.6:1)*DG_DMG_MUL[m.dgLvl||1]*(m.dmgMul||1)*(1-defMit(S.def,m.t.lvl))));let d2=d;if(P.buffs.mshield){const ab=Math.min(P.mp,Math.floor(d*P.buffs.mshield.v));P.mp-=ab;d2=d-ab;}P.hp-=d2;P.flash=.12;sfx('hurt');floatText(P.x,P.y,String(d),'#ff4b4b',15);fxShake(Math.min(2.2,.5+d2/S.maxHp*6));
   if(TURTLE&&hasPrem('pet_turtle')&&TURTLE.cd<=0&&TURTLE.healT>=999&&P.hp<S.maxHp)TURTLE.healT=4;
@@ -2497,7 +2500,7 @@ function update(dt){
     // Pastatyta PO atstumo patikrinimo aukščiau (dP>60), kad toli esantiems (nematomiems) požemio
     // padarams NEREIKĖTŲ kiekvieną kadrą skaičiuoti dunAt() - tai būtų nereikalingas, pastovus kaštas
     // VISIEMS žaidimo požemių padarams vienu metu (prieštarautų šiandienos optimizacijos darbui).
-    if(m.t.dungeon&&m.state!=='return'&&(dunAt(m.x,m.y)===null||dunAt(m.x,m.y)!==dunAt(P.x,P.y))){m.state='return';m.aggroed=false;}
+    if(!m.summon&&m.t.dungeon&&m.state!=='return'&&(dunAt(m.x,m.y)===null||dunAt(m.x,m.y)!==dunAt(P.x,P.y))){m.state='return';m.aggroed=false;}
     const ag=m.rare?Math.max(5,m.t.aggro*1.6):m.elite?Math.max(4,m.t.aggro*1.3):((P.lvl>=15||m.t.dungeon||m.t.realm)?m.t.aggro:0);if(m.state!=='return'&&pAv&&(m.aggroed||(ag&&dP<ag)))m.state='chase';
     if(m.state==='chase'&&m.t.flee){if(!pAv||dist(m.x,m.y,m.sx,m.sy)>11||dP>9){m.state='return';m.aggroed=false;}else stepToward(m,m.x+(m.x-P.x)*3,m.y+(m.y-P.y)*3,m.t.spd*.62*dt);}
     else if(m.state==='chase'){
@@ -4864,12 +4867,20 @@ function bossTick(m,dt){if(PARTY.proxy||!P)return;
     // (tiesiog ilgai mušamas tankas). Žaidėjo tiksliai nurodyta struktūra pagal prarastą gyvybių dalį
     // (ne bendras laikas kovoje, o m.hp/m.maxHp santykis - tas pats f kintamasis, kurį naudoja visi
     // kiti šios funkcijos bosai):
-    //  • praradus 1/3 gyvybių (f<2/3)  - pradeda šaukti pagalbininkus (periodiškai, ne vienkart)
-    //  • praradus 2/3 gyvybių (f<1/3)  - pradeda daryti ant žemės zonas, nuo kurių reikia pabėgti (taip pat periodiškai)
-    //  • likus 10 % gyvybių (f<=.1)    - įsiunta (ataka paauga) IR dar kartą pašaukia pagalbininkų (vienkart)
-    if(f<2/3&&m.a1<=0){m.a1=10;say('Pamirštieji, kelkitės!','The Forgotten, rise!');bSummon(m,'gvele',2,6);bHint('zgoat1','Praamžius šaukiasi pamirštų sielų – jos puola kartu su juo!','Praamžius calls upon forgotten souls – they join the fight at his side!');}
-    if(f<1/3&&m.a2<=0){m.a2=6;say('Užmaršties dvelksmas!','Breath of Oblivion!','#9a8ab0');bZone(m,P.x,P.y,2.3,1.1,.18,{col:'#8a7aa0',dot:4,slow:3});for(const[x,y]of bAround(2,2.6))bZone(m,x,y,2,1.1,.16,{col:'#8a7aa0'});bHint('zgoat2','Praamžius pažymi žemę pilkais ratais – jie dega ir stabdo, bėk iš jų!','Praamžius marks the ground with grey circles – they burn and slow, run from them!');}
-    if(f<=.1)once('rage',()=>{bEnrage(m,'a',1.25,1.3,'Jis prisimena viską – ir tavo pabaigą.','He remembers everything – including your end.');bSummon(m,'gvele',3,8);});
+    //  • praradus 1/3 gyvybių (f<2/3)  - pradeda periodiškai šaukti pagalbininkus (nesiliauja ir vėliau)
+    //  • praradus 2/3 gyvybių (f<1/3)  - pradeda periodiškai daryti ant žemės zonas, nuo kurių reikia pabėgti,
+    //                                    + vienkartinis papildomas pagalbininkų šūkis pačiame perėjime
+    //  • likus 10 % gyvybių (f<=.1)    - įsiunta (ataka+greitis paauga) IR dar kartą (didžiausia banga) šaukia pagalbininkų
+    // 2026-12-28: žaidėjo pastaba po testo - pagalbininkai buvo per silpni ir stovėjo vietoje. Priežastis: naudotas
+    // bazinis 'gvele' (lvl68) tipas IR šis pats bossTick naujausias apsaugos patikrinimas (dunAt()===null atvejui)
+    // klaidingai traktavo šaukiamus 'dungeon:true' pabaisas kaip "pasiklydusias" atviram pasaulyje ir priverstinai
+    // grąžindavo jas į 'return' būseną (žr. pataisą ties playerHit/monster update: `!m.summon&&...`). Dabar šaukiama
+    // specialiai šiam bosui sukurta 'uzvele' (realm:true, be dungeon vėliavos, stipresnė, agresyvesnė).
+    if(f<2/3){once('warn1',()=>{say('Pamirštosios sielos, pabuskite!','Forgotten souls, awaken!','#9a8ab0');bHint('zgoat1','Praamžius dabar nuolat šaukiasi vėlių – jos stiprios ir agresyvios, žudyk jas greitai!','Praamžius now keeps summoning souls – they are strong and aggressive, kill them fast!');});
+      if(m.a1<=0){m.a1=9;bSummon(m,'uzvele',2,6);}}
+    if(f<1/3){once('warn2',()=>{say('Žemė tuoj trūks po tavo kojomis!','The ground is about to crack beneath you!','#8a7aa0');bHint('zgoat2','Praamžius ženklina žemę pilkais ratais – jie dega ir stabdo, bėk iš jų, kol nesprogo!','Praamžius marks the ground with grey circles – they burn and slow, flee them before they burst!');bSummon(m,'uzvele',2,8);});
+      if(m.a2<=0){m.a2=6;say('Užmaršties dvelksmas!','Breath of Oblivion!','#9a8ab0');bZone(m,P.x,P.y,2.3,1.1,.18,{col:'#8a7aa0',dot:4,slow:3});for(const[x,y]of bAround(2,2.8))bZone(m,x,y,2,1.1,.16,{col:'#8a7aa0'});}}
+    if(f<=.1)once('rage',()=>{say('Jis prisimena viską!','He remembers everything!','#ff6a4a');bEnrage(m,'a',1.3,1.3,'Jis prisimena viską – ir tavo pabaigą.','He remembers everything – including your end.');bSummon(m,'uzvele',4,10);});
     break;
   case'velnias':case'vshade':
     if(m.a1<=0){m.a1=4.5;say('Pragaro ugnis!','Hellfire!','#ff5a3a');for(const[x,y]of [[P.x,P.y]].concat(bAround(4,3.5)))bZone(m,x,y,1.9,1.3,.16,{col:'#ff2a0a',dot:4});}
