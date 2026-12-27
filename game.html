@@ -4365,7 +4365,15 @@ function mon3Draw(m,a){const f=MON3[m.t.look||m.type];if(!f||!GFX_HI)return fals
   ctx.drawImage(c.cv,-c.ox,-c.oy,c.w,c.h);return true;}
 function drawMonster(m,cx,cy){const s=mSize(m);let alpha=1;if(m.dead){alpha=1-m.deadT/.8;if(alpha<=0)return;}
   ctx.save();ctx.globalAlpha=alpha;ctx.translate(cx,cy+(m.dead?m.deadT*8:0));
-  if(m.elite){const pu=.5+.5*Math.sin(time*4+m.id),rc=m.rare?[255,106,26]:[255,200,60],rc2=m.rare?'rgba(255,90,0,0)':'rgba(255,160,0,0)',sc=m.rare?[255,138,42]:[255,207,74];ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(0,-14*s,2,0,-14*s,(m.rare?44:34)*s);g.addColorStop(0,`rgba(${rc[0]},${rc[1]},${rc[2]},${(m.rare?.3:.22)+pu*.12})`);g.addColorStop(1,rc2);ctx.fillStyle=g;ctx.fillRect(-40*s,-55*s,80*s,70*s);ctx.restore();
+  if(m.elite){const pu=.5+.5*Math.sin(time*4+m.id),sc=m.rare?[255,138,42]:[255,207,74];ctx.save();ctx.globalCompositeOperation='lighter';
+    // 2026-12-27: elito/retų padarų aureolė anksčiau kurdavo ctx.createRadialGradient() KIEKVIENĄ kadrą
+    // KIEKVIENAM matomam elito/retam padarui (ne tik kai jį muši, o visą laiką kol jis ekrane) - su keliais
+    // vienu metu matomais elitiniais padarais (dažna Dievų zonoje) tai nuolatinė papildoma kaina. Dabar
+    // gradientas iškeptas vieną kartą į mažą atskirą canvas'ą (du variantai: rare/elite), o kiekviename
+    // kadre tiesiog nukopijuojamas (drawImage) tinkamo dydžio ir su globalAlpha vietoj naujo gradiento -
+    // vizualiai identiškas rezultatas (abu spalvos "stopai" tiesiškai keičiasi tik pagal alpha).
+    const spr=eliteSprite(m.rare),outR=(m.rare?44:34)*s;ctx.globalAlpha*=(m.rare?.3:.22)+pu*.12;
+    ctx.drawImage(spr,-outR,-14*s-outR,outR*2,outR*2);ctx.restore();
     ctx.strokeStyle=`rgba(${sc[0]},${sc[1]},${sc[2]},${.5+pu*.4})`;ctx.lineWidth=m.rare?3:2;ctx.beginPath();ctx.ellipse(0,0,(m.rare?21:18)*s,(m.rare?8:7)*s,0,0,6.283);ctx.stroke();}
   if(GFX_HI&&m.t.boss&&!m.dead)bossRunes(m,s);
   shadow(14*s,6*s);if(m.slowT>0){ctx.strokeStyle='rgba(150,210,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,15*s,6*s,0,0,6.283);ctx.stroke();}
@@ -4448,7 +4456,7 @@ function drawMonster(m,cx,cy){const s=mSize(m);let alpha=1;if(m.dead){alpha=1-m.
     ctx.shadowColor='#ff3bf0';ctx.shadowBlur=10;circ(-3,-47,1.8,'#ff7af5');circ(3,-47,1.8,'#ff7af5');
     ctx.strokeStyle='#3a2a1a';ctx.lineWidth=2.5;line(15,0,15,-58);circ(15,-61,4.5,'#d04bff');ctx.shadowBlur=0;break;}}
   if(_tint)ctx.filter='none';}
-  if(m.flash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,m.flash/.12)*.5;const fg=ctx.createRadialGradient(0,-16,2,0,-16,20);fg.addColorStop(0,'rgba(255,255,255,1)');fg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=fg;ctx.fillRect(-22,-40,44,44);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
+  if(m.flash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,m.flash/.12)*.5;ctx.drawImage(flashSprite(),-22,-38,44,44);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
   ctx.restore();}
 
 function drawSlibinas(m){if(!GFX_HI)return drawSlibinasOld(m);const t=time,mv=!!m.moving,ph=m.anim*(mv?6:2),sw=Math.sin(ph),chase=m.state==='chase',warn=chase&&m.breath!=null&&m.breath<.8;ctx.scale(1.25,1.25);
@@ -4923,6 +4931,18 @@ function mdeathSprite(col){let c=_MDEATH_SPR.get(col);if(c)return c;
   const cx=c.getContext('2d'),g=cx.createRadialGradient(R,R,0,R,R,R);
   g.addColorStop(0,hexA(col,.9));g.addColorStop(1,hexA(col,0));
   cx.fillStyle=g;cx.beginPath();cx.ellipse(R,R,R*9/16,R,0,0,6.283);cx.fill();_MDEATH_SPR.set(col,c);return c;}
+let _FLASH_SPR=null;function flashSprite(){if(_FLASH_SPR)return _FLASH_SPR;
+  const R=100,D=R*2;const c=document.createElement('canvas');c.width=D;c.height=D;
+  const cx=c.getContext('2d'),g=cx.createRadialGradient(R,R,R*2/20,R,R,R);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');
+  cx.fillStyle=g;cx.fillRect(0,0,D,D);_FLASH_SPR=c;return c;}
+const _ELITE_SPR=new Map();
+function eliteSprite(rare){const key=rare?'r':'e';let c=_ELITE_SPR.get(key);if(c)return c;
+  const R=100,D=R*2;c=document.createElement('canvas');c.width=D;c.height=D;
+  const cx=c.getContext('2d'),g=cx.createRadialGradient(R,R,R*2/44,R,R,R);
+  g.addColorStop(0,rare?'rgba(255,106,26,1)':'rgba(255,200,60,1)');
+  g.addColorStop(1,rare?'rgba(255,90,0,0)':'rgba(255,160,0,0)');
+  cx.fillStyle=g;cx.fillRect(0,0,D,D);_ELITE_SPR.set(key,c);return c;}
 const _IMPACT_SPR=new Map();
 function impactSprite(col,s){const key=col+'|'+s;let c=_IMPACT_SPR.get(key);if(c)return c;
   const R=Math.ceil(22*s),D=R*2;c=document.createElement('canvas');c.width=D;c.height=D;
