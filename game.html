@@ -2153,18 +2153,28 @@ setInterval(save,15000);setInterval(()=>{try{if(P&&invNorm())refreshInv();}catch
 const DIRS=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
 function hpush(h,f,v){h.push([f,v]);let i=h.length-1;while(i>0){const p=(i-1)>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p;}}
 function hpop(h){const top=h[0],last=h.pop();if(h.length){h[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<h.length&&h[l][0]<h[m][0])m=l;if(r<h.length&&h[r][0]<h[m][0])m=r;if(m===i)break;[h[m],h[i]]=[h[i],h[m]];i=m;}}return top[1];}
-const _PF_N=MAP*MAP,_PF_g=new Float32Array(_PF_N),_PF_came=new Int32Array(_PF_N),_PF_closed=new Uint8Array(_PF_N);
+const _PF_N=MAP*MAP,_PF_g=new Float32Array(_PF_N),_PF_came=new Int32Array(_PF_N),_PF_gen=new Uint32Array(_PF_N),_PF_cgen=new Uint32Array(_PF_N);let _PF_tick=0;
+/* 2026-12-27: žaidėjo pastaba - su daugiau priešų (ypač Dievų zonoje) jaučiamas lagas. Priežastis:
+   findPath() prieš KIEKVIENĄ kvietimą pilnai išvalydavo tris 640×640 (409 600 langelių) masyvus su
+   .fill() - o tai daro kiekvienas "įstrigęs"/persekiojantis padaras, kaskart kai repath'inasi
+   (~kas 1.5s, žr. chaseStep). Su daug priešų vienu metu (pvz. tankus padarų pulkas Dievų zonos
+   požemyje) šie pilno masyvo išvalymai susideda į realų laiko kainą, nors kiekviena atskira paieška
+   realiai apieško tik nedidelę langelių dalį aplink žaidėją/padarą. Pakeista į "kartos žymeklio"
+   (generation stamp) techniką: vietoj viso masyvo nulinimo, kiekvienam langeliui saugoma, kuriai
+   paieškai (_PF_tick numeriui) priklauso jo g/came/closed reikšmė - langelis laikomas "dar
+   neaplankytu", kol jo žymeklis neatitinka dabartinės paieškos numerio. Pats paieškos algoritmas
+   (A*) ir jo rezultatas lieka identiški - keičiasi tik tai, kiek darbo reikia PRIEŠ paiešką.*/
 function findPath(sx,sy,tx_,ty_){const wet=!!(P&&sx===P.x&&sy===P.y&&!P.dead),walkable=wet?walkW:walkable0;
   let gx=Math.floor(tx_),gy=Math.floor(ty_);const x0=Math.floor(sx),y0=Math.floor(sy);
   if(!walkable(gx,gy)){let best=null,bd=1e9;for(let r=1;r<=3&&!best;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=gx+dx,y=gy+dy;if(walkable(x,y)){const d=Math.hypot(dx,dy)+dist(x,y,x0,y0)*.01;if(d<bd){bd=d;best=[x,y];}}}if(!best)return[];gx=best[0];gy=best[1];}
   if(gx===x0&&gy===y0)return walkable(tx_,ty_)?[{x:tx_,y:ty_}]:[{x:gx+.5,y:gy+.5}];
-  const g=_PF_g.fill(1e9),came=_PF_came.fill(-1),closed=_PF_closed.fill(0),heap=[];
-  const s=I(x0,y0),goal=I(gx,gy);g[s]=0;const hh=(x,y)=>{const dx=Math.abs(x-gx),dy=Math.abs(y-gy);return Math.max(dx,dy)+.414*Math.min(dx,dy);};
+  const PFT=++_PF_tick,g=_PF_g,gen=_PF_gen,came=_PF_came,cgen=_PF_cgen,heap=[];
+  const s=I(x0,y0),goal=I(gx,gy);g[s]=0;gen[s]=PFT;const hh=(x,y)=>{const dx=Math.abs(x-gx),dy=Math.abs(y-gy);return Math.max(dx,dy)+.414*Math.min(dx,dy);};
   hpush(heap,hh(x0,y0),s);let it=0;
-  while(heap.length&&it++<40000){const cur=hpop(heap);if(cur===goal)break;if(closed[cur])continue;closed[cur]=1;const cx=cur%MAP,cy=(cur/MAP)|0;
+  while(heap.length&&it++<40000){const cur=hpop(heap);if(cur===goal)break;if(cgen[cur]===PFT)continue;cgen[cur]=PFT;const cx=cur%MAP,cy=(cur/MAP)|0;
     for(const[dx,dy,c]of DIRS){const nx=cx+dx,ny=cy+dy;if(!walkable(nx,ny))continue;if(dx&&dy&&(!walkable(cx+dx,cy)||!walkable(cx,cy+dy)))continue;
-      const ni=I(nx,ny),ng=g[cur]+(wet&&tiles[ni]===T_WATER?c*(WDEP[ni]>=4?2.6:2):c);if(ng<g[ni]){g[ni]=ng;came[ni]=cur;hpush(heap,ng+hh(nx,ny),ni);}}}
-  if(came[goal]<0)return[];
+      const ni=I(nx,ny),ng=g[cur]+(wet&&tiles[ni]===T_WATER?c*(WDEP[ni]>=4?2.6:2):c);if(gen[ni]!==PFT||ng<g[ni]){g[ni]=ng;gen[ni]=PFT;came[ni]=cur;hpush(heap,ng+hh(nx,ny),ni);}}}
+  if(gen[goal]!==PFT)return[];
   const path=[];let c=goal;while(c!==s){path.push({x:c%MAP+.5,y:((c/MAP)|0)+.5});c=came[c];}path.reverse();
   if(walkable(tx_,ty_)&&Math.floor(tx_)===gx&&Math.floor(ty_)===gy)path[path.length-1]={x:tx_,y:ty_};
   return path;}
