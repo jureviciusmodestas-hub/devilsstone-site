@@ -4859,6 +4859,17 @@ function bossTick(m,dt){if(PARTY.proxy||!P)return;
     if(m.a3<=0){m.a3=12;say('Ugnies žiedas!','Ring of Fire!','#ff3a1a');bZone(m,m.x,m.y,5,1.5,.3,{col:'#ff2a0a',dot:5});}
     if(f<.6){m.a4=(m.a4==null?3:m.a4)-dt;if(m.a4<=0){m.a4=10;say('Meteorai!','Meteors!','#ffcf4a');for(let k=0;k<7;k++){const a=rnd()*6.283,r=2+rnd()*9;bZone(m,m.x+Math.cos(a)*r,m.y+Math.sin(a)*r,2,1.6,.2,{col:'#ffb000',dot:4});}}}
     break;}
+  case'zgoat':
+    // 2026-12-27: žaidėjo pastaba - Praamžius buvo vienintelis bosas be jokių specialių gebėjimų
+    // (tiesiog ilgai mušamas tankas). Pridedami gebėjimai tame pačiame stiliuje/formate kaip ir visi
+    // kiti šios funkcijos bosai (bZone/bPull/bSummon/bEnrage), tema - "užmarštis/amžinybė", derinta prie
+    // jo vardo ir istorijos ("Praamžius, Užmaršties Dievas... Atsimena viską, ką pasaulis kada nors pamiršo").
+    if(m.a1<=0){m.a1=5;say('Užmaršties dvelksmas!','Breath of Oblivion!','#9a8ab0');bZone(m,P.x,P.y,2.3,1.1,.18,{col:'#8a7aa0',dot:4,slow:3});bHint('zgoat1','Praamžius iškvepia užmarštį – ji degina ir stabdo, trauk iš pilko rato!','Praamžius exhales oblivion – it burns and slows, step out of the grey circle!');}
+    if(m.a2<=0){m.a2=9;say('Amžinas pamiršimas!','Eternal Forgetting!','#5a4a7a');bPull(m);bZone(m,m.x,m.y,3.2,1,.22,{col:'#4a3a6a'});bHint('zgoat2','Praamžius tave pritraukia prie savęs – iškart bėk iš violetinio rato, kol jis nesprogo!','Praamžius drags you toward him – run out of the violet circle at once before it bursts!');}
+    if(m.a3<=0){m.a3=13;say('Pasaulio atodūsis!','Sigh of the World!','#c8bcd8');bZone(m,m.x,m.y,4.2,1.2,.16,{col:'#8a78a8',knock:3.5});}
+    if(f<.6)once('s1',()=>{say('Pamirštieji, kelkitės!','The Forgotten, rise!');bSummon(m,'gvele',3,4);});
+    if(f<.3)once('s2',()=>{bEnrage(m,'a',1.3,1.2,'Jis prisimena viską – ir tavo pabaigą.','He remembers everything – including your end.');bSummon(m,'gvele',3,5);});
+    break;
   case'velnias':case'vshade':
     if(m.a1<=0){m.a1=4.5;say('Pragaro ugnis!','Hellfire!','#ff5a3a');for(const[x,y]of [[P.x,P.y]].concat(bAround(4,3.5)))bZone(m,x,y,1.9,1.3,.16,{col:'#ff2a0a',dot:4});}
     if(m.a2<=0){m.a2=10;say('Ateik pas mane!','Come to me!','#ff3a3a');bPull(m);
