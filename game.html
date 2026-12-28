@@ -7423,7 +7423,7 @@ function openBank(n){shopOpen=n;if(!P.bank)P.bank=new Array(BANK_N).fill(null);
   // išsaugojimai čia tiesiog papildomi tuščiomis vietomis gale, nieko neperstumiant/neištrinant.
   else if(P.bank.length<BANK_N)P.bank=P.bank.concat(new Array(BANK_N-P.bank.length).fill(null));
   let h=`<h2>${tx(n.name)} <button class="x" data-close="panelShop">×</button></h2><div class="sub2" style="margin-bottom:6px">${tr('„Pas mane tavo daiktai saugūs kaip pas Dievo užantį. Ir nemokamai!“','"Your things are safe with me as in God\'s pocket. And free of charge!"')}</div><div class="invgrid">`;
-  P.bank.forEach((it,i)=>{h+=`<div class="cell ${bankSel===i?'sel':''}" data-bank="${i}" title="${it?itemName(it).replace(/"/g,''):''}" style="${cellStyle(it)}">${cellHTML(it)}</div>`;});
+  P.bank.forEach((it,i)=>{h+=`<div class="cell ${bankSel===i?'sel':''}" data-bank="${i}" style="${cellStyle(it)}">${cellHTML(it)}</div>`;});
   h+=`</div><div class="hint">${TOUCH?tr('Bakstelėkite daiktą inventoriuje – padėti į saugyklą. Bakstelėkite daiktą saugykloje – pasiimti. Norėdami perkelti daiktą KITUR saugykloje: bakstelėkite jį (pažymės), tada bakstelėkite tuščią (ar kitą) langelį – jie susikeis vietomis. Dar kartą bakstelėję pažymėtą daiktą – atšauksite pažymėjimą.','Tap an item in your inventory to store it. Tap an item in storage to take it. To move an item WITHIN storage: tap it (it gets marked), then tap another slot – they swap places. Tap the marked item again to cancel.'):tr('Spauskite daiktą inventoriuje – padėti į saugyklą. Spauskite daiktą saugykloje – pasiimti. Tempkite (laikykite ir vilkite) bet kurį daiktą, kad padėtumėte jį tiksliai ten, kur norite.','Click an item in your inventory to store it. Click an item in storage to take it back. Drag any item to place it exactly where you want.')}</div>`;
   pShop.innerHTML=h;pShop.classList.remove('hidden');pInv.classList.remove('hidden');refreshInv();}
 function bankPut(i){const it=P.inv[i];if(!it)return;if(it.kind==='qitem'){log(tr('Užduoties daiktų padėti negalima.','Quest items cannot be stored.'),'#ff7070');return;}
@@ -8105,7 +8105,9 @@ pShop.addEventListener('click',e=>{const id=e.target.id;if(id==='sellBtn'){sellM
   sfx('coin');P.gold-=cost;log(tr('Nupirkta: ','Bought: ')+itemName(it)+(n>1?' ×'+n:''),'#ffd84a');refreshInv();save();});
 pShop.addEventListener('click',e=>{const pb=e.target.closest('[data-prembuy]');if(pb){openPremLink(pb.dataset.prembuy);return;}
   if(e.target&&e.target.id==='premRedeemBtn'){const inp=$i('premCodeInp');redeemPremCode(inp?inp.value:'');return;}});
-pShop.addEventListener('mousemove',e=>{const pc=e.target.closest('[data-craft]');if(pc){const it=tpl(pc.dataset.slot,RECIPES[+pc.dataset.craft].tier);showTip(itemTip(it)+`<div style="color:#d8b07a">${tr('Meistro darbas: +1–2, 25% puikus','Master work: +1–2, 25% excellent')}</div>`,e);return;}const r=e.target.closest('[data-si]');if(!r){hideTip();return;}showTip(itemTip(shopList[+r.dataset.si],true),e);});
+pShop.addEventListener('mousemove',e=>{const pc=e.target.closest('[data-craft]');if(pc){const it=tpl(pc.dataset.slot,RECIPES[+pc.dataset.craft].tier);showTip(itemTip(it)+`<div style="color:#d8b07a">${tr('Meistro darbas: +1–2, 25% puikus','Master work: +1–2, 25% excellent')}</div>`,e);return;}
+  const bk=e.target.closest('[data-bank]');if(bk){const it=P.bank[+bk.dataset.bank];if(!it){hideTip();return;}showTip(itemTip(it),e);return;}
+  const r=e.target.closest('[data-si]');if(!r){hideTip();return;}showTip(itemTip(shopList[+r.dataset.si],true),e);});
 pShop.addEventListener('mouseleave',hideTip);
 
 /* ================= TALENTŲ LANGAS ================= */
