@@ -7525,16 +7525,31 @@ let SLIB=null;
 })();
 // --- pasaulio įvykiai
 const EV_NAME={spider:['Milžiniškas auksavoris','Giant Goldback Spider'],wolf:['Sidabrakailis vilkas','Silverpelt Wolf'],goblin:['Goblinų lobininkas','Goblin Treasurer'],golem:['Krištolinis golemas','Crystal Golem'],demon:['Liepsnų kunigaikštis','Flame Duke']};
-const EV_TIER={spider:1,wolf:2,goblin:3,golem:4,demon:5};
+// 2026-12-28: Pasaulio įvykis išplėstas ir į Dievų zoną bei Anapilį (žaidėjo prašymu), su tos
+// zonos sava pabaisų aibe ir lygio logika – žr. eventType(). EV_TIER čia parenka apdovanojimo
+// daikto rinkinį (TIERS masyvas): Anapiliui (10 – "Anapilio" rinkinys) ir Dievų zonai (11 –
+// "Dievų" rinkinys), t.y. tie patys rinkiniai, kurie jau skirti būtent šioms zonoms likusiame
+// žaidime, o ne bazinio pasaulio žemi 1–5 rinkiniai.
+const EV_TIER={spider:1,wolf:2,goblin:3,golem:4,demon:5,avele:10,akaul:10,avilk:10,agolem:10,gd1:11,gd9:11,gd2:11,gd10:11,gd3:11,gd11:11,gd4:11,gd12:11,gd5:11,gd13:11,gd6:11,gd14:11,gd7:11,gd15:11,gd8:11,gd16:11};
 const EVENT={m:null,t:0,next:240+Math.random()*180};
-function eventType(){let best='spider';for(const k of['spider','wolf','goblin','golem','demon'])if(MT[k].lvl<=P.lvl+4)best=k;return best;}
-function startEvent(){const type=eventType();let spot=null;
+function eventType(){
+  if(inGDP()){const T=['gd1','gd9','gd2','gd10','gd3','gd11','gd4','gd12','gd5','gd13','gd6','gd14','gd7','gd15','gd8','gd16'];let best='gd1';for(const k of T)if(MT[k].lvl<=P.lvl+4)best=k;return best;}
+  if(inANP()){const T=['avele','akaul','avilk','agolem'];let best='avele';for(const k of T)if(MT[k].lvl<=P.lvl+4)best=k;return best;}
+  let best='spider';for(const k of['spider','wolf','goblin','golem','demon'])if(MT[k].lvl<=P.lvl+4)best=k;return best;}
+function startEvent(){const type=eventType(),inGd=inGDP(),inAn=inANP();let spot=null;
+  // bazinis pasaulis – riba WORLD; Dievų zona/Anapilis yra UŽ WORLD ribos, savo atskiruose
+  // koordinačių staduose (GDX/GDY/GDS, ANX/ANY/ANS) – reikia savos ribos kiekvienai, kitaip
+  // senoji "x>=WORLD-3" patikra atmestų absoliučiai visas šių zonų koordinates.
+  const zb=inGd?{x0:GDX+3,y0:GDY+3,x1:GDX+GDS-3,y1:GDY+GDS-3}:inAn?{x0:ANX+3,y0:ANY+3,x1:ANX+ANS-3,y1:ANY+ANS-3}:{x0:3,y0:3,x1:WORLD-3,y1:WORLD-3};
   for(let k=0;k<4000&&!spot;k++){const a=Math.random()*6.283,r=18+Math.random()*42,x=Math.floor(P.x+Math.cos(a)*r),y=Math.floor(P.y+Math.sin(a)*r);
-    if(x<3||y<3||x>=WORLD-3||y>=WORLD-3||!walkable(x,y)||inTown(x,y)||onTrail(x,y))continue;if(zoneAt(x+.5,y+.5).m!==type&&k<3000)continue;spot={x:x+.5,y:y+.5};}
-  if(!spot)return;const b=MT[type];const t=Object.assign({},b,{name:EV_NAME[type],hp:b.hp*5,xp:b.xp*5,size:b.size*1.25,respawn:1e9});
+    if(x<zb.x0||y<zb.y0||x>=zb.x1||y>=zb.y1||!walkable(x,y)||inTown(x,y)||onTrail(x,y))continue;if(!inGd&&!inAn&&zoneAt(x+.5,y+.5).m!==type&&k<3000)continue;spot={x:x+.5,y:y+.5};}
+  if(!spot)return;const b=MT[type];const t=Object.assign({},b,{name:EV_NAME[type]||b.name,hp:b.hp*5,xp:b.xp*5,size:b.size*1.25,respawn:1e9});
   const m=spawnMonster(type,spot.x,spot.y);m.t=t;m.elite=true;m.event=true;m.maxHp=m.hp=Math.round(t.hp*1.5);EVENT.m=m;EVENT.t=360;
   const zn=tx(zoneAt(spot.x,spot.y).name);sfx('portal');banner(tr('Pasaulio įvykis!','World event!'),tr(`${tx(t.name)} pasirodė: ${zn}`,`${tx(t.name)} has appeared: ${zn}`),'#ffcf4a');
-  log(tr(`★ Įvykis: ${tx(t.name)} klajoja vietovėje „${zn}“. Jis pažymėtas žemėlapyje auksiniu tašku. Laimikis: daug aukso, patirties ir komplekto daiktas!`,`★ Event: ${tx(t.name)} roams in ${zn}. It is marked on the minimap with a golden dot. Loot: lots of gold, XP and a set item!`),'#ffcf4a');}
+  // Dievų zonoje/Anapilyje esama minimapo sistema netaiko auksinio taško (tos zonos neturi to
+  // paties minimapo kodo kelio kaip bazinis pasaulis) – todėl ten apie tai neminima, kad žinutė
+  // neklaidintų; žaidėją vis tiek pasieks garso signalas, bannerė ir atskaita žurnale.
+  log((inGd||inAn)?tr(`★ Įvykis: ${tx(t.name)} klajoja vietovėje „${zn}“. Laimikis: daug aukso, patirties ir komplekto daiktas!`,`★ Event: ${tx(t.name)} roams in ${zn}. Loot: lots of gold, XP and a set item!`):tr(`★ Įvykis: ${tx(t.name)} klajoja vietovėje „${zn}“. Jis pažymėtas žemėlapyje auksiniu tašku. Laimikis: daug aukso, patirties ir komplekto daiktas!`,`★ Event: ${tx(t.name)} roams in ${zn}. It is marked on the minimap with a golden dot. Loot: lots of gold, XP and a set item!`),'#ffcf4a');}
 function endEvent(msg){const m=EVENT.m;if(m){const i=monsters.indexOf(m);if(i>=0&&!m.dead)monsters.splice(i,1);}EVENT.m=null;EVENT.next=300+Math.random()*240;if(msg)log(msg,'#c9a45c');}
 function eventKill(m){if(!m.event)return;const L=m.t.lvl,drop=(it)=>ground.push({id:ITEMID++,item:it,x:m.x+(Math.random()-.5)*1.4,y:m.y+(Math.random()-.5)*1.4,t:0});
   drop({kind:'gold',amount:rint(L*60,L*110)+200});const slots=['helm','armor','pants','gloves','boots'];const it=makeItem(slots[rint(0,4)],EV_TIER[m.type]||1);if(Math.random()<.25)it.exc=true;drop(it);
