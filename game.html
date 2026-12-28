@@ -817,7 +817,12 @@ const cv=$i('game');let ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,vignette=null,TLOW=0;
 let GFX_HI=(()=>{try{return localStorage.getItem('sz_gfx')!=='0';}catch(e){return true;}})();let GFX_MID=(()=>{try{const v=localStorage.getItem('sz_gfx');if(v)return v==='2'||(v==='0'&&TOUCH);return TOUCH;/*telefonams be išsaugoto pasirinkimo – iškart lengva grafika (30fps), kad neatsiliktų aukšto dažnio ekranuose*/}catch(e){return TOUCH;}})();
 /* UHD: papildomas pasirinkimas aukštos tankio (devicePixelRatio) ekranams – pašalina 2x raiškos ribą, piešia beveik natūralia ekrano raiška (iki 3x), bet reikalauja daugiau GPU/CPU */
-let GFX_UHD=(()=>{try{return localStorage.getItem('sz_gfx')==='3';}catch(e){return false;}})();
+// 2026-12-28: UHD nereikalingas/žalingas telefonams (TOUCH) – jis priešingai nei visi kiti mobiliems
+// skirti optimizavimai, kelia DPR iki 3x, o ne mažina. Jei telefone kažkaip buvo išsaugotas šis
+// pasirinkimas (pvz. pasirinkta anksčiau ant kompiuterio, tada tas pats naršyklės profilis atsivertas
+// telefone), čia automatiškai grąžinama į "Aukšta" – pasirinkimo mygtukas telefone taip pat paslėptas
+// žemiau (žr. #panelSettings grafikos eilutę), kad nebūtų galima pasirinkti iš naujo.
+let GFX_UHD=(()=>{try{if(TOUCH){if(localStorage.getItem('sz_gfx')==='3')localStorage.setItem('sz_gfx','1');return false;}return localStorage.getItem('sz_gfx')==='3';}catch(e){return false;}})();
 const SPR_DPR_MAX=()=>GFX_UHD?3:2;
 /* 2026-12-25: kovos dalelių (sparks) efektai (smūgio/mirties švytėjimas) anksčiau NEBUVO mažinami kartu su
    grafikos nustatymu – net ir telefone su "lengva" grafika (GFX_MID) kiekvienas smūgis/mirtis vis tiek
@@ -8152,7 +8157,7 @@ function renderSnd(){const el=$i('panelSnd');const sl=(k,lbl)=>`<div class="row"
   <div class="row"><span>☀️ ${tr('Ryškumas','Brightness')}</span><div class="opts">${br}</div></div>
   <div class="row" style="flex-wrap:wrap"><span>🔠 ${tr('HUD dydis','HUD size')}</span><div class="opts">${hs}</div></div>
   <div class="row"><span>❤️ ${tr('Juostos virš veikėjo','Bars above hero')}</span><div class="opts">${on(!HPBAR,tr('Išjungta','Off'),'data-hpb="0"')}${on(HPBAR,tr('Įjungta','On'),'data-hpb="1"')}</div></div>
-  <div class="row"><span>🎨 ${tr('Grafika','Graphics')}</span><div class="opts">${on(!GFX_HI,tr('Žema','Low'),'data-gfx="0"')}${on(GFX_MID,tr('Vidutinė','Medium'),'data-gfx="2"')}${on(GFX_HI&&!GFX_MID&&!GFX_UHD,tr('Aukšta','High'),'data-gfx="1"')}${on(GFX_UHD,'UHD','data-gfx="3"')}</div></div>
+  <div class="row"><span>🎨 ${tr('Grafika','Graphics')}</span><div class="opts">${on(!GFX_HI,tr('Žema','Low'),'data-gfx="0"')}${on(GFX_MID,tr('Vidutinė','Medium'),'data-gfx="2"')}${on(GFX_HI&&!GFX_MID&&!GFX_UHD,tr('Aukšta','High'),'data-gfx="1"')}${TOUCH?'':on(GFX_UHD,'UHD','data-gfx="3"')}</div></div>
   ${GFX_UHD?`<div class="sub2" style="margin:-6px 0 8px;color:#f0d48a">ℹ️ ${tr('UHD piešia beveik natūralia ekrano raiška – aštriausia, bet sunkiausia nustatymai. Jei pastebėsite trūkčiojimą, grįžkite prie „Aukšta“.','UHD renders at near-native screen resolution – sharpest, but heaviest setting. If you notice stutter, switch back to "High".')}</div>`:''}
   ${TOUCH?`<div class="row" style="flex-wrap:wrap"><span>🎮 ${tr('Įgūdžių mygtukai','Skill buttons')}</span>${tLayHTML()}</div>`:''}
   ${(TOUCH||HAS_TOUCH)?`<div class="row"><span>🕹️ ${tr('Judėjimas','Movement')}</span><div class="opts">${on(CTRL_MODE!=='joy',tr('Prisilietimas','Tap to move'),'data-ctrl="tap"')}${on(CTRL_MODE==='joy',tr('Vairalazdė','Joystick'),'data-ctrl="joy"')}</div></div>`:''}
