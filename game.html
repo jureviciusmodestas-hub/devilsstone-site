@@ -7712,26 +7712,50 @@ function nzGateApproach(){
   if(inLRP())return{x:GATES.nz.x,y:GATES.nz.y,lbl:'👑 '+tr('Anapus Dievų','Beyond the Gods')};
   if(inGDP())return{x:GATES.gdBack.x,y:GATES.gdBack.y,lbl:tr('Portalas į Legendų menę','Portal to the Hall of Legends')};
   if(inANP())return{x:GATES.anBack.x,y:GATES.anBack.y,lbl:tr('Portalas į Legendų menę','Portal to the Hall of Legends')};
+  if(inZNP())return{x:GATES.znBack.x,y:GATES.znBack.y,lbl:tr('Portalas į Legendų menę','Portal to the Hall of Legends')};
   if(layerOf(P.x,P.y)!=='w')return null;
   return{x:STATUE.x,y:STATUE.y,lbl:tr('Legendų statula → Anapus Dievų','Statue of Legends → Beyond the Gods')};}
-function nzBossGoal(type){
+// 2026-12-28 (22:49): ankstesnis taisymas (nzBossGoal) buvo pritaikytas VISIEMS DUNGEONS įrašams su
+// .boss, įskaitant paprastus GD (Dievų zona) ir ZN (Užmaršties žemės) požemius, kurie NIEKO bendro su
+// Anapus Dievų neturi – t.y. jei žaidėjas turėjo quest'ą nukauti GD zonos bosą (pvz. gdb2s), o pats
+// stovėjo, tarkim, pagrindiniame žemyne, rodyklė VIS TIEK vesdavo per nzGateApproach() link Anapus
+// Dievų vartų (visiškai neteisinga kryptis), nes DUNGEONS.some(d=>d.boss===ct) atsiliepdavo teigiamai
+// bet kuriam požemiui, ne vien NZ. Dabar kiekviena zona turi savo atskirą "vartų" grandinę, o paprasti
+// (be zn/gd/nz žymės) pasaulio požemiai (web/den/crypt/barrows/forge/raid) toliau naudoja seną,
+// visad veikusį killT()/hopTo() kelią – jiems ničnieko nekeičiama.
+function gdGateApproach(){
+  if(inLRP())return{x:GATES.gods.x,y:GATES.gods.y,lbl:'☀ '+tr('Dievų zona','Realm of the Gods')};
+  if(inANP())return{x:GATES.anBack.x,y:GATES.anBack.y,lbl:tr('Portalas į Legendų menę','Portal to the Hall of Legends')};
+  if(inZNP())return{x:GATES.znBack.x,y:GATES.znBack.y,lbl:tr('Portalas į Legendų menę','Portal to the Hall of Legends')};
+  if(inNZP())return{x:GATES.nzBack.x,y:GATES.nzBack.y,lbl:tr('Portalas į Legendų menę','Portal to the Hall of Legends')};
+  if(layerOf(P.x,P.y)!=='w')return null;
+  return{x:STATUE.x,y:STATUE.y,lbl:tr('Legendų statula → Dievų zona','Statue of Legends → Realm of the Gods')};}
+function znGateApproach(){
+  if(inLRP())return{x:GATES.zn.x,y:GATES.zn.y,lbl:tr('Portalas į Užmaršties žemes','Portal to the Lands of Oblivion')};
+  if(inANP())return{x:GATES.anBack.x,y:GATES.anBack.y,lbl:tr('Portalas į Legendų menę','Portal to the Hall of Legends')};
+  if(inGDP())return{x:GATES.gdBack.x,y:GATES.gdBack.y,lbl:tr('Portalas į Legendų menę','Portal to the Hall of Legends')};
+  if(inNZP())return{x:GATES.nzBack.x,y:GATES.nzBack.y,lbl:tr('Portalas į Legendų menę','Portal to the Hall of Legends')};
+  if(layerOf(P.x,P.y)!=='w')return null;
+  return{x:STATUE.x,y:STATUE.y,lbl:tr('Legendų statula → Užmaršties žemės','Statue of Legends → Lands of Oblivion')};}
+function dgBossGoal(type){
   const dg=DUNGEONS.find(d=>d.boss===type);if(!dg)return null;
-  if(inNZP())return{x:dg.want[0]+.5,y:dg.want[1]+.5,lbl:tr('Įėjimas','Entrance')+' → '+tx(dg.name)};
-  return nzGateApproach();}
+  if(dg.nz)return inNZP()?{x:dg.want[0]+.5,y:dg.want[1]+.5,lbl:tr('Įėjimas','Entrance')+' → '+tx(dg.name)}:nzGateApproach();
+  if(dg.gd)return inGDP()?{x:dg.want[0]+.5,y:dg.want[1]+.5,lbl:tr('Įėjimas','Entrance')+' → '+tx(dg.name)}:gdGateApproach();
+  if(dg.zn)return inZNP()?{x:dg.want[0]+.5,y:dg.want[1]+.5,lbl:tr('Įėjimas','Entrance')+' → '+tx(dg.name)}:znGateApproach();
+  return null;}
 function calcGoal(){if(!P){GOAL=null;return;}if(P.trackQ){let tg=null;try{tg=trackGoal();}catch(e){}if(tg){GOAL=tg;return;}}if(!P.quest&&!P.gq){GOAL=null;return;}
   const npcAt=sh=>{const n=NPCS.find(n=>n.shop===sh&&npcVis(n));return n?hopTo(n.x,n.y):null;};
   const killT=type=>{let best=null,bd=1e9;for(const m of monsters){if(m.type!==type||m.arena)continue;const h=hopTo(m.x,m.y);if(!h)continue;const d=dist(P.x,P.y,h.x,h.y)+(m.dead?60:0);if(d<bd){bd=d;best=h;}}return best;};
   let g=null;
-  // SVARBU: NZ (Anapus Dievų) bosams killT()/hopTo() NEGALIMA pasitikėti net ir radus "gyvą" įrašą –
-  // tiek Legendų menė (LR), tiek NZ prieangis abu patenka į tą pačią bendrinę layerOf()='x' žymę (abu
-  // yra "x>=WORLD" erdvėje, bet NEI VIENAS iš jų nėra tikrinamas atskirai layerOf() grandinėje), tad
-  // hopTo() KLAIDINGAI nuspręsdavo, kad jie tas pats sluoksnis, ir grąžindavo ŽALIO požemio vidaus
-  // koordinates (toli NZ prieangyje) taip, lyg jos būtų tame pačiame, ką tik matomame LR kambaryje –
-  // kompasas rodydavo atstumą/kryptį į tašką, kurio ekrane apskritai nėra. Todėl šiems taikiniams
-  // killT() visai nenaudojamas – visada einama per nzBossGoal(), kuri žino tikrąją žingsnis-po-žingsnio
-  // grandinę (durys → prieangis → konkretus portalas).
-  if(P.quest){const q=QMAP[P.quest.id];if(questDone()){g=npcAt('quest');if(g)g.lbl=tr('Seniūnas','Elder');}else if(q){const ct=qCur(q);if(ct&&DUNGEONS.some(d=>d.boss===ct))g=nzBossGoal(ct);else if(ct&&MT[ct]){g=killT(ct);if(g)g.lbl=tx(TNAME[ct]||MT[ct].name);}}}
-  if(!g&&P.gq){const q=GQMAP[P.gq.id];if(gDone()){g=npcAt('captain');if(g)g.lbl=tr('Kapitonas','Captain');}else if(q&&q.target==='__visitnz'){if(!inNZP())g=nzGateApproach();}else if(q&&q.target&&DUNGEONS.some(d=>d.boss===q.target))g=nzBossGoal(q.target);else if(q&&q.target&&MT[q.target]){g=killT(q.target);if(g)g.lbl=tx(TNAME[q.target]||MT[q.target].name);}}
+  // SVARBU: NZ/GD/ZN (Anapus Dievų / Dievų zona / Užmaršties žemės) bosams killT()/hopTo() NEGALIMA
+  // pasitikėti – jų prieangiai/Legendų menė patenka į sluoksnius, kurių hopTo() paprastai neskiria nuo
+  // žaidėjo esamo sluoksnio (žr. layerOf()), tad grąžindavo kompasą į požemio vidaus koordinates, kurių
+  // ekrane apskritai nėra. Tokiems taikiniams (dg.nz/dg.gd/dg.zn) naudojama dgBossGoal() – ji žino
+  // tikrą žingsnis-po-žingsnio grandinę (statula → Legendų menė → zonos vartai → požemio įėjimas).
+  // Paprasti pasaulio požemiai (web/den/crypt/barrows/forge/raid, be jokios zn/gd/nz žymės) ir toliau
+  // naudoja seną killT()/hopTo() kelią – tai niekada nebuvo sugedę, tad nekeičiama.
+  if(P.quest){const q=QMAP[P.quest.id];if(questDone()){g=npcAt('quest');if(g)g.lbl=tr('Seniūnas','Elder');}else if(q){const ct=qCur(q);const ctdg=ct&&DUNGEONS.find(d=>d.boss===ct);if(ctdg&&(ctdg.nz||ctdg.gd||ctdg.zn))g=dgBossGoal(ct);else if(ct&&MT[ct]){g=killT(ct);if(g)g.lbl=tx(TNAME[ct]||MT[ct].name);}}}
+  if(!g&&P.gq){const q=GQMAP[P.gq.id];if(gDone()){g=npcAt('captain');if(g)g.lbl=tr('Kapitonas','Captain');}else if(q&&q.target==='__visitnz'){if(!inNZP())g=nzGateApproach();}else{const qdg=q&&q.target&&DUNGEONS.find(d=>d.boss===q.target);if(qdg&&(qdg.nz||qdg.gd||qdg.zn))g=dgBossGoal(q.target);else if(q&&q.target&&MT[q.target]){g=killT(q.target);if(g)g.lbl=tx(TNAME[q.target]||MT[q.target].name);}}}
   if(g&&g.hop)g.lbl=(dunAt(P.x,P.y)?tr('Išėjimas','Exit'):tr('Įėjimas','Entrance'))+' → '+g.lbl;
   GOAL=g;}
 function drawGoalMini(fx,fy){if(!GOAL)return;let x=fx(GOAL.x,GOAL.y),y=fy(GOAL.x,GOAL.y);const out=x<6||x>194||y<6||y>104;
