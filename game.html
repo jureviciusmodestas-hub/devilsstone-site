@@ -7722,8 +7722,16 @@ function calcGoal(){if(!P){GOAL=null;return;}if(P.trackQ){let tg=null;try{tg=tra
   const npcAt=sh=>{const n=NPCS.find(n=>n.shop===sh&&npcVis(n));return n?hopTo(n.x,n.y):null;};
   const killT=type=>{let best=null,bd=1e9;for(const m of monsters){if(m.type!==type||m.arena)continue;const h=hopTo(m.x,m.y);if(!h)continue;const d=dist(P.x,P.y,h.x,h.y)+(m.dead?60:0);if(d<bd){bd=d;best=h;}}return best;};
   let g=null;
-  if(P.quest){const q=QMAP[P.quest.id];if(questDone()){g=npcAt('quest');if(g)g.lbl=tr('Seniūnas','Elder');}else if(q){const ct=qCur(q);if(ct&&MT[ct]){g=killT(ct);if(g)g.lbl=tx(TNAME[ct]||MT[ct].name);else if(DUNGEONS.some(d=>d.boss===ct))g=nzBossGoal(ct);}}}
-  if(!g&&P.gq){const q=GQMAP[P.gq.id];if(gDone()){g=npcAt('captain');if(g)g.lbl=tr('Kapitonas','Captain');}else if(q&&q.target==='__visitnz'){if(!inNZP())g=nzGateApproach();}else if(q&&q.target&&MT[q.target]){g=killT(q.target);if(g)g.lbl=tx(TNAME[q.target]||MT[q.target].name);else if(DUNGEONS.some(d=>d.boss===q.target))g=nzBossGoal(q.target);}}
+  // SVARBU: NZ (Anapus Dievų) bosams killT()/hopTo() NEGALIMA pasitikėti net ir radus "gyvą" įrašą –
+  // tiek Legendų menė (LR), tiek NZ prieangis abu patenka į tą pačią bendrinę layerOf()='x' žymę (abu
+  // yra "x>=WORLD" erdvėje, bet NEI VIENAS iš jų nėra tikrinamas atskirai layerOf() grandinėje), tad
+  // hopTo() KLAIDINGAI nuspręsdavo, kad jie tas pats sluoksnis, ir grąžindavo ŽALIO požemio vidaus
+  // koordinates (toli NZ prieangyje) taip, lyg jos būtų tame pačiame, ką tik matomame LR kambaryje –
+  // kompasas rodydavo atstumą/kryptį į tašką, kurio ekrane apskritai nėra. Todėl šiems taikiniams
+  // killT() visai nenaudojamas – visada einama per nzBossGoal(), kuri žino tikrąją žingsnis-po-žingsnio
+  // grandinę (durys → prieangis → konkretus portalas).
+  if(P.quest){const q=QMAP[P.quest.id];if(questDone()){g=npcAt('quest');if(g)g.lbl=tr('Seniūnas','Elder');}else if(q){const ct=qCur(q);if(ct&&DUNGEONS.some(d=>d.boss===ct))g=nzBossGoal(ct);else if(ct&&MT[ct]){g=killT(ct);if(g)g.lbl=tx(TNAME[ct]||MT[ct].name);}}}
+  if(!g&&P.gq){const q=GQMAP[P.gq.id];if(gDone()){g=npcAt('captain');if(g)g.lbl=tr('Kapitonas','Captain');}else if(q&&q.target==='__visitnz'){if(!inNZP())g=nzGateApproach();}else if(q&&q.target&&DUNGEONS.some(d=>d.boss===q.target))g=nzBossGoal(q.target);else if(q&&q.target&&MT[q.target]){g=killT(q.target);if(g)g.lbl=tx(TNAME[q.target]||MT[q.target].name);}}
   if(g&&g.hop)g.lbl=(dunAt(P.x,P.y)?tr('Išėjimas','Exit'):tr('Įėjimas','Entrance'))+' → '+g.lbl;
   GOAL=g;}
 function drawGoalMini(fx,fy){if(!GOAL)return;let x=fx(GOAL.x,GOAL.y),y=fy(GOAL.x,GOAL.y);const out=x<6||x>194||y<6||y>104;
