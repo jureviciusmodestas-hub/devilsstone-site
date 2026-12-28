@@ -7407,10 +7407,14 @@ NPCS.push({name:['Sandėlininkas Feliksas','Feliks the Keeper'],role:['Saugykla'
 // (31,5) (šiaurinis kaimo kraštas, netoli Stepono/Tomo, bet dar atviroje tuščioje vietoje),
 // padidintas kolizijos atstumas 6->9 saugumui.
 {const c=findSpot(31,5,(x,y)=>inTown(x,y)&&!onTrail(x,y)&&!NPCS.some(n=>dist(n.x,n.y,x+.5,y+.5)<9));NPCS.push({name:['Mainytojas Rolandas','Rolandas the Trader'],role:['Daiktų mainai','Item trading'],x:c.x,y:c.y,shop:'itemmerge'});}
-const BANK_N=40;
-function openBank(n){shopOpen=n;if(!P.bank)P.bank=new Array(BANK_N).fill(null);let h=`<h2>${tx(n.name)} <button class="x" data-close="panelShop">×</button></h2><div class="sub2" style="margin-bottom:6px">${tr('„Pas mane tavo daiktai saugūs kaip pas Dievo užantį. Ir nemokamai!“','"Your things are safe with me as in God\'s pocket. And free of charge!"')}</div><div class="invgrid">`;
+const BANK_N=80;/*2026-12-28: žaidėjo prašymu dvigubai daugiau vietos pas Sandėlininką Feliksą (buvo 40)*/
+function openBank(n){shopOpen=n;if(!P.bank)P.bank=new Array(BANK_N).fill(null);
+  // 2026-12-28: dvigubai daugiau vietos (BANK_N 40→80) – senesni, jau turėję trumpesnį masyvą
+  // išsaugojimai čia tiesiog papildomi tuščiomis vietomis gale, nieko neperstumiant/neištrinant.
+  else if(P.bank.length<BANK_N)P.bank=P.bank.concat(new Array(BANK_N-P.bank.length).fill(null));
+  let h=`<h2>${tx(n.name)} <button class="x" data-close="panelShop">×</button></h2><div class="sub2" style="margin-bottom:6px">${tr('„Pas mane tavo daiktai saugūs kaip pas Dievo užantį. Ir nemokamai!“','"Your things are safe with me as in God\'s pocket. And free of charge!"')}</div><div class="invgrid">`;
   P.bank.forEach((it,i)=>{h+=`<div class="cell" data-bank="${i}" title="${it?itemName(it).replace(/"/g,''):''}" style="${cellStyle(it)}">${cellHTML(it)}</div>`;});
-  h+=`</div><div class="hint">${TOUCH?tr('Bakstelėkite daiktą inventoriuje – padėti į saugyklą. Bakstelėkite daiktą saugykloje – pasiimti.','Tap an item in your inventory to store it. Tap an item in storage to take it.'):tr('Spauskite daiktą inventoriuje – padėti į saugyklą. Spauskite daiktą saugykloje – pasiimti.','Click an item in your inventory to store it. Click an item in storage to take it back.')}</div>`;
+  h+=`</div><div class="hint">${TOUCH?tr('Bakstelėkite daiktą inventoriuje – padėti į saugyklą. Bakstelėkite daiktą saugykloje – pasiimti.','Tap an item in your inventory to store it. Tap an item in storage to take it.'):tr('Spauskite daiktą inventoriuje – padėti į saugyklą. Spauskite daiktą saugykloje – pasiimti. Tempkite (laikykite ir vilkite) bet kurį daiktą, kad padėtumėte jį tiksliai ten, kur norite.','Click an item in your inventory to store it. Click an item in storage to take it back. Drag any item to place it exactly where you want.')}</div>`;
   pShop.innerHTML=h;pShop.classList.remove('hidden');pInv.classList.remove('hidden');refreshInv();}
 function bankPut(i){const it=P.inv[i];if(!it)return;if(it.kind==='qitem'){log(tr('Užduoties daiktų padėti negalima.','Quest items cannot be stored.'),'#ff7070');return;}
   if(it.kind==='mat'){const st=P.bank.find(b=>b&&b.kind==='mat'&&b.mat===it.mat);if(st){st.n+=it.n;P.inv[i]=null;sfx('pickup');openBank(shopOpen);save();return;}}
@@ -7419,7 +7423,7 @@ function bankPut(i){const it=P.inv[i];if(!it)return;if(it.kind==='qitem'){log(tr
 function bankTake(i){const it=P.bank[i];if(!it)return;if(it.kind==='mat'){if(!addMat(it.mat,it.n)){log(tr('Inventorius pilnas!','Inventory is full!'),'#ff7070');banner(tr('Inventorius pilnas!','Inventory is full!'),tr('Atlaisvinkite vietos kuprinėje (I) ir bandykite dar kartą','Free up space in your backpack (I) and try again'),'#ff8a7a');return;}P.bank[i]=null;}
   else if(stackInto(P.inv,it)){P.bank[i]=null;}
   else{const sl=P.inv.indexOf(null);if(sl<0){log(tr('Inventorius pilnas!','Inventory is full!'),'#ff7070');banner(tr('Inventorius pilnas!','Inventory is full!'),tr('Atlaisvinkite vietos kuprinėje (I) ir bandykite dar kartą','Free up space in your backpack (I) and try again'),'#ff8a7a');return;}P.inv[sl]=it;P.bank[i]=null;}sfx('pickup');openBank(shopOpen);save();}
-document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-bank]');if(!c)return;e.stopPropagation();bankTake(+c.dataset.bank);hideTip();});
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-bank]');if(!c)return;if(Date.now()-dndSuppress<350)return;e.stopPropagation();bankTake(+c.dataset.bank);hideTip();});
 const CAT={name:['Katė Priusė','Priuse the Cat'],role:['Paglostyk mane','Pet me'],x:10.6,y:20.4,shop:'cat',wait:3,tx:10.6,ty:20.4,face:-1,moving:false};NPCS.push(CAT);
 /* Bėgiojantis vaikas kaimelyje – paprasta gyvumo detalė: naudoja tą patį "klaidžiojimo" šabloną
    kaip katė/šuo (wait/tx/ty/moving), tik greičiau ir su trumpesnėmis pauzėmis, kad atrodytų, jog
@@ -9006,25 +9010,37 @@ pInv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const 
 
 /* ================= INVENTORIUS: tempimas ================= */
 let dnd=null,dndSuppress=0;
-function dndCell(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest('#panelInv [data-inv],#panelInv [data-eq]');}
+// 2026-12-28: tempimas (drag&drop) praplėstas ir į banko (Sandėlininko Feliksos) langelius –
+// anksčiau veikė tik tarp kuprinės (data-inv) langelių ir ekipuotės (data-eq); dabar `d.from`
+// žymi, iš kur daiktas pradėtas tempti ('inv' arba 'bank'), kad būtų galima sudėti bet kurį
+// daiktą į bet kurį konkretų langelį abiejose pusėse (taip pat pertvarkyti patį banką).
+function dndCell(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest('#panelInv [data-inv],#panelInv [data-eq],#panelShop [data-bank]');}
 pInv.addEventListener('pointerdown',e=>{if(!P||(e.pointerType==='mouse'&&e.button!==0))return;if(e.pointerType==='touch'&&shopOpen)return;const c=e.target.closest('[data-inv]');if(!c)return;const i=+c.dataset.inv;if(!P.inv[i])return;
-  dnd={i,sx:e.clientX,sy:e.clientY,on:false,ghost:null,src:c,id:e.pointerId};});
+  dnd={from:'inv',i,sx:e.clientX,sy:e.clientY,on:false,ghost:null,src:c,id:e.pointerId};});
+pShop.addEventListener('pointerdown',e=>{if(!P||(e.pointerType==='mouse'&&e.button!==0))return;if(e.pointerType==='touch')return;if(!shopOpen||shopOpen.shop!=='bank')return;const c=e.target.closest('[data-bank]');if(!c)return;const i=+c.dataset.bank;if(!P.bank[i])return;
+  dnd={from:'bank',i,sx:e.clientX,sy:e.clientY,on:false,ghost:null,src:c,id:e.pointerId};});
 addEventListener('pointermove',e=>{if(!dnd||e.pointerId!==dnd.id)return;
   if(!dnd.on){if(Math.hypot(e.clientX-dnd.sx,e.clientY-dnd.sy)<(e.pointerType==='touch'?24:6))return;dnd.on=true;clearTimeout(lpTimer);hideTip();armedEl=null;
     const g=document.createElement('div');g.id='dndGhost';const r=dnd.src.getBoundingClientRect();g.innerHTML=dnd.src.innerHTML;g.style.cssText=dnd.src.getAttribute('style')||'';
     Object.assign(g.style,{position:'fixed',zIndex:999,pointerEvents:'none',width:r.width+'px',height:r.height+'px',display:'flex',alignItems:'center',justifyContent:'center',opacity:'.85',border:'2px solid #f0d48a',borderRadius:'6px',background:'#0a0806',boxShadow:'0 4px 14px rgba(0,0,0,.7)',transform:'scale(1.15)'});
     document.body.appendChild(g);dnd.ghost=g;dnd.src.style.opacity='.35';}
   if(e.cancelable)e.preventDefault();const g=dnd.ghost,w=parseFloat(g.style.width);g.style.left=(e.clientX-w/2)+'px';g.style.top=(e.clientY-w/2)+'px';
-  document.querySelectorAll('#panelInv .dndover').forEach(x=>x.classList.remove('dndover'));const t=dndCell(e.clientX,e.clientY);if(t&&t!==dnd.src)t.classList.add('dndover');},{passive:false});
+  document.querySelectorAll('#panelInv .dndover,#panelShop .dndover').forEach(x=>x.classList.remove('dndover'));const t=dndCell(e.clientX,e.clientY);if(t&&t!==dnd.src)t.classList.add('dndover');},{passive:false});
 function dndEnd(e){if(!dnd||(e&&e.pointerId!==dnd.id))return;const d=dnd;dnd=null;if(!d.on)return;
-  d.ghost&&d.ghost.remove();d.src.style.opacity='';document.querySelectorAll('#panelInv .dndover').forEach(x=>x.classList.remove('dndover'));dndSuppress=Date.now();
+  d.ghost&&d.ghost.remove();d.src.style.opacity='';document.querySelectorAll('#panelInv .dndover,#panelShop .dndover').forEach(x=>x.classList.remove('dndover'));dndSuppress=Date.now();
   const t=e?dndCell(e.clientX,e.clientY):null;if(!t||t===d.src)return;
-  if(t.dataset.inv!==undefined){const j=+t.dataset.inv,a=P.inv[d.i],b=P.inv[j];
-    if(a&&b&&a.kind===b.kind&&a.kind!=='item'&&a.tier===undefined&&(a.mat===b.mat)&&(a.q===b.q)&&(a.n||a.amount)&&(b.n||b.amount)){const k=a.n!==undefined?'n':'amount';b[k]=(b[k]||1)+(a[k]||1);P.inv[d.i]=null;}
-    else{P.inv[d.i]=b||null;P.inv[j]=a;}sfx('pickup');refreshInv();save();}
-  else if(t.dataset.eq!==undefined){equipFromInv(d.i);}}
+  const srcArr=d.from==='bank'?P.bank:P.inv;
+  if(t.dataset.inv!==undefined){const j=+t.dataset.inv,a=srcArr[d.i],b=P.inv[j];
+    if(a&&b&&a.kind===b.kind&&a.kind!=='item'&&a.tier===undefined&&(a.mat===b.mat)&&(a.q===b.q)&&(a.n||a.amount)&&(b.n||b.amount)){const k=a.n!==undefined?'n':'amount';b[k]=(b[k]||1)+(a[k]||1);srcArr[d.i]=null;}
+    else{srcArr[d.i]=b||null;P.inv[j]=a;}sfx('pickup');refreshInv();save();}
+  else if(t.dataset.bank!==undefined){const j=+t.dataset.bank,a=srcArr[d.i],b=P.bank[j];
+    if(d.from==='inv'&&a&&a.kind==='qitem'){log(tr('Užduoties daiktų padėti negalima.','Quest items cannot be stored.'),'#ff7070');return;}
+    if(a&&b&&a.kind===b.kind&&a.kind!=='item'&&a.tier===undefined&&(a.mat===b.mat)&&(a.q===b.q)&&(a.n||a.amount)&&(b.n||b.amount)){const k=a.n!==undefined?'n':'amount';b[k]=(b[k]||1)+(a[k]||1);srcArr[d.i]=null;}
+    else{srcArr[d.i]=b||null;P.bank[j]=a;}sfx('pickup');openBank(shopOpen);save();}
+  else if(t.dataset.eq!==undefined&&d.from==='inv'){equipFromInv(d.i);}}
 addEventListener('pointerup',dndEnd);addEventListener('pointercancel',()=>{if(dnd){dnd.ghost&&dnd.ghost.remove();dnd.src.style.opacity='';dnd=null;}});
 pInv.addEventListener('click',e=>{if(Date.now()-dndSuppress<350){e.stopPropagation();e.preventDefault();}},true);
+pShop.addEventListener('click',e=>{if(Date.now()-dndSuppress<350){e.stopPropagation();e.preventDefault();}},true);
 
 
 if(BAD_SLOTS.length)setTimeout(()=>{const m=$i('badNote');m.classList.remove('hidden');m.textContent='⚠️ '+tr('Veikėjas „'+BAD_SLOTS.join('“, „')+'“ buvo pakeistas ne žaidimo metu ir negali būti įkeltas.','Character "'+BAD_SLOTS.join('", "')+'" was modified outside the game and cannot be loaded.');},400);
