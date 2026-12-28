@@ -8906,7 +8906,13 @@ function gfxAskPrompt(){try{if(localStorage.getItem('sz_gfxAsk'))return true;if(
   return true;}catch(e){return true;}}
 let GFXASK_T=0;
 function fxTick(now){const f=now-(FXQ.last||now);FXQ.last=now;if(!P||document.hidden||f<=0||f>3000)return;FXQ.ema+=(f-FXQ.ema)*.05;
-  if(FXQ.on){if(FXQ.ema>22){FXQ.lo+=f;if(FXQ.lo>2500){FXQ.on=false;FXQ.lo=0;FXQ.hi=0;if(TOUCH&&!TLOW){TLOW=1;GFX_MID=true;try{gcInvalidate();resize();}catch(e){}}}}else FXQ.lo=Math.max(0,FXQ.lo-f*.5);}
+  // 2026-12-28: telefonai (TOUCH) kenčia nuo trūkčiojimo labiau (lietimo valdymas), o persijungimas į dar
+  // lengvesnį (TLOW) režimą jiems patiems nekainuoja beveik nieko papildomai (jau ir taip GFX_MID). Todėl
+  // telefonui šis automatinis avarinis sumažinimas suveikia GREIČIAU (0.9s vietoj 2.5s nuolatinio lago),
+  // kad žaidėjas kuo mažiau laiko praleistų trūkčiojime, kol sistema persijungia. Kompiuteriui laikas
+  // paliktas toks pat (2.5s) – ten šis kelias veda tik į pasiūlymo langelį (gfxAskPrompt), ne priverstinį
+  // pakeitimą, tad skubėti nereikia.
+  if(FXQ.on){if(FXQ.ema>22){FXQ.lo+=f;if(FXQ.lo>(TOUCH?900:2500)){FXQ.on=false;FXQ.lo=0;FXQ.hi=0;if(TOUCH&&!TLOW){TLOW=1;GFX_MID=true;try{gcInvalidate();resize();}catch(e){}}}}else FXQ.lo=Math.max(0,FXQ.lo-f*.5);}
   else{if(FXQ.ema<18.5){FXQ.hi+=f;if(FXQ.hi>20000){FXQ.on=true;FXQ.hi=0;}}else FXQ.hi=0;}
   if(GFX_HI&&!TOUCH&&FXQ.ema>27){GFXASK_T+=f;if(GFXASK_T>3000&&gfxAskPrompt())GFXASK_T=0;}else GFXASK_T=Math.max(0,GFXASK_T-f);}
 const FXOK=()=>GFX_HI&&!GFX_MID&&FXQ.on&&!TOUCH;
