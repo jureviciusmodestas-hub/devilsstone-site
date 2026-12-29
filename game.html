@@ -2207,9 +2207,14 @@ function findPath(sx,sy,tx_,ty_){const wet=!!(P&&sx===P.x&&sy===P.y&&!P.dead),wa
 const ground=[],projectiles=[],effects=[],floats=[],sparks=[];
 let sellMode=false,selScroll=null,shopOpen=null,shopList=[],lastZone='',hover=null;
 // 2026-12-28: telefonams (TOUCH) nėra tempimo (drag) – vietoj to, banko viduje galima
-// "pažymėk, tada bakstelėk kitą" perstatyti: pirmas bakstelėjimas pažymi daiktą (bankSel),
-// antras bakstelėjimas KITAME banko langelyje sukeičia juos vietomis. Žr. bank click handler'į.
-let bankSel=null;
+// "pažymėk, tada bakstelėk kitą" perstatyti: ILGAS paspaudimas (palaikymas, žr. bankLpTimer žemiau)
+// pažymi daiktą (bankSel), o bakstelėjimas KITAME banko langelyje sukeičia juos vietomis.
+// PATAISYTA 2026-12-29: pirminė versija žymėjimą darydavo nuo PAPRASTO bakstelėjimo, todėl telefone
+// paprastas bakstelėjimas daiktui saugykloje BENEGALĖDAVO jo pasiimti (visada tik pažymėdavo) – žaidėjai
+// skundėsi, kad "nebeleidžia išsiimti daiktų iš Felikso". Dabar paprastas bakstelėjimas vėl iškart
+// pasiima daiktą (kaip ir visada buvo, kaip ir sako pagalbos tekstas), o žymėjimui perkėlimui reikia
+// palaikyti paspaudus (ilgas paspaudimas, kaip ir parduotuvėje parduodant daiktus).
+let bankSel=null,bankLpTimer=null,bankLpFired=false;
 const mouse={sx:0,sy:0,wx:0,wy:0,down:false,hold:false};
 let camX=0,camY=0,CAMT=0,CAMINIT=false;
 function proj(x,y){return[(x-y)*TW/2,(x+y)*TH/2];}
@@ -7424,7 +7429,7 @@ function openBank(n){shopOpen=n;if(!P.bank)P.bank=new Array(BANK_N).fill(null);
   else if(P.bank.length<BANK_N)P.bank=P.bank.concat(new Array(BANK_N-P.bank.length).fill(null));
   let h=`<h2>${tx(n.name)} <button class="x" data-close="panelShop">×</button></h2><div class="sub2" style="margin-bottom:6px">${tr('„Pas mane tavo daiktai saugūs kaip pas Dievo užantį. Ir nemokamai!“','"Your things are safe with me as in God\'s pocket. And free of charge!"')}</div><div class="invgrid">`;
   P.bank.forEach((it,i)=>{h+=`<div class="cell ${bankSel===i?'sel':''}" data-bank="${i}" style="${cellStyle(it)}">${cellHTML(it)}</div>`;});
-  h+=`</div><div class="hint">${TOUCH?tr('Bakstelėkite daiktą inventoriuje – padėti į saugyklą. Bakstelėkite daiktą saugykloje – pasiimti. Norėdami perkelti daiktą KITUR saugykloje: bakstelėkite jį (pažymės), tada bakstelėkite tuščią (ar kitą) langelį – jie susikeis vietomis. Dar kartą bakstelėję pažymėtą daiktą – atšauksite pažymėjimą.','Tap an item in your inventory to store it. Tap an item in storage to take it. To move an item WITHIN storage: tap it (it gets marked), then tap another slot – they swap places. Tap the marked item again to cancel.'):tr('Spauskite daiktą inventoriuje – padėti į saugyklą. Spauskite daiktą saugykloje – pasiimti. Tempkite (laikykite ir vilkite) bet kurį daiktą, kad padėtumėte jį tiksliai ten, kur norite.','Click an item in your inventory to store it. Click an item in storage to take it back. Drag any item to place it exactly where you want.')}</div>`;
+  h+=`</div><div class="hint">${TOUCH?tr('Bakstelėkite daiktą inventoriuje – padėti į saugyklą. Bakstelėkite daiktą saugykloje – pasiimti. Norėdami perkelti daiktą KITUR saugykloje: PALAIKYKITE paspaudę jį (pažymės), tada bakstelėkite tuščią (ar kitą) langelį – jie susikeis vietomis.','Tap an item in your inventory to store it. Tap an item in storage to take it. To move an item WITHIN storage: PRESS AND HOLD it (it gets marked), then tap another slot – they swap places.'):tr('Spauskite daiktą inventoriuje – padėti į saugyklą. Spauskite daiktą saugykloje – pasiimti. Tempkite (laikykite ir vilkite) bet kurį daiktą, kad padėtumėte jį tiksliai ten, kur norite.','Click an item in your inventory to store it. Click an item in storage to take it back. Drag any item to place it exactly where you want.')}</div>`;
   pShop.innerHTML=h;pShop.classList.remove('hidden');pInv.classList.remove('hidden');refreshInv();}
 function bankPut(i){const it=P.inv[i];if(!it)return;if(it.kind==='qitem'){log(tr('Užduoties daiktų padėti negalima.','Quest items cannot be stored.'),'#ff7070');return;}
   if(it.kind==='mat'){const st=P.bank.find(b=>b&&b.kind==='mat'&&b.mat===it.mat);if(st){st.n+=it.n;P.inv[i]=null;sfx('pickup');openBank(shopOpen);save();return;}}
@@ -7435,13 +7440,19 @@ function bankTake(i){const it=P.bank[i];if(!it)return;if(it.kind==='mat'){if(!ad
   else{const sl=P.inv.indexOf(null);if(sl<0){log(tr('Inventorius pilnas!','Inventory is full!'),'#ff7070');banner(tr('Inventorius pilnas!','Inventory is full!'),tr('Atlaisvinkite vietos kuprinėje (I) ir bandykite dar kartą','Free up space in your backpack (I) and try again'),'#ff8a7a');return;}P.inv[sl]=it;P.bank[i]=null;}sfx('pickup');openBank(shopOpen);save();}
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-bank]');if(!c)return;if(Date.now()-dndSuppress<350)return;e.stopPropagation();const i=+c.dataset.bank;
   if(TOUCH){
-    if(bankSel===null){if(!P.bank[i])return;bankSel=i;openBank(shopOpen);return;}
+    if(bankLpFired){bankLpFired=false;return;} // ilgas paspaudimas jau pažymėjo – šį po jo sekantį "click" ignoruojame
+    if(bankSel===null){bankTake(i);hideTip();return;}
     if(bankSel===i){bankSel=null;openBank(shopOpen);return;}
     const a=P.bank[bankSel],b=P.bank[i];
     if(a&&b&&a.kind===b.kind&&a.kind!=='item'&&a.tier===undefined&&(a.mat===b.mat)&&(a.q===b.q)&&(a.n||a.amount)&&(b.n||b.amount)){const k=a.n!==undefined?'n':'amount';b[k]=(b[k]||1)+(a[k]||1);P.bank[bankSel]=null;}
     else{P.bank[bankSel]=b||null;P.bank[i]=a;}
     bankSel=null;sfx('pickup');openBank(shopOpen);save();return;}
   bankTake(i);hideTip();});
+// 2026-12-29: žymėjimas perkėlimui dabar aktyvuojamas TIK ilgu paspaudimu (ne paprastu bakstelėjimu),
+// kad paprastas bakstelėjimas visada iškart pasiimtų daiktą, kaip ir anksčiau/kaip sako pagalbos tekstas.
+pShop.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!P||!shopOpen||shopOpen.shop!=='bank')return;const c=e.target.closest('[data-bank]');if(!c)return;const i=+c.dataset.bank;if(!P.bank[i]||bankSel===i)return;bankLpFired=false;clearTimeout(bankLpTimer);
+  bankLpTimer=setTimeout(()=>{bankLpFired=true;bankSel=i;openBank(shopOpen);if(navigator.vibrate)navigator.vibrate(30);},500);});
+['pointerup','pointercancel','pointerleave'].forEach(t=>pShop.addEventListener(t,()=>clearTimeout(bankLpTimer)));
 const CAT={name:['Katė Priusė','Priuse the Cat'],role:['Paglostyk mane','Pet me'],x:10.6,y:20.4,shop:'cat',wait:3,tx:10.6,ty:20.4,face:-1,moving:false};NPCS.push(CAT);
 /* Bėgiojantis vaikas kaimelyje – paprasta gyvumo detalė: naudoja tą patį "klaidžiojimo" šabloną
    kaip katė/šuo (wait/tx/ty/moving), tik greičiau ir su trumpesnėmis pauzėmis, kad atrodytų, jog
@@ -8058,7 +8069,7 @@ pInv.addEventListener('mousemove',e=>{const c=e.target.closest('[data-inv],[data
 pInv.addEventListener('mouseleave',hideTip);
 pChar.addEventListener('click',e=>{if(e.target&&e.target.id==='statReset'){const c0=CLASSES[P.cls],nb=Math.min(100,P.ngB|0),c={str:c0.str+nb,agi:c0.agi+nb,vit:c0.vit+nb,ene:c0.ene+nb},used=['str','agi','vit','ene'].reduce((a,k)=>a+Math.max(0,(P[k]|0)-c[k]),0);if(!used){log(tr('Nėra ką perskirstyti.','Nothing to reset.'),'#cdbb95');return;}
     askConfirm('↺ '+tr('Perskirstyti status','Reset stats'),tr(`Visi paskirstyti taškai (<b>${used}</b>) bus grąžinti ir galėsite juos paskirstyti iš naujo. Kaina – <b>10 000 aukso</b>.`,`All assigned points (<b>${used}</b>) will be returned so you can assign them again. Cost – <b>10,000 gold</b>.`),tr('Perskirstyti','Reset'),()=>{if(P.gold<10000){log(tr('Nepakanka aukso (reikia 10 000).','Not enough gold (10,000 needed).'),'#ff7070');return;}P.gold-=10000;for(const k of['str','agi','vit','ene'])P[k]=Math.min(P[k],c[k]);P.pts=(P.pts|0)+used;S=stats();P.hp=Math.min(P.hp,S.maxHp);P.mp=Math.min(P.mp,S.maxMp);sfx('enchant_ok');banner(tr('Statai perskirstyti','Stats reset'),tr('Laisvi taškai: ','Free points: ')+P.pts,'#9cff9c');save();refreshChar();});return;}if(e.target.closest('#rename')){renameHero();return;}const b=e.target.closest('[data-stat]');if(!b||!P.pts)return;const n=Math.min(P.pts,e.shiftKey?10:1);P[b.dataset.stat]+=n;P.pts-=n;S=stats();refreshChar();});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(b){$i(b.dataset.close).classList.add('hidden');if(b.dataset.close==='panelShop'){shopOpen=null;bankSel=null;}hideTip();refreshInv();}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(b){$i(b.dataset.close).classList.add('hidden');if(b.dataset.close==='panelShop'){shopOpen=null;bankSel=null;bankLpFired=false;clearTimeout(bankLpTimer);}hideTip();refreshInv();}});
 
 /* ================= PARDUOTUVĖS ================= */
 const MAIN_STAT={knight:'str',wizard:'ene',elf:'agi',shaman:'ene'};
