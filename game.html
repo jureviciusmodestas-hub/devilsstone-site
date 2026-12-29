@@ -6394,7 +6394,10 @@ const CRAFT_SKILLS=[...CRAFT_KEYS,'cook'];
 function craftBonusPct(k,lvl){return(CRAFT_INFO[k].per*((lvl===undefined?(P.craft?P.craft[k].lvl:1):lvl)-1)*100);}
 function craftTip(k){const info=CRAFT_INFO[k],lvl=P&&P.craft?P.craft[k].lvl:1,cur=craftBonusPct(k,lvl).toFixed(1),max=craftBonusPct(k,CRAFT_MAXLV).toFixed(0);
   return tx(info.name)+': '+tr('kiekvienas lygis duoda ','every level gives ')+'+'+(info.per*100).toFixed(1)+'% '+tx(info.bon)+tr(' (dabar: +','. Now: +')+cur+'%, '+tr('maks.','max')+' +'+max+'%)';}
-const CRAFT_MAXLV=50,TOOL_PRICE=150;
+const CRAFT_MAXLV=100,TOOL_PRICE=150;
+/* 5 etapas (2026-12-29): amatų lygiai 50->100 atrakinti, bet tik Aušros Sosto viduje - žr.
+   addAsGNodes() ir fishTierAt() žemiau. Niekur kitame žemėlapyje mazgai/žuvų vietos negrąžina
+   req>50, tad pakilti virš 50 lygio įmanoma tik renkant/žvejojant šioje naujoje zonoje. */
 const TOOL_TIERS=[{need:1,price:150,spd:1},{need:15,price:1500,spd:.8},{need:30,price:5000,spd:.6}];
 function toolTier(k){const v=P&&P.tools&&P.tools[k];if(!v)return 0;return v===true?1:v;}
 function craftDefault(){const o={};for(const k of CRAFT_SKILLS)o[k]={lvl:1,xp:0};return o;}
@@ -6481,7 +6484,11 @@ function fishSpotSelected(x,y){if(!fishTileOK(x,y))return false;
   for(const[dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]]){const wx=x+dx,wy=y+dy;
     if(inb(wx,wy)&&tiles[I(wx,wy)]===T_WATER&&fishPondInfo(wx,wy).chosen.has(x+'_'+y))return true;}
   return false;}
-function fishTierAt(x,y){const d=dist(x+.5,y+.5,TOWN.x,TOWN.y);let tier=GATHER_TIERS[0];for(const t of GATHER_TIERS)if(d>=t.rMin)tier=t;return tier;}
+// 5 etapas (2026-12-29): Aušros Sosto tvenkiniai (genAS(), 2-oji juosta) grąžina req 50-100 pagal
+// asBand(), ta pačia logika kaip addAsGNodes() virš medžio/akmens/žolelių mazgų - fishPondInfo()
+// pati nekeičiama (žr. privalomą regresijos patikrą), keičiamas tik lygio priskyrimas čia.
+function fishTierAt(x,y){if(inAS(x,y)&&!inNZ(x,y)){const b=asBand(x,y),t=AS_GATHER_TIERS.find(t=>t.band===b);if(t)return t;}
+  const d=dist(x+.5,y+.5,TOWN.x,TOWN.y);let tier=GATHER_TIERS[0];for(const t of GATHER_TIERS)if(d>=t.rMin)tier=t;return tier;}
 function fishSpotsNearPlayer(){const out=[];if(!P||!GATHER_LAYERS.has(layerOf(P.x,P.y)))return out;const px=Math.floor(P.x),py=Math.floor(P.y);
   for(let y=py-16;y<=py+16;y++)for(let x=px-16;x<=px+16;x++){if(!fishSpotSelected(x,y))continue;const tier=fishTierAt(x,y);
     out.push({i:x+'_'+y,x:x+.5,y:y+.5,req:tier.req,xp:tier.xp,amt:tier.amt,dur:tier.dur});}
@@ -6539,6 +6546,36 @@ for(const _t of['wood','stone'])GNODES[_t].forEach((nd,i)=>GNODE_POS[_t].set(Mat
     if(tiles[I(x,y)]!==T_GRASS||objs[I(x,y)]!==0||!far(x,y))continue;
     if(GNODES.herb.some(nd=>dist(nd.x,nd.y,x+.5,y+.5)<4))continue;return{x,y};}return null;};
   for(let k=0;k<15;k++){const s=freeSpot();if(!s)break;GNODES.herb.push({x:s.x+.5,y:s.y+.5,...RT});}
+})();
+/* 5 etapas (2026-12-29): Aušros Sosto amatų mazgai, lygiai 50-100. Tiksliai tas pats principas
+   kaip addAnGNodes aukščiau - verčiame jau esamus, žaidėjo matomus medžius/akmenis (genAS() juos
+   jau sodina pagal juostą) tikrais mazgais, o ne sodiname naujus virš jau sudėliotos zonos. Kiekviena
+   iš 4 zonos juostų (as:1-4, ta pati asBand() funkcija, kuria remiasi ir priešų/požemių išdėstymas)
+   atitinka savo amatų lygio reikalavimą - 55/70/85/100. Šie reikalavimai VIRŠIJA CRAFT_MAXLV buvusią
+   ribą (50) ir niekur kitur žemėlapyje tokių mazgų nėra (žr. GATHER_TIERS aukščiau - jos rMax riboja
+   paiešką iki atstumo 560 nuo miestelio, o distance-based generatorius apskritai negeneruoja req>50
+   mazgų), tad 50+ lygių pakilti įmanoma tik čia. */
+const AS_GATHER_TIERS=[{band:1,req:55,xp:50,amt:4,dur:.85},{band:2,req:70,xp:62,amt:5,dur:.75},{band:3,req:85,xp:75,amt:5,dur:.65},{band:4,req:100,xp:90,amt:6,dur:.55}];
+(function addAsGNodes(){
+  const R=mulberry32(84003);
+  const far=(x,y)=>dist(x+.5,y+.5,AS_ENT.x,AS_ENT.y)>14&&dist(x+.5,y+.5,AS_BOSS.x,AS_BOSS.y)>13;
+  const edge=(x,y)=>x<ASX+6||y<ASY+6||x>ASX+ASS-7||y>ASY+ASS-7;
+  const shuffle=arr=>{for(let i=arr.length-1;i>0;i--){const j=Math.floor(R()*(i+1));const t=arr[i];arr[i]=arr[j];arr[j]=t;}return arr;};
+  const pickSpread=(arr,n)=>{const out=[];for(const p of arr){if(out.length>=n)break;if(out.some(o=>dist(o[0],o[1],p[0],p[1])<4))continue;out.push(p);}return out;};
+  for(const T of AS_GATHER_TIERS){
+    const trees=[],rocks=[];
+    for(let y=ASY+1;y<ASY+ASS-1;y++)for(let x=ASX+1;x<ASX+ASS-1;x++){
+      if(inNZ(x,y)||edge(x,y)||!far(x,y)||asBand(x,y)!==T.band||!hasWalkableNeighbor(x,y))continue;
+      const i=I(x,y);if(objs[i]===O_TREE)trees.push([x,y]);else if(objs[i]===O_ROCK)rocks.push([x,y]);}
+    shuffle(trees);shuffle(rocks);
+    const RT={req:T.req,xp:T.xp,amt:T.amt,dur:T.dur};
+    for(const[x,y]of pickSpread(trees,25)){GNODE_POS.wood.set(x+'_'+y,GNODES.wood.length);GNODES.wood.push({x:x+.5,y:y+.5,...RT});}
+    for(const[x,y]of pickSpread(rocks,20)){GNODE_POS.stone.set(x+'_'+y,GNODES.stone.length);GNODES.stone.push({x:x+.5,y:y+.5,...RT});}
+    const freeSpot=()=>{for(let tries=0;tries<4000;tries++){const x=ASX+2+Math.floor(R()*(ASS-4)),y=ASY+2+Math.floor(R()*(ASS-4));
+      if(inNZ(x,y)||tiles[I(x,y)]!==T_GRASS||objs[I(x,y)]!==0||!far(x,y)||asBand(x,y)!==T.band)continue;
+      if(GNODES.herb.some(nd=>dist(nd.x,nd.y,x+.5,y+.5)<4))continue;return{x,y};}return null;};
+    for(let k=0;k<8;k++){const s=freeSpot();if(!s)break;GNODES.herb.push({x:s.x+.5,y:s.y+.5,...RT});}
+  }
 })();
 function gnodeBrokenAt(type,x,y){const m=GNODE_POS[type];if(!m)return false;const i=m.get(x+'_'+y);return i!==undefined&&!nodeReady(type,i);}
 function nodeReady(type,i){const k=type+'_'+i,t=P.nodeCd&&P.nodeCd[k];return!t||Date.now()-t>=GNODE_RESP*1000;}
