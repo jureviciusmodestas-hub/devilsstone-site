@@ -197,6 +197,13 @@ canvas.bshake{animation:bshake .6s linear}@keyframes bshake{0%,100%{transform:tr
   background:linear-gradient(180deg,#5a1414,#3a0a0a);clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%,12px 50%);filter:drop-shadow(0 0 0 #8a8690)}
 #lvl:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#c9c3b6,#5c5864);clip-path:inherit}
 #lvl:after{content:'';position:absolute;inset:1.5px 2px;z-index:-1;background:linear-gradient(180deg,#6e1a18,#3a0808);clip-path:polygon(0 0,100% 0,calc(100% - 11px) 50%,100% 100%,0 100%,11px 50%)}
+/* 2026-12-29: žaidėjas pranešė, kad ribotos trukmės efekto (buff) ikona #buffs kartais persidengia su
+   vardo/rolės/lygio juostele #lvl (abu arti viršutinio #center krašto). #lvl turi z-index:3!important,
+   tad pagal CSS kaskadą (lygi specifika, abu !important) laimi VĖLESNĖ taisyklė faile – todėl ši, nauja,
+   padedama PO #lvl apibrėžimo, kad #buffs (laiko jautresnė informacija – kiek liko efekto) visad būtų
+   matoma virš vardo juostelės, o ne atvirkščiai. Papildomai padidintas margin-top, kad liktų daugiau
+   vietos tarp jų, kai #buffs turi bent vieną aktyvų efektą.*/
+#buffs{position:relative;z-index:4!important;margin-top:14px!important}
 #xpbar{position:relative;margin-top:8px;height:14px;background:#0c0b10;border:1px solid rgba(150,145,160,.4);border-radius:4px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.8)}
 #xpFill{height:100%;width:0;background:linear-gradient(180deg,#e0c35a 0%,#cdac3e 45%,#8a6a1e 100%);box-shadow:0 0 8px rgba(205,172,62,.5);transition:width .25s}
 #xpbar:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(5% - 2px),#0c0b10 calc(5% - 2px),#0c0b10 5%)}
