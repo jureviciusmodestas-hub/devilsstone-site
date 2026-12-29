@@ -9278,18 +9278,28 @@ addEventListener('pointermove',e=>{if(!dnd||e.pointerId!==dnd.id)return;
     document.body.appendChild(g);dnd.ghost=g;dnd.src.style.opacity='.35';}
   if(e.cancelable)e.preventDefault();const g=dnd.ghost,w=parseFloat(g.style.width);g.style.left=(e.clientX-w/2)+'px';g.style.top=(e.clientY-w/2)+'px';
   document.querySelectorAll('#panelInv .dndover,#panelShop .dndover').forEach(x=>x.classList.remove('dndover'));const t=dndCell(e.clientX,e.clientY);if(t&&t!==dnd.src)t.classList.add('dndover');},{passive:false});
+// 2026-12-29: žaidėjo pranešta beda – tempiant (drag&drop) akmenį/ritinį su lizdo efektu
+// (gemą ar statistikos akmenį) tiesiai ant ginklo/šarvo, jis tiesiog PASIKEISDAVO VIETOMIS su
+// tiksliniu daiktu (įprastas tempimo-apsikeitimo elgesys), užuot įsidėjęs į lizdą – nes ši
+// tempimo (drag&drop) funkcija pridėta VĖLIAU (2026-12-28) nei paspaudimo (click) srautas
+// (pasirink akmenį → paspausk ginklą → trySocket/tryEnchant), ir apie jį "nežinojo". Dabar
+// tempimo pabaigoje PIRMA patikrinama, ar vienas iš dviejų daiktų yra lizdinis akmuo/ritinys,
+// o kitas – galimas taikinys; jei taip, iškviečiamas tas pats tryEnchant(), o ne apsikeitimas.
+function isSockScroll(it){return!!(it&&isScroll(it)&&(SCROLLS[it.kind].gem||SCROLLS[it.kind].stat));}
 function dndEnd(e){if(!dnd||(e&&e.pointerId!==dnd.id))return;const d=dnd;dnd=null;if(!d.on)return;
   d.ghost&&d.ghost.remove();d.src.style.opacity='';document.querySelectorAll('#panelInv .dndover,#panelShop .dndover').forEach(x=>x.classList.remove('dndover'));dndSuppress=Date.now();
   const t=e?dndCell(e.clientX,e.clientY):null;if(!t||t===d.src)return;
   const srcArr=d.from==='bank'?P.bank:P.inv;
   if(t.dataset.inv!==undefined){const j=+t.dataset.inv,a=srcArr[d.i],b=P.inv[j];
+    if(d.from==='inv'&&isSockScroll(a)&&b&&!isScroll(b)){tryEnchant(d.i,{inv:j});return;}
+    if(d.from==='inv'&&isSockScroll(b)&&a&&!isScroll(a)){tryEnchant(j,{inv:d.i});return;}
     if(a&&b&&a.kind===b.kind&&a.kind!=='item'&&a.tier===undefined&&(a.mat===b.mat)&&(a.q===b.q)&&(a.n||a.amount)&&(b.n||b.amount)){const k=a.n!==undefined?'n':'amount';b[k]=(b[k]||1)+(a[k]||1);srcArr[d.i]=null;}
     else{srcArr[d.i]=b||null;P.inv[j]=a;}sfx('pickup');refreshInv();save();}
   else if(t.dataset.bank!==undefined){const j=+t.dataset.bank,a=srcArr[d.i],b=P.bank[j];
     if(d.from==='inv'&&a&&a.kind==='qitem'){log(tr('Užduoties daiktų padėti negalima.','Quest items cannot be stored.'),'#ff7070');return;}
     if(a&&b&&a.kind===b.kind&&a.kind!=='item'&&a.tier===undefined&&(a.mat===b.mat)&&(a.q===b.q)&&(a.n||a.amount)&&(b.n||b.amount)){const k=a.n!==undefined?'n':'amount';b[k]=(b[k]||1)+(a[k]||1);srcArr[d.i]=null;}
     else{srcArr[d.i]=b||null;P.bank[j]=a;}sfx('pickup');openBank(shopOpen);save();}
-  else if(t.dataset.eq!==undefined&&d.from==='inv'){equipFromInv(d.i);}}
+  else if(t.dataset.eq!==undefined&&d.from==='inv'){const k=t.dataset.eq;if(isSockScroll(srcArr[d.i])&&P.eq[k]){tryEnchant(d.i,{eq:k});return;}equipFromInv(d.i);}}
 addEventListener('pointerup',dndEnd);addEventListener('pointercancel',()=>{if(dnd){dnd.ghost&&dnd.ghost.remove();dnd.src.style.opacity='';dnd=null;}});
 pInv.addEventListener('click',e=>{if(Date.now()-dndSuppress<350){e.stopPropagation();e.preventDefault();}},true);
 pShop.addEventListener('click',e=>{if(Date.now()-dndSuppress<350){e.stopPropagation();e.preventDefault();}},true);
