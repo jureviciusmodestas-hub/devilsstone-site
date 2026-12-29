@@ -7455,11 +7455,6 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
     else{P.bank[bankSel]=b||null;P.bank[i]=a;}
     bankSel=null;sfx('pickup');openBank(shopOpen);save();return;}
   bankTake(i);hideTip();});
-// 2026-12-29: žymėjimas perkėlimui dabar aktyvuojamas TIK ilgu paspaudimu (ne paprastu bakstelėjimu),
-// kad paprastas bakstelėjimas visada iškart pasiimtų daiktą, kaip ir anksčiau/kaip sako pagalbos tekstas.
-pShop.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!P||!shopOpen||shopOpen.shop!=='bank')return;const c=e.target.closest('[data-bank]');if(!c)return;const i=+c.dataset.bank;if(!P.bank[i]||bankSel===i)return;bankLpFired=false;clearTimeout(bankLpTimer);
-  bankLpTimer=setTimeout(()=>{bankLpFired=true;bankSel=i;openBank(shopOpen);if(navigator.vibrate)navigator.vibrate(30);},500);});
-['pointerup','pointercancel','pointerleave'].forEach(t=>pShop.addEventListener(t,()=>clearTimeout(bankLpTimer)));
 const CAT={name:['Katė Priusė','Priuse the Cat'],role:['Paglostyk mane','Pet me'],x:10.6,y:20.4,shop:'cat',wait:3,tx:10.6,ty:20.4,face:-1,moving:false};NPCS.push(CAT);
 /* Bėgiojantis vaikas kaimelyje – paprasta gyvumo detalė: naudoja tą patį "klaidžiojimo" šabloną
    kaip katė/šuo (wait/tx/ty/moving), tik greičiau ir su trumpesnėmis pauzėmis, kad atrodytų, jog
@@ -7833,6 +7828,16 @@ function featTrackHTML(){let h='';if(P.books)h+=`<div style="margin-top:3px;colo
 
 /* ================= LANGAI ================= */
 const pChar=$i('panelChar'),pInv=$i('panelInv'),pShop=$i('panelShop'),pTal=$i('panelTal'),tip=$i('tooltip');
+// 2026-12-29: žymėjimas perkėlimui dabar aktyvuojamas TIK ilgu paspaudimu (ne paprastu bakstelėjimu),
+// kad paprastas bakstelėjimas visada iškart pasiimtų daiktą, kaip ir anksčiau/kaip sako pagalbos tekstas.
+// PATAISYTA 2026-12-29: ši listener'io prijungimo eilutė anksčiau buvo IŠKELTA AUKŠČIAU faile, PRIEŠ
+// pačią "const pShop=..." deklaraciją (žr. aukščiau), todėl KIEKVIENAS puslapio įkėlimas nuo tos pataisos
+// mesdavo "Cannot access 'pShop' before initialization" ir visas likęs scenarijus (meniu mygtukai,
+// žaidimo paleidimas ir t.t.) tiesiog niekada neįvykdavo – dėl to žaidimas visiems rodė juodą/kabantį
+// ekraną. Perkelta ČIA, iškart po pShop deklaracijos, kad daugiau nebepasikartotų.
+pShop.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!P||!shopOpen||shopOpen.shop!=='bank')return;const c=e.target.closest('[data-bank]');if(!c)return;const i=+c.dataset.bank;if(!P.bank[i]||bankSel===i)return;bankLpFired=false;clearTimeout(bankLpTimer);
+  bankLpTimer=setTimeout(()=>{bankLpFired=true;bankSel=i;openBank(shopOpen);if(navigator.vibrate)navigator.vibrate(30);},500);});
+['pointerup','pointercancel','pointerleave'].forEach(t=>pShop.addEventListener(t,()=>clearTimeout(bankLpTimer)));
 function toggle(el){el.classList.toggle('hidden');refreshUI();}
 function refreshUI(){refreshChar();refreshInv();refreshTal();}
 function showTip(html,e){tip.innerHTML=html;tip.classList.remove('hidden');const r=tip.getBoundingClientRect();let x=e.clientX+16;if(x+r.width>innerWidth-4)x=e.clientX-r.width-14;tip.style.left=Math.max(4,x)+'px';tip.style.top=Math.max(4,Math.min(e.clientY+10,innerHeight-r.height-4))+'px';}
