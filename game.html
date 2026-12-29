@@ -9340,7 +9340,13 @@ addEventListener('pointermove',e=>{if(!dnd||e.pointerId!==dnd.id)return;
 // (pasirink akmenį → paspausk ginklą → trySocket/tryEnchant), ir apie jį "nežinojo". Dabar
 // tempimo pabaigoje PIRMA patikrinama, ar vienas iš dviejų daiktų yra lizdinis akmuo/ritinys,
 // o kitas – galimas taikinys; jei taip, iškviečiamas tas pats tryEnchant(), o ne apsikeitimas.
-function isSockScroll(it){return!!(it&&isScroll(it)&&(SCROLLS[it.kind].gem||SCROLLS[it.kind].stat));}
+// PATAISYTA toliau 2026-12-29: pirmas pataisymas tikrino TIK gemas/statistikos akmenis
+// (isSockScroll), bet tas pats "tempimas vietoj panaudojimo" bugas galiojo ir VISIEMS kitiems
+// ritiniams – paprastiems pliusinimo (scrollW/scrollA ir t.t.), Užmaršties (z) ir Legendiniams
+// (leg) – nes jie irgi naudojami per tą patį tryEnchant(). SCROLLS objekte YRA TIK tokie "panaudok
+// ant kito daikto" ritiniai/akmenys (jokio savarankiško vartojimo daikto ten nėra), tad isScroll(it)
+// pats savaime yra teisingas ir pilnas patikrinimas visiems jiems – pervadinta/praplėsta pagal tai.
+function isSockScroll(it){return!!(it&&isScroll(it));}
 function dndEnd(e){if(!dnd||(e&&e.pointerId!==dnd.id))return;const d=dnd;dnd=null;if(!d.on)return;
   d.ghost&&d.ghost.remove();d.src.style.opacity='';document.querySelectorAll('#panelInv .dndover,#panelShop .dndover').forEach(x=>x.classList.remove('dndover'));dndSuppress=Date.now();
   const t=e?dndCell(e.clientX,e.clientY):null;if(!t||t===d.src)return;
