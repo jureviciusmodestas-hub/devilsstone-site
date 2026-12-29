@@ -1465,6 +1465,19 @@ Object.assign(MT,{
   as2:{name:['Sidabrinis Elnias','Silver Stag'],lvl:430,hp:66000000,dmg:[17000,19500],def:660,xp:18000,spd:3.4,aggro:7,size:1.4,realm:true,as:2,look:'silverstag',hue:0,respawn:40},
   as3:{name:['Vėjo Harpija','Wind Harpy'],lvl:460,hp:75000000,dmg:[19500,22500],def:690,xp:22000,spd:3.1,aggro:7,size:1.4,realm:true,as:3,look:'windharpy',hue:0,respawn:40},
   as4:{name:['Amžinybės Sargas','Eternity Sentinel'],lvl:490,hp:95000000,dmg:[23000,26500],def:760,xp:28000,spd:1.9,aggro:7,size:1.6,realm:true,as:4,look:'sentinel',hue:0,respawn:40},
+  /* Aušros Sosto požemių bosai (3 etapas, 2026-12-29) – kiekvienai iš 4 juostų po 2: 's' galūnė
+     = solo (asd1/asd2/asd3/asd4 požemiai), be galūnės = pilnos galios, skirta 3 žaidėjų grupei
+     (asd1b/asd2b/asd3b/asd4b, party3:true) – tiksliai kaip gdb1/gdb1s pora Dievų zonoje. Kiekvienas
+     bosas naudoja SAVO juostos jau patvirtintą išvaizdą (rootwarden/silverstag/windharpy/sentinel),
+     tik didesnis ir su hue poslinkiu atskirti nuo paprastų to paties tipo lauko priešų.*/
+  asb1s:{name:['Šaknų Valdovas','Lord of the Roots'],lvl:405,hp:120000000,dmg:[22000,26000],def:780,xp:90000,spd:2.2,acd:1.4,aggro:10,size:2.2,boss:true,dungeon:true,as:1,look:'rootwarden',hue:140,noElite:true,respawn:300},
+  asb1:{name:['Šaknų Valdovas','Lord of the Roots'],lvl:410,hp:350000000,dmg:[26000,30000],def:900,xp:220000,spd:2.2,acd:1.4,aggro:10,size:2.4,boss:true,dungeon:true,as:1,look:'rootwarden',hue:140,noElite:true,respawn:300},
+  asb2s:{name:['Sidabrinis Valdovas','The Silver Monarch'],lvl:430,hp:140000000,dmg:[25000,29000],def:820,xp:105000,spd:3,acd:1.4,aggro:10,size:2.1,boss:true,dungeon:true,as:2,look:'silverstag',hue:210,noElite:true,respawn:300},
+  asb2:{name:['Sidabrinis Valdovas','The Silver Monarch'],lvl:435,hp:400000000,dmg:[29000,33000],def:950,xp:260000,spd:3,acd:1.4,aggro:10,size:2.3,boss:true,dungeon:true,as:2,look:'silverstag',hue:210,noElite:true,respawn:300},
+  asb3s:{name:['Vėjų Valdovė','Queen of the Winds'],lvl:460,hp:160000000,dmg:[28000,32000],def:860,xp:120000,spd:2.9,acd:1.4,aggro:10,size:2.1,boss:true,dungeon:true,as:3,look:'windharpy',hue:40,noElite:true,respawn:300},
+  asb3:{name:['Vėjų Valdovė','Queen of the Winds'],lvl:465,hp:460000000,dmg:[32000,37000],def:1000,xp:300000,spd:2.9,acd:1.4,aggro:10,size:2.3,boss:true,dungeon:true,as:3,look:'windharpy',hue:40,noElite:true,respawn:300},
+  asb4s:{name:['Amžinybės Valdovas','Lord of Eternity'],lvl:490,hp:200000000,dmg:[33000,38000],def:950,xp:150000,spd:1.9,acd:1.4,aggro:10,size:2.4,boss:true,dungeon:true,as:4,look:'sentinel',hue:270,noElite:true,respawn:300},
+  asb4:{name:['Amžinybės Valdovas','Lord of Eternity'],lvl:495,hp:600000000,dmg:[38000,44000],def:1100,xp:380000,spd:1.9,acd:1.4,aggro:10,size:2.6,boss:true,dungeon:true,as:4,look:'sentinel',hue:270,noElite:true,respawn:300},
   /* Naujas unikalus pagalbininkas – naudoja TIK Užmaršties Šešėlis, niekas kitas žaidime (2026-12-23). */
   shadelet:{name:['Šešėlio pėdsakas','Shadow Remnant'],lvl:313,hp:420000,dmg:[7200,8600],def:420,xp:95000,spd:3.1,aggro:8,size:.9,dungeon:true,nzg:3,look:'vele',hue:270,respawn:40},
   /* Sargybinis prieš 6-ąjį bosą – iš esmės tas pats Velnias (pirmasis žaidimo bosas), tik smarkiai
@@ -1658,7 +1671,22 @@ const DUNGEONS=[
   {id:'nz3',nz:true,style:'cave',name:['Sutemų menė','Hall of Twilight'],lvl:'285–290',want:[Math.round(NZ_BOSSES[2].x),Math.round(NZ_BOSSES[2].y)],mob:'starwisp',boss:'vakarine',ox:294,oy:108,ds:48,floor:[230,22,16],wall:['#2a2e4a','#141628','#1e2238'],haze:'rgba(100,120,220,.14)'},
   {id:'nz4',nz:true,style:'rooms',name:['Girios properšos','Thickets of the Wilds'],lvl:'295–300',want:[Math.round(NZ_BOSSES[3].x),Math.round(NZ_BOSSES[3].y)],mob:'forestwolf',boss:'zvoruna',ox:294,oy:162,ds:48,floor:[110,26,16],wall:['#2e4a30','#162818','#204020'],haze:'rgba(90,180,110,.12)'},
   {id:'nz5',nz:true,style:'halls',name:['Aukščiausiojo menė','Hall of the Highest'],lvl:'305–310',want:[Math.round(NZ_BOSSES[4].x),Math.round(NZ_BOSSES[4].y)],mob:'lightguard',boss:'aukstejas',ox:294,oy:216,ds:48,floor:[46,55,22],wall:['#6a5a3a','#36301e','#4e4430'],haze:'rgba(255,220,140,.16)'},
-  {id:'nz6',nz:true,nz6:true,style:'cave',name:['Užmaršties gelmė','Depths of Oblivion'],lvl:'310–315',want:[Math.round(NZ_BOSSES[5].x),Math.round(NZ_BOSSES[5].y)],mob:'starwisp',boss:'nzfinal',ox:294,oy:264,ds:36,floor:[260,18,14],wall:['#241c38','#120e1c','#1c1630'],haze:'rgba(140,80,230,.18)'}];
+  {id:'nz6',nz:true,nz6:true,style:'cave',name:['Užmaršties gelmė','Depths of Oblivion'],lvl:'310–315',want:[Math.round(NZ_BOSSES[5].x),Math.round(NZ_BOSSES[5].y)],mob:'starwisp',boss:'nzfinal',ox:294,oy:264,ds:36,floor:[260,18,14],wall:['#241c38','#120e1c','#1c1630'],haze:'rgba(140,80,230,.18)'},
+  /* Aušros Sosto 3 etapas (pridėta 2026-12-29): 8 nauji požemiai, po 2 kiekvienai iš 4 zonos
+     juostų (as:1-4) – vienas "solo" (lengvesnis, mažesnis bosas su 's' galūne), kitas "party3"
+     (sunkesnis, pilno galios bosas, skirtas 3 žaidėjų grupei), tiksliai kaip Dievų zonos gdd/gddb
+     pora. Vidinė erdvė (ox/oy) PATIKRINTA programiškai (palyginta su visomis žinomomis lauko
+     zonomis IR visais 32 jau esančiais požemiais) – x:342-448 stulpelis, y:0-300 visiškai laisvas
+     (tarp nz stulpelio ox:294-342 ir Pavargusio miesto/Dievų zonos ox:448+ stulpelių), todėl
+     pasirinkti du nauji stulpeliai ox:346 ir ox:398 (po 48 pločio), keturios eilutės y:4/58/112/166. */
+  {id:'asd1',as:1,style:'maze',name:['Šaknų labirintas','Labyrinth of Roots'],lvl:'401–415',want:[49,468],mob:'as1',boss:'asb1s',ox:346,oy:4,ds:48,floor:[100,25,16],wall:['#3a4a2a','#1c2614','#2c3a20'],haze:'rgba(90,160,60,.12)'},
+  {id:'asd1b',as:1,style:'cave',name:['Šaknų šventykla','Sanctum of Roots'],lvl:'405–420',want:[38,479],mob:'as1',boss:'asb1',party3:true,ox:398,oy:4,ds:48,floor:[95,30,14],wall:['#2e3a20','#161e10','#22301a'],haze:'rgba(70,140,40,.14)'},
+  {id:'asd2',as:2,style:'islands',name:['Sidabro urvai','Silver Caverns'],lvl:'421–435',want:[90,497],mob:'as2',boss:'asb2s',ox:346,oy:58,ds:48,floor:[200,20,30],wall:['#4a5868','#242c34','#384450'],haze:'rgba(160,190,230,.12)'},
+  {id:'asd2b',as:2,style:'halls',name:['Sidabrinė tvirtovė','Silver Bastion'],lvl:'425–440',want:[67,520],mob:'as2',boss:'asb2',party3:true,ox:398,oy:58,ds:48,floor:[205,25,26],wall:['#3e4c5c','#1e262e','#2e3a46'],haze:'rgba(140,175,220,.14)'},
+  {id:'asd3',as:3,style:'rooms',name:['Vėjo landynės','Windswept Burrows'],lvl:'451–465',want:[129,524],mob:'as3',boss:'asb3s',ox:346,oy:112,ds:48,floor:[40,18,24],wall:['#6a6050','#342e26','#4c443a'],haze:'rgba(220,200,160,.12)'},
+  {id:'asd3b',as:3,style:'halls',name:['Audrų menė','Hall of Storms'],lvl:'455–470',want:[94,559],mob:'as3',boss:'asb3',party3:true,ox:398,oy:112,ds:48,floor:[35,20,20],wall:['#5a5244','#2c2820','#423c32'],haze:'rgba(210,185,140,.14)'},
+  {id:'asd4',as:4,style:'cave',name:['Amžinybės kriptos','Crypts of Eternity'],lvl:'481–495',want:[176,557],mob:'as4',boss:'asb4s',ox:346,oy:166,ds:48,floor:[260,30,16],wall:['#3a2c52','#1c1628','#2c2240'],haze:'rgba(150,110,220,.16)'},
+  {id:'asd4b',as:4,style:'maze',name:['Amžinybės sostas','Throne of Eternity'],lvl:'485–500',want:[127,606],mob:'as4',boss:'asb4',party3:true,ox:398,oy:166,ds:48,floor:[265,35,12],wall:['#2e2242','#161020','#221a34'],haze:'rgba(170,120,240,.18)'}];
 /* PATAISYTA 2026-12-23: nz6 anksčiau buvo ox:294,oy:270,ds:96 – tai realiai persidengdavo su Anapilio
    zona (ANX:300-410,ANY:300-410), nes šis ox:294 stulpelis laisvas tik iki y=300 (nz1-nz5 jį naudoja
    iki y=264). ds:96 (y iki 366) ir net senasis ds:48 (y iki 318) kirtosi su Anapiliu – žaidėjas
@@ -7924,11 +7952,23 @@ function znGateApproach(){
   if(inNZP())return{x:GATES.nzBack.x,y:GATES.nzBack.y,lbl:tr('Portalas į Legendų menę','Portal to the Hall of Legends')};
   if(layerOf(P.x,P.y)!=='w')return null;
   return{x:STATUE.x,y:STATUE.y,lbl:tr('Legendų statula → Užmaršties žemės','Statue of Legends → Lands of Oblivion')};}
+// Aušros Sosto (3 etapas, 2026-12-29) vartų grandinė - tiksliai tokia pati logika kaip gdGateApproach/
+// znGateApproach aukščiau: jei žaidėjas yra kitame sub-zonos "kišenėje", pirma veda atgal į Legendų menę,
+// o iš ten – jau į Aušros Sostą. AS vartai (GATES.as) eina tiesiai iš Legendų menės, kaip ir Dievų zonos.
+function asGateApproach(){
+  if(inLRP())return{x:GATES.as.x,y:GATES.as.y,lbl:'🌅 '+tr('Aušros Sostas','Throne of Dawn')};
+  if(inGDP())return{x:GATES.gdBack.x,y:GATES.gdBack.y,lbl:tr('Portalas į Legendų menę','Portal to the Hall of Legends')};
+  if(inANP())return{x:GATES.anBack.x,y:GATES.anBack.y,lbl:tr('Portalas į Legendų menę','Portal to the Hall of Legends')};
+  if(inZNP())return{x:GATES.znBack.x,y:GATES.znBack.y,lbl:tr('Portalas į Legendų menę','Portal to the Hall of Legends')};
+  if(inNZP())return{x:GATES.nzBack.x,y:GATES.nzBack.y,lbl:tr('Portalas į Legendų menę','Portal to the Hall of Legends')};
+  if(layerOf(P.x,P.y)!=='w')return null;
+  return{x:STATUE.x,y:STATUE.y,lbl:tr('Legendų statula → Aušros Sostas','Statue of Legends → Throne of Dawn')};}
 function dgBossGoal(type){
   const dg=DUNGEONS.find(d=>d.boss===type);if(!dg)return null;
   if(dg.nz)return inNZP()?{x:dg.want[0]+.5,y:dg.want[1]+.5,lbl:tr('Įėjimas','Entrance')+' → '+tx(dg.name)}:nzGateApproach();
   if(dg.gd)return inGDP()?{x:dg.want[0]+.5,y:dg.want[1]+.5,lbl:tr('Įėjimas','Entrance')+' → '+tx(dg.name)}:gdGateApproach();
   if(dg.zn)return inZNP()?{x:dg.want[0]+.5,y:dg.want[1]+.5,lbl:tr('Įėjimas','Entrance')+' → '+tx(dg.name)}:znGateApproach();
+  if(dg.as)return inASP()?{x:dg.want[0]+.5,y:dg.want[1]+.5,lbl:tr('Įėjimas','Entrance')+' → '+tx(dg.name)}:asGateApproach();
   return null;}
 function calcGoal(){if(!P){GOAL=null;return;}if(P.trackQ){let tg=null;try{tg=trackGoal();}catch(e){}if(tg){GOAL=tg;return;}}if(!P.quest&&!P.gq){GOAL=null;return;}
   const npcAt=sh=>{const n=NPCS.find(n=>n.shop===sh&&npcVis(n));return n?hopTo(n.x,n.y):null;};
