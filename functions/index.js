@@ -417,13 +417,56 @@ async function runReconciliation(lookbackHours, debug) {
   const r = await fetch(`${PAYPAL_API}/v1/reporting/transactions?${qs.toString()}`, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
+  // 2026-12-29: a repeated real complaint ("paid, never got a code") traced to
+  // this call returning ok:true with transaction_details empty/zero even many
+  // hours after a confirmed real purchase (confirmed independently via the
+  // pendingBuys record the game itself wrote at the time of the "buy" click).
+  // That is NOT explained by the normal ~45min indexing lag. The most likely
+  // cause: PAYPAL_CLIENT_ID/SECRET (the Firebase secrets) belong to a
+  // different PayPal business account/app than the one that actually owns
+  // the Payment Links being sold - Transaction Search only ever returns
+  // transactions for the account whose token is used, so a credential/account
+  // mismatch produces exactly this symptom (seen:0 forever, any window size,
+  // never a 403). Previously there was no way to tell "really nothing yet"
+  // apart from "wrong account" other than guessing. Now the raw response's
+  // own total_items count, and the merchant id of the token's own account
+  // (from a lightweight identity call), are always logged and returned when
+  // debug=1, so this can be diagnosed without touching PayPal's dashboard or
+  // Cloud Functions logs by hand.
+  // Best-effort only: this endpoint needs an "openid" scope that a plain
+  // client-credentials REST app grant often doesn't carry, so this can fail
+  // even when everything else is fine - never let it block reconciliation.
+  let tokenOwnerId = null;
+  try {
+    const idRes = await fetch(`${PAYPAL_API}/v1/identity/openidconnect/userinfo?schema=openid`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (idRes.ok) {
+      const idJson = await idRes.json();
+      tokenOwnerId = idJson.payer_id || idJson.user_id || idJson.email || null;
+    }
+  } catch (e) {
+    // best-effort only - never let this block reconciliation itself
+  }
   if (!r.ok) {
     const body = await r.text();
-    console.error("Transaction Search failed:", r.status, body);
-    return { ok: false, status: r.status, body };
+    console.error("Transaction Search failed:", r.status, body, "tokenOwnerId:", tokenOwnerId);
+    return { ok: false, status: r.status, body, tokenOwnerId };
   }
   const data = await r.json();
   const txns = data.transaction_details || [];
+  if (txns.length === 0) {
+    console.log(
+      "Reconciliation: zero transactions from PayPal for window",
+      start.toISOString(),
+      "to",
+      end.toISOString(),
+      "total_items:",
+      data.total_items,
+      "tokenOwnerId:",
+      tokenOwnerId
+    );
+  }
   let granted = 0;
   let unmatched = 0;
   let skipped = 0;
@@ -539,7 +582,21 @@ async function runReconciliation(lookbackHours, debug) {
   console.log(
     `Reconciliation done: ${granted} granted, ${unmatched} unmatched, ${skipped} skipped (of ${txns.length} transactions seen)`
   );
-  return { ok: true, granted, unmatched, skipped, seen: txns.length, ...(debug ? { details } : {}) };
+  return {
+    ok: true,
+    granted,
+    unmatched,
+    skipped,
+    seen: txns.length,
+    // Always included (not just with debug=1) because this is exactly what's
+    // needed to tell "really nothing yet, keep waiting" apart from "wrong
+    // PayPal account/credentials, will NEVER find anything" without digging
+    // through Cloud Functions logs - see the long comment above.
+    window: { start: start.toISOString(), end: end.toISOString() },
+    totalItemsReportedByPaypal: data.total_items == null ? null : data.total_items,
+    tokenOwnerId,
+    ...(debug ? { details } : {}),
+  };
 }
 
 // Runs automatically, forever, every 15 minutes — this is the real fix.
