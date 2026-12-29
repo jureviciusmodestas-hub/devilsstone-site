@@ -1413,6 +1413,17 @@ Object.assign(MT,{
   lightguard:{name:['Šviesos sargas','Guardian of Light'],lvl:305,hp:364000,dmg:[12100,13900],def:530,xp:185000,spd:2.3,aggro:7,size:1.3,dungeon:true,nzg:3,look:'golem',hue:50,respawn:40},
   aukstejas:{name:['Aukštėjas','Aukštėjas, the Highest One'],lvl:310,hp:39200000,dmg:[13100,15000],def:560,xp:5400000,spd:2.6,acd:1.4,aggro:10,size:2.9,boss:true,dungeon:true,nzg:3,look:'demon',hue:48,noElite:true,respawn:300},
   nzfinal:{name:['Užmaršties Šešėlis','Shadow of Oblivion'],lvl:315,hp:49000000,dmg:[14500,17000],def:600,xp:6200000,spd:2.6,acd:1.4,aggro:10,size:2.9,boss:true,dungeon:true,nzg:3,look:'giltine',hue:280,noElite:true,respawn:300},
+  /* Aušros Sosto (400+ lvl) lauko priešai – 2 etapas (pridėta 2026-12-29). Keturios visiškai naujos,
+     dar niekad žaidime nematytos formos (žr. drawMonster() atitinkamus case'us), po vieną kiekvienai
+     iš keturių zonos juostų (as:1-4). XP ČIA TYČIA laikomas labai žemas, palyginus su need(lvl) tame
+     lygyje (vos ~0.2-0.3%, kai įprastuose pasaulio priešuose santykis ~2.5-3%) – žaidėjo prašymu
+     (400→500 lygis turi užtrukti maždaug tiek pat, kiek 1→400, daugiausiai per questų kiekį, ne grynai
+     farminant priešus). Statistika kiek viršija dabartinę žaidimo "lubą" (aukstejas/nzfinal, lvl 310-315),
+     nes ši zona yra po jų. Skaičiai – pirminis variantas, lengvai koreguojami vėliau pagal testavimą.*/
+  as1:{name:['Šaknų Sergėtojas','Root Warden'],lvl:405,hp:58000000,dmg:[15500,18000],def:640,xp:14000,spd:2.1,aggro:7,size:1.5,realm:true,as:1,look:'rootwarden',hue:0,respawn:40},
+  as2:{name:['Sidabrinis Elnias','Silver Stag'],lvl:430,hp:66000000,dmg:[17000,19500],def:660,xp:18000,spd:3.4,aggro:7,size:1.4,realm:true,as:2,look:'silverstag',hue:0,respawn:40},
+  as3:{name:['Vėjo Harpija','Wind Harpy'],lvl:460,hp:75000000,dmg:[19500,22500],def:690,xp:22000,spd:3.1,aggro:7,size:1.4,realm:true,as:3,look:'windharpy',hue:0,respawn:40},
+  as4:{name:['Amžinybės Sargas','Eternity Sentinel'],lvl:490,hp:95000000,dmg:[23000,26500],def:760,xp:28000,spd:1.9,aggro:7,size:1.6,realm:true,as:4,look:'sentinel',hue:0,respawn:40},
   /* Naujas unikalus pagalbininkas – naudoja TIK Užmaršties Šešėlis, niekas kitas žaidime (2026-12-23). */
   shadelet:{name:['Šešėlio pėdsakas','Shadow Remnant'],lvl:313,hp:420000,dmg:[7200,8600],def:420,xp:95000,spd:3.1,aggro:8,size:.9,dungeon:true,nzg:3,look:'vele',hue:270,respawn:40},
   /* Sargybinis prieš 6-ąjį bosą – iš esmės tas pats Velnias (pirmasis žaidimo bosas), tik smarkiai
@@ -4540,6 +4551,59 @@ function drawMonster(m,cx,cy){const s=mSize(m);let alpha=1;if(m.dead){alpha=1-m.
   case'rabbit':{const hop=m.moving?Math.abs(Math.sin(a*1.3))*6:Math.abs(Math.sin(a*.6))*.8;ctx.translate(0,-hop);
     ell(-5,-1,3.6,1.8,'#8a6646');ell(4,-1,3,1.6,'#8a6646');ell(0,-7,9,6.5,'#b08a62');ell(-1,-5,6,3.5,'#c8a47a');ell(7,-12,5,4.5,'#c09a70');
     ell(5.5,-20,1.9,6,'#b08a62');ell(8.8,-19.5,1.9,6,'#a07a52');ell(5.5,-20,.8,4,'#e8b0a8');circ(10,-13,1.3,'#111');circ(11.6,-11,.9,'#d08080');circ(-9,-8,3.2,'#f4f0e8');break;}
+  // Aušros Sosto nauji priešai (pridėta 2026-12-29, 2 etapas) – visiškai naujos formos, ne esamų tipų perspalvinimai.
+  case'rootwarden':{ctx.strokeStyle='#4a3a22';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(-7,0);ctx.quadraticCurveTo(-11,-10,-6,-18);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(6,0);ctx.quadraticCurveTo(10,-10,5,-18);ctx.stroke();
+    poly([-12,2,-3,2,-6,-17,-10,-17],'#4a3a22');poly([3,2,12,2,10,-17,6,-17],'#5a4428');
+    poly([-14,-15,14,-15,12,-26,13,-37,0,-43,-13,-37,-12,-26],'#6b5330');
+    ctx.strokeStyle='#3e3018';ctx.lineWidth=1.2;line(-7,-19,-3,-30);line(4,-17,2,-28);line(-5,-33,1,-38);line(8,-20,10,-32);
+    ctx.save();ctx.globalAlpha=.85;ell(-7,-29,3.4,2.3,'#6f9a3e');ell(6,-21,2.8,1.9,'#5c8a34');ell(0,-36,2.4,1.6,'#6f9a3e');ctx.restore();
+    ctx.strokeStyle='#5a4428';ctx.lineWidth=4;ctx.lineCap='round';
+    ctx.save();ctx.translate(11,-33);ctx.rotate(.45+sw*.3);line(0,0,11,-6);ctx.lineWidth=2.4;line(11,-6,16,-12);line(11,-6,17,-3);ctx.restore();
+    ctx.save();ctx.translate(-11,-34);ctx.rotate(-.55-sw*.3);ctx.lineWidth=4;line(0,0,-10,-5);ctx.lineWidth=2.4;line(-10,-5,-15,-11);line(-10,-5,-14,-1);ctx.restore();
+    ctx.lineCap='butt';
+    ell(0,-48,8,8.5,'#6b5330');glowOn('#9cff6a',8);circ(-3,-49,1.3,'#bfffa0');circ(3,-49,1.3,'#bfffa0');glowOff();
+    poly([-4,-43,4,-43,0,-39],'#3e3018');
+    glowOn('#9cff6a',6);ctx.strokeStyle='#8fd34a';ctx.lineWidth=1.4;
+    line(-3,-55,-5,-60);circ(-5,-60,1.3,'#bfffa0');line(2,-56,4,-61);circ(4,-61,1.3,'#bfffa0');line(9,-37,11,-42);circ(11,-42,1.1,'#bfffa0');glowOff();break;}
+  case'silverstag':{const bob=Math.sin(a*1.4)*1.6;ctx.strokeStyle='#cfd8e4';ctx.lineWidth=2.2;
+    for(const[x,o]of[[-9,sw],[-3,-sw],[5,-sw],[11,sw]])line(x,-4,x+o*3,6);
+    ell(1,-10+bob,15,7,'#e4ebf4');ell(-2,-9+bob,10,4.2,'#f4f6fb');
+    ctx.save();ctx.translate(13,-13+bob);ctx.rotate(-.25);
+    poly([-3,10,3,10,2,-10,-2,-10],'#dfe7f2');ell(1,-13,5.4,4.4,'#eef2f8');poly([3,-16,7,-18,5,-14],'#eef2f8');
+    ctx.strokeStyle='#bcd0ea';ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(2,-16);ctx.quadraticCurveTo(6,-26,3,-33);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(3,-24);ctx.lineTo(9,-27);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(4,-29);ctx.lineTo(9,-33);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-1,-17);ctx.quadraticCurveTo(-4,-25,-2,-31);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-2,-23);ctx.lineTo(-7,-25);ctx.stroke();
+    glowOn('#aee4ff',8);circ(3,-33,1,'#d8f4ff');circ(9,-27,.9,'#d8f4ff');circ(9,-33,.9,'#d8f4ff');circ(-2,-31,.9,'#d8f4ff');circ(-7,-25,.9,'#d8f4ff');circ(1,-14,1.1,'#bfe8ff');glowOff();
+    ctx.restore();
+    ctx.save();ctx.globalAlpha=.5;ctx.strokeStyle='#9fd8ff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(1,-9+bob,16,8,0,0,6.283);ctx.stroke();ctx.restore();break;}
+  case'windharpy':{const flap=Math.sin(time*3)*.5;ctx.save();ctx.translate(0,-18+Math.sin(time*2.2)*3);
+    ctx.save();ctx.globalAlpha=.92;poly([2,-9,13,-24-flap*9,26,-20-flap*6,21,-6,10,1],'#b7bcc8');poly([-2,-9,-13,-24+flap*9,-26,-20+flap*6,-21,-6,-10,1],'#b7bcc8');ctx.restore();
+    ctx.strokeStyle='#878d9a';ctx.lineWidth=1;
+    line(4,-8,16,-19-flap*7);line(16,-19-flap*7,24,-17-flap*5);line(8,-3,19,-7);
+    line(-4,-8,-16,-19+flap*7);line(-16,-19+flap*7,-24,-17+flap*5);line(-8,-3,-19,-7);
+    ctx.strokeStyle='#d8a040';ctx.lineWidth=2;line(-3,10,-5,20);line(3,10,5,20);
+    poly([-7,22,-3,22,-5,18],'#d8a040');poly([3,22,7,22,5,18],'#d8a040');
+    poly([-7,10,7,10,5,-6,-5,-6],'#e4dfce');poly([-6,2,6,2,4,10,-4,10],'#cfc8ad');
+    ctx.save();ctx.translate(1,-15);ctx.rotate(.18);
+    ell(0,0,6,5.6,'#e8e2d0');poly([5,-1,12,0,8,3,5,2],'#d8a040');
+    poly([-2,-6,-9,-14,-3,-9],'#8a8f9a');poly([1,-7,2,-16,5,-10],'#8a8f9a');poly([4,-6,10,-11,6,-7],'#8a8f9a');
+    glowOn('#ffd23b',6);circ(3,-1,1,'#fff2c8');glowOff();ctx.restore();ctx.restore();break;}
+  case'sentinel':{const pu=.5+.5*Math.sin(time*2);ctx.save();ctx.globalCompositeOperation='lighter';
+    const g=ctx.createRadialGradient(0,-34,3,0,-34,42);g.addColorStop(0,`rgba(150,210,255,${.28+pu*.18})`);g.addColorStop(1,'rgba(80,140,255,0)');
+    ctx.fillStyle=g;ctx.fillRect(-44,-76,88,86);ctx.restore();
+    poly([-9,2,-2,2,-3,-18,-9,-18],'#4a5468');poly([2,2,9,2,8,-18,3,-18],'#3e4658');
+    poly([-13,-18,13,-18,16,-32,8,-46,-8,-46,-16,-32],'#5a6478');
+    ctx.strokeStyle='#8fa8c8';ctx.lineWidth=1;line(-13,-18,16,-32);line(13,-18,-16,-32);line(0,-18,0,-46);
+    glowOn('#9cd8ff',10);ctx.fillStyle='#bfe8ff';ctx.fillRect(-1.2,-40,2.4,18);circ(0,-40,3,'#dff4ff');glowOff();
+    poly([-16,-34,-9,-40,-9,-26,-17,-24],'#4a5468');poly([16,-34,9,-40,9,-26,17,-24],'#4a5468');
+    poly([-7,-46,7,-46,6,-58,0,-62,-6,-58],'#5a6478');
+    glowOn('#9cd8ff',8);ctx.fillStyle='#dff4ff';ctx.fillRect(-4,-54,8,1.6);glowOff();
+    ctx.save();ctx.globalAlpha=.55+pu*.25;ctx.strokeStyle='#bfe0ff';ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(0,-60,9,3.2,0,0,6.283);ctx.stroke();ctx.restore();break;}
   case'spider':drawSpiderReal(m,'spider',a);break;
   case'wolf':case'lape':ctx.fillStyle='#55575d';for(const[x,o]of[[-9,sw],[-5,-sw],[6,-sw],[10,sw]])ctx.fillRect(x+o*2,-10,3,10);
     ctx.strokeStyle='#6d6f76';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-13,-15);ctx.quadraticCurveTo(-20,-18,-21,-24+Math.sin(a)*2);ctx.stroke();
@@ -7599,6 +7663,14 @@ let SLIB=null;
     while(c<per2&&tries<40000){tries++;const x=GDX+6+Math.floor(R()*(GDS-12)),y=GDY+6+Math.floor(R()*(GDS-12));
       if(!walkable(x,y)||gdBand(x+.5,y+.5)!==band||dist(x,y,GD_ENT.x,GD_ENT.y)<16||dist(x,y,GD_BOSS.x,GD_BOSS.y)<15)continue;
       if(DUNGEONS.some(dg=>dg.gd&&dg.ent&&dist(x,y,dg.ent.x,dg.ent.y)<5))continue;
+      spawnMonster(type,x+.5,y+.5);c++;}}
+})();
+(function spawnAS(){const R=mulberry32(84002);const T=['as1','as2','as3','as4'],per=16;
+  // Aušros Sosto 2 etapas: po 1 lauko priešo tipą kiekvienai iš 4 juostų (as:1-4). Požemių dar nėra
+  // (3 etapas), tad kol kas nereikia atskiro "dg.as&&dg.ent" filtro (bus pridėtas kartu su požemiais).
+  for(const type of T){const band=MT[type].as;let c=0,tries=0;
+    while(c<per&&tries<40000){tries++;const x=ASX+6+Math.floor(R()*(ASS-12)),y=ASY+6+Math.floor(R()*(ASS-12));
+      if(inNZ(x,y)||!walkable(x,y)||asBand(x+.5,y+.5)!==band||dist(x,y,AS_ENT.x,AS_ENT.y)<20||dist(x,y,AS_BOSS.x,AS_BOSS.y)<15)continue;
       spawnMonster(type,x+.5,y+.5);c++;}}
 })();
 // --- pasaulio įvykiai
