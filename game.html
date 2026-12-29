@@ -69,7 +69,7 @@ body.touch .mbox{margin:auto}
 @media (max-height:520px){body.touch #menu h1.title{font-size:34px;margin:4px 0}body.touch #menu .sub{margin-bottom:4px}body.touch .ccard{padding:8px}body.touch .ccard p,body.touch .ccard div:last-child{font-size:12px}body.touch .classes{margin-bottom:8px}body.touch #menu .controls{display:none}}
 #ptsBar{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:5;display:flex;gap:10px;zoom:var(--uiz,1)}
 #ptsBar.hidden{display:none}#ptsBar button{display:none;font:700 15px 'Alegreya',sans-serif;color:#1b1206;background:linear-gradient(#ffe39a,#d9a43c);border:2px solid #fff3c8;border-radius:22px;padding:8px 16px;box-shadow:0 0 14px rgba(255,200,80,.7);animation:ptsPulse 1.4s ease-in-out infinite;cursor:pointer}
-#ptsBar button.on{display:block}#ptsTal{background:linear-gradient(#b8ffb0,#4ac25a)!important;border-color:#e6ffe0!important;box-shadow:0 0 14px rgba(90,230,110,.7)!important}#ptsGTal{background:linear-gradient(#ffe9a0,#ff9a3a)!important;border-color:#fff3c8!important;box-shadow:0 0 14px rgba(255,170,60,.8)!important}
+#ptsBar button.on{display:block}#ptsTal{background:linear-gradient(#b8ffb0,#4ac25a)!important;border-color:#e6ffe0!important;box-shadow:0 0 14px rgba(90,230,110,.7)!important}#ptsGTal{background:linear-gradient(#ffe9a0,#ff9a3a)!important;border-color:#fff3c8!important;box-shadow:0 0 14px rgba(255,170,60,.8)!important}#ptsATal{background:linear-gradient(#ffd4a0,#ff6a2a)!important;border-color:#ffe9c8!important;box-shadow:0 0 14px rgba(255,120,40,.8)!important}
 @keyframes ptsPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 body.vert #ptsBar{bottom:118px}
 #tpad{display:none;position:fixed;right:4px;bottom:calc(118px * var(--uiz,1));width:210px;height:190px;z-index:6;pointer-events:none}
@@ -404,10 +404,11 @@ body.touch.vert #migBadge{transform:scale(.8);transform-origin:top right;right:1
 .rt{width:100%;border-collapse:collapse;font-size:14px}.rt th{text-align:left;color:#a8977a;font-weight:400;font-size:12px;border-bottom:1px solid #3a2a14;padding:4px}.rt td{padding:5px 4px;border-bottom:1px solid rgba(201,164,92,.12)}
 #panelTal{left:50%;top:50%;transform:translate(-50%,-50%);width:min(800px,96vw);max-height:94vh;overflow:auto}
 #panelGTal{left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,96vw);max-height:94vh;overflow:auto}
+#panelATal{left:50%;top:50%;transform:translate(-50%,-50%);width:min(280px,96vw);max-height:94vh;overflow:auto}
 #panelMap{left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,96vw);max-height:94vh;overflow:auto;text-align:center}
 #panelMap canvas{width:100%;height:auto;max-width:780px;background:#07060a;border:2px solid #3a2a14;border-radius:6px;image-rendering:pixelated}
 .ttabs{display:flex;gap:6px;margin-bottom:8px}.ttabs .sbtn{flex:1;padding:6px 4px;font-size:13px;line-height:1.2;opacity:.6}.ttabs .sbtn.on{opacity:1;border-color:var(--gold2);background:linear-gradient(180deg,var(--tc),#1b140d)}.ttabs small{opacity:.8}
-body.vert #panelTal,body.vert #panelInv,body.vert #panelChar,body.vert #panelShop,body.vert #panelRank,body.vert #panelAch,body.vert #panelLore,body.vert #panelGTal,body.vert #panelQL,body.vert #help,body.vert #panelSnd{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:calc(96vw / var(--uiz,1))!important;max-width:calc(96vw / var(--uiz,1))!important;max-height:calc(92vh / var(--uiz,1))!important;box-sizing:border-box}
+body.vert #panelTal,body.vert #panelInv,body.vert #panelChar,body.vert #panelShop,body.vert #panelRank,body.vert #panelAch,body.vert #panelLore,body.vert #panelGTal,body.vert #panelATal,body.vert #panelQL,body.vert #help,body.vert #panelSnd{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:calc(96vw / var(--uiz,1))!important;max-width:calc(96vw / var(--uiz,1))!important;max-height:calc(92vh / var(--uiz,1))!important;box-sizing:border-box}
 .trees{display:flex;gap:10px}
 .tree{flex:1;border:1px solid var(--line);border-radius:8px;padding:10px 6px 16px;background:linear-gradient(180deg,var(--tc) 0%,rgba(10,8,6,.96) 75%)}
 .tree h3{margin:0 0 2px;font-family:Almendra,serif;font-size:14px;color:var(--gold2);text-align:center}
@@ -562,6 +563,7 @@ body.touch .zcgrid{grid-template-columns:repeat(4,1fr)}body.touch .zcc{padding:6
       <button class="hbtn" id="bAch"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path fill="#a8262a" d="M6 2h4l2.4 6.2L10.2 9zM18 2h-4l-2.4 6.2 2.2.8z"/><circle cx="12" cy="15" r="6.2" fill="url(#hg)"/><circle cx="12" cy="15" r="4.2" fill="none" stroke="#4a463f" stroke-width="1"/><path fill="#4a463f" d="M12 11.9l.95 1.95 2.15.3-1.55 1.5.37 2.13L12 16.8l-1.92 1 .37-2.13-1.55-1.5 2.15-.3z"/></svg><em class="kb">P</em></button>
       <button class="hbtn" id="bLore" title="K" style="font-size:17px">📖<em class="kb">K</em><span class="dot hidden" id="dotLore"></span></button>
       <button class="hbtn hidden" id="bGTal" title="Y" style="font-size:17px">☀<em class="kb">Y</em><span class="dot hidden" id="dotG"></span></button>
+      <button class="hbtn hidden" id="bATal" title="X" style="font-size:17px">🌅<em class="kb">X</em><span class="dot hidden" id="dotA"></span></button>
       <span class="sep"></span><button class="hbtn" id="bHome"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#hg)" d="M12 2.8 2.5 11h2.7v10h5.3v-6h3v6h5.3V11h2.7z"/><path fill="#121116" d="M10.5 15h3v6h-3z" opacity=".55"/></svg><em class="kb">B</em></button>
       <button class="hbtn" id="bFs" title="Visas ekranas"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#hg)" d="M3 3h7v2.4H5.4V10H3zm11 0h7v7h-2.4V5.4H14zM3 14h2.4v4.6H10V21H3zm15.6 0H21v7h-7v-2.4h4.6z"/></svg></button>
       <button class="hbtn" id="bSound"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#hg)" d="M10.3 2h3.4l.5 2.6c.6.2 1.2.5 1.7.9l2.5-.9 1.7 3-2 1.7c.1.6.1 1.3 0 1.9l2 1.7-1.7 3-2.5-.9c-.5.4-1.1.7-1.7.9l-.5 2.6h-3.4l-.5-2.6c-.6-.2-1.2-.5-1.7-.9l-2.5.9-1.7-3 2-1.7a6 6 0 0 1 0-1.9l-2-1.7 1.7-3 2.5.9c.5-.4 1.1-.7 1.7-.9zM12 8.3a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4z" transform="translate(0 1)"/></svg></button>
@@ -581,13 +583,14 @@ body.touch .zcgrid{grid-template-columns:repeat(4,1fr)}body.touch .zcc{padding:6
 <div id="panelShop" class="panel hidden"></div>
 <div id="panelTal" class="panel hidden"></div>
 <div id="panelGTal" class="panel hidden"></div>
+<div id="panelATal" class="panel hidden"></div>
 <div id="panelRank" class="panel hidden"></div>
 <div id="panelAch" class="panel hidden"></div><div id="panelLore" class="panel hidden"></div><div id="panelQL" class="panel hidden"></div>
 <div id="panelMap" class="panel hidden"><h2>🗺️ <span id="mapTitle"></span> <button class="x" data-close="panelMap">×</button></h2><canvas id="fullmap" width="780" height="430"></canvas></div>
 <div id="panelSnd" class="panel hidden"></div>
 <div id="confirm" class="panel hidden"><h2 style="justify-content:center" id="cfT"></h2><p id="cfP"></p><button class="sbtn" id="cfYes" data-t="cfYes"></button> <button class="sbtn" id="cfNo" data-t="cfNo"></button></div>
 <div id="help" class="panel hidden"></div>
-<div id="ptsBar" class="hidden"><button id="ptsStat"></button><button id="ptsTal"></button><button id="ptsGTal"></button></div>
+<div id="ptsBar" class="hidden"><button id="ptsStat"></button><button id="ptsTal"></button><button id="ptsGTal"></button><button id="ptsATal"></button></div>
 <button id="tmenuBtn">☰<span class="dot hidden" id="dotMenu"></span></button><div id="tmenu" class="hidden"></div>
 <div id="rotate"><div class="ph">📱</div><div id="rotTxt"></div></div>
 <div id="tooltip" class="hidden"></div>
@@ -1275,7 +1278,7 @@ TAL.shaman=[{name:['Stichijos','Elements'],ico:'⚡',col:'rgba(30,110,90,.55)',t
   {name:['Protėviai','Ancestors'],ico:'🍃',col:'rgba(120,80,30,.55)',t:[["sa18",["Amžinoji giminė","Eternal Bloodline"],"♾️",0,0,1,{"hp":0.12,"regen":0.3}],["sa17",["Aukuro ugnis","Altar Flame"],"🕯️",0,2,3,{"killHeal":0.005}],["sa16",["Dūmų šydas","Smoke Veil"],"🌫️",1,0,3,{"dodge":0.01}],["sa15",["Šaltinio gaiva","Spring Water"],"⛲",1,2,5,{"regen":0.1}],["sa14",["Kailio apdaras","Fur Mantle"],"🧥",2,1,5,{"def":0.03}],["sa13",["Gentainių jėga","Strength of the Tribe"],"💪",3,1,5,{"hp":0.02}],["sa12",["Protėvių sargas","Ancestral Guardian"],"🗿",4,0,1,{"hp":0.12,"def":0.12}],["sa11",["Giminės kraujas","Bloodline"],"🩸",4,2,1,{"lifesteal":0.01,"killHeal":0.01}],["sa10",["Rasos lašai","Dewdrops"],"💧",5,0,2,{"regen":0.2}],["sa9",["Akmens dvasia","Stone Spirit"],"⛰️",5,2,3,{"def":0.05}],["sa8",["Erškėčių kerai","Thorn Hex"],"🌹",6,1,3,{"thorns":0.06}],["sa7",["Kalnų valia","Will of the Mountain"],"⛰️",7,1,3,{"hp":0.025}],["sa6",["Šventasis ąžuolas","Sacred Oak"],"🌲",8,0,1,{"hp":0.06,"def":0.1}],["sa5",["Protėvių šauksmas","Call of the Ancestors"],"📯",8,2,1,{"killHeal":0.015}],["sa4",["Dvasios apsauga","Spirit Ward"],"🛡️",9,1,3,{"dodge":0.01}],["sa3",["Gydančios žolės","Healing Herbs"],"🌿",10,0,3,{"regen":0.15}],["sa2",["Medžio žievė","Tree Bark"],"🌳",10,2,5,{"def":0.03}],["sa1",["Protėvių oda","Ancestral Hide"],"🐻",11,1,5,{"hp":0.02}]]},
   {name:['Dvasios','Spirits'],ico:'👻',col:'rgba(70,40,120,.55)',t:[["sp18",["Didysis šamanas","Great Shaman"],"👹",0,0,1,{"skillDmg":0.2,"skillCd":0.08}],["sp17",["Dvasių srovė","Spirit Stream"],"🌊",0,2,3,{"mp":0.04}],["sp16",["Toli girdintis","Far Hearing"],"👂",1,0,3,{"range":0.3}],["sp15",["Sapnų šauklys","Dreamcaller"],"💤",1,2,5,{"skillCd":0.02}],["sp14",["Vėlių kelias","Path of Souls"],"🛤️",2,1,5,{"skillCost":0.03}],["sp13",["Kerų galia","Hex Power"],"🔮",3,1,5,{"skillDmg":0.03}],["sp12",["Dvasių pasaulis","Spirit Realm"],"🌌",4,0,1,{"skillDmg":0.3,"aoe":0.5}],["sp11",["Transas","Trance"],"🌀",4,2,1,{"skillDmg":0.12,"skillCost":0.05}],["sp10",["Dvasių ryšys","Spirit Bond"],"🤝",5,0,2,{"mp":0.04}],["sp9",["Vėlių balsai","Voices of Souls"],"🗣️",5,2,3,{"skillDmg":0.04}],["sp8",["Būgno ritmas","Drum Rhythm"],"🥁",6,1,3,{"skillCd":0.03}],["sp7",["Sapnų kelias","Dream Walk"],"🌙",7,1,3,{"range":0.3}],["sp6",["Vilko dvasia","Wolf Spirit"],"🐺",8,0,1,{"move":0.05,"atkSpd":0.05}],["sp5",["Totemų meistras","Totem Master"],"🗿",8,2,1,{"skillDmg":0.1}],["sp4",["Dvasių greitis","Spirit Haste"],"⏱️",9,1,3,{"skillCd":0.02}],["sp3",["Ramus protas","Calm Mind"],"🧘",10,0,3,{"skillCost":0.03}],["sp2",["Manos šaltinis","Mana Well"],"💧",10,2,5,{"mp":0.03}],["sp1",["Dvasių šnabždesys","Spirit Whisper"],"👻",11,1,5,{"skillDmg":0.03}]]}];
 const ROW_REQ=4;
-function talentSum(){const T={};for(const k in EFF)T[k]=0;if(!P||!P.tal)return T;for(const tree of TAL[P.cls])for(const t of tree.t){const r=P.tal[t[0]]||0;if(r)for(const k in t[6])T[k]+=t[6][k]*r;}if(P.gtal)for(const t of GODTAL)for(const k in t[4]){const r=P.gtal[t[0]]||0;if(r)T[k]=(T[k]||0)+t[4][k]*r;}return T;}
+function talentSum(){const T={};for(const k in EFF)T[k]=0;if(!P||!P.tal)return T;for(const tree of TAL[P.cls])for(const t of tree.t){const r=P.tal[t[0]]||0;if(r)for(const k in t[6])T[k]+=t[6][k]*r;}if(P.gtal)for(const t of GODTAL)for(const k in t[4]){const r=P.gtal[t[0]]||0;if(r)T[k]=(T[k]||0)+t[4][k]*r;}if(P.atal)for(const t of AS_TAL.t)for(const k in t[6]){const r=P.atal[t[0]]||0;if(r)T[k]=(T[k]||0)+t[6][k]*r;}return T;}
 const GODTAL=[["gt1",["Dievo jėga","Divine Strength"],"💪",5,{"dmg":0.02}],["gt2",["Dievo gynyba","Divine Defense"],"🛡️",5,{"def":0.02}],["gt3",["Dievo gyvybė","Divine Vitality"],"❤️",5,{"hp":0.04}],["gt4",["Dievo mana","Divine Mana"],"💧",5,{"mp":0.04}],["gt5",["Dievo kerštas","Divine Vengeance"],"🗡️",3,{"critDmg":0.03}],["gt6",["Dievo taiklumas","Divine Precision"],"🎯",3,{"crit":0.01}],["gt7",["Dievo atsparumas","Divine Evasion"],"💨",3,{"dodge":0.01}],["gt8",["Dievo atsigavimas","Divine Recovery"],"🌿",3,{"regen":0.06}],
   // 2026-12-26: žaidėjai greitai pasiekdavo GTAL_CAP ir papildomi gd-boso/sunkios užduoties taškai
   // tiesiog nebebūdavo duodami (žr. gtalCanGrant). Pridėti 4 nauji talentai - daugiau vietos taškams.
@@ -1289,11 +1292,49 @@ const GTAL_CAP=GODTAL.reduce((s,t)=>s+t[3],0);
 function gtalSpent(){return GODTAL.reduce((s,t)=>s+((P&&P.gtal&&P.gtal[t[0]])||0),0);}
 function gtalCanGrant(){return!P||gtalSpent()+(P.gtp|0)<GTAL_CAP;}
 function gTalBtn(){const b=$i('bGTal');if(b)b.classList.toggle('hidden',!(P&&P.god));}
+/* Aušros Sosto talentų medis (pridėta 2026-12-29, žaidėjo prašymu: nuo 400 lygio – visiškai naujas,
+   gražus medis, tokio pat stiliaus kaip ir pagrindiniai klasių medžiai (TAL), o ne silpnas GODTAL
+   stiliaus plokščias tinklelis. Tai VIENAS bendras medis visoms klasėms (kaip ir GODTAL), bet su
+   tikru "šakos" išdėstymu (eilutė/stulpelis, atsirakinama išleidus taškų kaip ir TAL medžiuose).
+   Eilutė/stulpelis/didžiausias rangas čia TYČIA nukopijuoti nuo riterio "Ginklų meistrystės" medžio
+   (jau patikrintas, veikiantis išdėstymas), kad vizualiai ir mechaniškai atrodytų identiškai gerai. */
+const AS_TAL={name:['Aušros talentai','Dawn Talents'],ico:'🌅',col:'rgba(94,58,16,.55)',t:[
+  ["at1",["Aušrinės palaima","Aušrinė's Blessing"],"🌅",0,0,1,{"dmg":0.18,"critDmg":0.15}],
+  ["at2",["Žvaigždžių ašmenys","Starblade Edge"],"⭐",0,2,3,{"critDmg":0.12}],
+  ["at3",["Sosto galia","Power of the Throne"],"👑",1,0,3,{"dmg":0.025}],
+  ["at4",["Aušros kraujas","Blood of Dawn"],"🩸",1,2,5,{"lifesteal":0.006}],
+  ["at5",["Tiksli žvaigždė","The Precise Star"],"🎯",2,1,5,{"crit":0.012}],
+  ["at6",["Sostų palikuonis","Heir of Thrones"],"⚔️",3,1,5,{"dmg":0.025}],
+  ["at7",["Amžinoji Aušra","Eternal Dawn"],"🌄",4,0,1,{"dmg":0.22,"crit":0.05}],
+  ["at8",["Dangaus griausmas","Thunder of the Heavens"],"⛈️",4,2,3,{"skillDmg":0.13,"aoe":0.2}],
+  ["at9",["Amžina šviesa","Eternal Light"],"✨",5,0,2,{"regen":0.18}],
+  ["at10",["Sargo žvilgsnis","The Guardian's Gaze"],"👁️",5,2,3,{"crit":0.022}],
+  ["at11",["Žarijų ritmas","Rhythm of Embers"],"🥁",6,1,3,{"atkSpd":0.033}],
+  ["at12",["Sosto rūstybė","Wrath of the Throne"],"🔨",7,1,3,{"dmg":0.033}],
+  ["at13",["Mirtinas aušros smūgis","Dawn's Death Blow"],"☠️",8,0,1,{"critDmg":0.55}],
+  ["at14",["Sosto magija","Magic of the Throne"],"🔮",8,2,3,{"skillDmg":0.11}],
+  ["at15",["Greita ranka iš aušros","Dawn's Quick Hand"],"✋",9,1,5,{"lifesteal":0.0035}],
+  ["at16",["Aušros troškulys","Dawn's Thirst"],"🩸",10,0,3,{"lifesteal":0.011}],
+  ["at17",["Sunkūs aušros smūgiai","Dawn's Heavy Blows"],"💥",10,2,5,{"crit":0.011}],
+  ["at18",["Aštrūs aušros ašmenys","Dawn's Sharpened Blades"],"🗡️",11,1,5,{"dmg":0.022}]]};
+const ATAL_CAP=AS_TAL.t.reduce((s,t)=>s+t[5],0);
+function atalSpent(){return AS_TAL.t.reduce((s,t)=>s+((P&&P.atal&&P.atal[t[0]])||0),0);}
+function atalCanGrant(){return!P||atalSpent()+(P.atp|0)<ATAL_CAP;}
+function aRowOpen(t){return atalSpent()>=rowNeed(AS_TAL,t[3]);}
+function aTalBtn(){const b=$i('bATal');if(b)b.classList.toggle('hidden',!(P&&P.lvl>=400));}
 function refreshGTal(){if(!P||$i('panelGTal').classList.contains('hidden'))return;const pts=P.gtp|0;
   let h=`<h2>☀ ${tr('Dievų talentai','Divine Talents')} <button class="x" data-close="panelGTal">×</button></h2><div class="qbox">${tr('Silpni, bet verti – kiekvienas taškas pelnytas Dievų zonoje.','Weak but earned – every point won in the Realm of the Gods.')} · <b>${tr('Taškai','Points')}: ${pts}</b></div><div class="tgrid" style="grid-template-columns:repeat(4,56px);grid-template-rows:repeat(${Math.ceil(GODTAL.length/4)},64px)">`;
   GODTAL.forEach((t,j)=>{const r=P.gtal[t[0]]||0,cls=['tal'];if(r>=t[3])cls.push('max');else if(pts>0)cls.push('avail');
     h+=`<div class="${cls.join(' ')}" data-gt="${j}" data-tip="${encodeURIComponent(tx(t[1])+' · '+r+'/'+t[3])}">${t[2]}<div style="font-size:9px">${r}/${t[3]}</div></div>`;});
   h+='</div>';$i('panelGTal').innerHTML=h;}
+function refreshATal(){if(!P||$i('panelATal').classList.contains('hidden'))return;const tree=AS_TAL,sp=atalSpent();
+  let h=`<h2>🌅 ${tr('Aušros talentai','Dawn Talents')} <button class="x" data-close="panelATal">×</button></h2><div class="qbox">${tr('Nuo 400 lygio – kiekvienas lygis nuo 401 duoda po 1 naują tašką.','From level 400 – every level from 401 grants 1 new point.')}</div>`;
+  h+=`<div class="tree" style="--tc:${tree.col}"><h3>${tree.ico} ${tx(tree.name)}</h3><div class="sp">${tr('Išleista','Spent')}: ${sp}/${ATAL_CAP}</div><div class="tgrid">`;
+  tree.t.forEach((t,j)=>{const r=P.atal[t[0]]||0,open=aRowOpen(t),cls=['tal'];if(open)cls.push('open');if(r>=t[5])cls.push('max');else if(open&&P.atp>0)cls.push('avail');
+    h+=`<div class="${cls.join(' ')}" data-at="${j}" style="grid-row:${t[3]+1};grid-column:${t[4]+1}">${t[2]}<span class="rk">${r}/${t[5]}</span></div>`;});
+  h+=`</div></div><div class="talfoot"><span>${tr('Laisvi Aušros taškai','Dawn points available')}: <b style="color:#ffb366;font-size:16px">${P.atp|0}</b></span></div>
+  <div class="hint">${tr('Kairys pelės mygtukas – išmokti. Kiekviena eilė atsirakina išleidus 4 taškus šiame medyje.','Left click to learn. Each row unlocks after spending 4 points in this tree.')}</div>`;
+  $i('panelATal').innerHTML=h;}
 
 function talCap(cls){let s=0;for(const tree of TAL[cls]||[])for(const t of tree.t)s+=t[5];return s;}
 function treeSpent(tree){return tree.t.reduce((s,t)=>s+(P.tal[t[0]]||0),0);}
@@ -2135,7 +2176,7 @@ const need=L=>Math.floor(35*L*L+65*L);
 function newPlayer(name,cls){const c=CLASSES[cls];const p={name,cls,lvl:1,xp:0,pts:0,tp:0,tal:{},str:c.str,agi:c.agi,vit:c.vit,ene:c.ene,hp:1,mp:1,gold:100,potHP:3,potMP:1,inv:new Array(40).fill(null),eq:{weapon:null,helm:null,armor:null,pants:null,gloves:null,boots:null,ring1:null,amulet:null,waist:null,ring2:null},quest:null,qdone:[],letters:[0,0,0,0,0,0,0,0],lround:0,side:{},skills:[SKILLS[cls][0].id],rmb:0,gift1:1,gift2:1,craft:craftDefault(),tools:{},toolOn:null,nodeCd:{}};
   const w=makeItem('weapon',0,cls);w.starter=true;p.eq.weapon=w;return p;}
 function initRuntime(){ALLIES.length=0;Object.assign(P,{slowT:0,dotT:0,hotT:0,x:START.x,y:START.y,path:[],target:null,atkCd:0,potCd:0,face:1,walk:0,walking:false,atkAnim:0,dead:false,deadT:0,repathT:0,regenT:0,flash:0});
-  if(!P.tal)P.tal={};if(P.tp==null)P.tp=0;{const _spentTal=TAL[P.cls]?TAL[P.cls].reduce((s,tree)=>s+tree.t.reduce((s2,t)=>s2+(P.tal[t[0]]||0),0),0):0,_cap=talCap(P.cls);if(_spentTal+(P.tp|0)>_cap)P.tp=Math.max(0,_cap-_spentTal);}if(!P.gtal)P.gtal={};if(P.gtp==null)P.gtp=0;if(!P.gtpMig){P.gtpMig=1;try{const doneGd=GQUESTS.filter(q=>q.gd&&P.qdone&&P.qdone.includes(q.id)).length;if(doneGd)P.gtp=(P.gtp|0)+doneGd;}catch(e){}}if(!P.gdrec)P.gdrec={};if(!P.dgTierU)P.dgTierU={};if(P.dgLvl2)for(const k in P.dgLvl2)if(P.dgLvl2[k]&&(P.dgTierU[k]||1)<2)P.dgTierU[k]=2;try{for(const it of P.inv.concat(Object.values(P.eq)))addSock(it);}catch(e){}P.potHP2|=0;P.potMP2|=0;if(!P.qdone)P.qdone=[];if(!P.side)P.side={};if(P.mats){for(const k in P.mats)if(P.mats[k]>0)addMat(k,P.mats[k]);P.mats=null;}if(!P.skills)P.skills=[SKILLS[P.cls][0].id];if(P.rmb==null)P.rmb=0;P.cds={};P.buffs={};P.pendingSkill=null;rains.length=0;if(!P.letters)P.letters=[0,0,0,0,0,0,0,0];if(P.lround==null)P.lround=0;for(const k of JEWEL_SLOTS)if(P.eq[k]===undefined)P.eq[k]=null;letterRound=-1;
+  if(!P.tal)P.tal={};if(P.tp==null)P.tp=0;{const _spentTal=TAL[P.cls]?TAL[P.cls].reduce((s,tree)=>s+tree.t.reduce((s2,t)=>s2+(P.tal[t[0]]||0),0),0):0,_cap=talCap(P.cls);if(_spentTal+(P.tp|0)>_cap)P.tp=Math.max(0,_cap-_spentTal);}if(!P.gtal)P.gtal={};if(P.gtp==null)P.gtp=0;if(!P.gtpMig){P.gtpMig=1;try{const doneGd=GQUESTS.filter(q=>q.gd&&P.qdone&&P.qdone.includes(q.id)).length;if(doneGd)P.gtp=(P.gtp|0)+doneGd;}catch(e){}}if(!P.atal)P.atal={};if(P.atp==null)P.atp=0;{const _spA=atalSpent();if(_spA+(P.atp|0)>ATAL_CAP)P.atp=Math.max(0,ATAL_CAP-_spA);}if(!P.gdrec)P.gdrec={};if(!P.dgTierU)P.dgTierU={};if(P.dgLvl2)for(const k in P.dgLvl2)if(P.dgLvl2[k]&&(P.dgTierU[k]||1)<2)P.dgTierU[k]=2;try{for(const it of P.inv.concat(Object.values(P.eq)))addSock(it);}catch(e){}P.potHP2|=0;P.potMP2|=0;if(!P.qdone)P.qdone=[];if(!P.side)P.side={};if(P.mats){for(const k in P.mats)if(P.mats[k]>0)addMat(k,P.mats[k]);P.mats=null;}if(!P.skills)P.skills=[SKILLS[P.cls][0].id];if(P.rmb==null)P.rmb=0;P.cds={};P.buffs={};P.pendingSkill=null;rains.length=0;if(!P.letters)P.letters=[0,0,0,0,0,0,0,0];if(P.lround==null)P.lround=0;for(const k of JEWEL_SLOTS)if(P.eq[k]===undefined)P.eq[k]=null;letterRound=-1;
   if(!P.craft)P.craft=craftDefault();else for(const k of CRAFT_SKILLS)if(!P.craft[k])P.craft[k]={lvl:1,xp:0};
   if(!P.tools)P.tools={};if(P.toolOn===undefined)P.toolOn=null;if(!P.nodeCd)P.nodeCd={};P.harvest=null;
   try{invNorm();}catch(e){}S=stats();P.hp=Math.min(P.hp>1?P.hp:S.maxHp,S.maxHp);P.mp=Math.min(P.mp>1?P.mp:S.maxMp,S.maxMp);}
@@ -2336,11 +2377,12 @@ function killMonster(m){if(m.dummy){m.hp=m.maxHp;m.dead=false;return;}if(m.arena
   else if(m.elite)log(tr('Nugalėtas elitinis priešas: ','Elite enemy slain: ')+tx(m.t.name),'#ffcf4a');
   if(m.t.boss){const bn=tx(m.t.name);banner(bn+tr(' nugalėtas!',' is defeated!'),m.type==='boss'?tr(P.name+' tapo legenda',P.name+' has become a legend'):tr('Laimikis jūsų!','The spoils are yours!'),'#ff9a6a');log(bn+tr(' nugalėtas!',' is defeated!'),'#ff9a6a');}}
 function gainXp(v){v=Math.round(v*1.725*(P.buffs&&P.buffs.lxp?1+P.buffs.lxp.v:1)*(P.buffs&&P.buffs.gapple?1+P.buffs.gapple.v:1)*(P.buffs&&P.buffs.gxp?1+P.buffs.gxp.v:1)*(P.buffs&&P.buffs.cxp?1+P.buffs.cxp.v:1));P.xp+=v;floatText(P.x,P.y,'+'+v+' XP','#c99bff',12);
-  while(P.xp>=need(P.lvl)&&P.lvl<400){P.xp-=need(P.lvl);P.lvl++;P.pts+=5;
+  while(P.xp>=need(P.lvl)&&P.lvl<500){P.xp-=need(P.lvl);P.lvl++;P.pts+=5;
     let gotTp=false;{const spentTal=TAL[P.cls]?TAL[P.cls].reduce((s,tree)=>s+tree.t.reduce((s2,t)=>s2+(P.tal[t[0]]||0),0),0):0;if(spentTal+(P.tp|0)<talCap(P.cls)){P.tp++;gotTp=true;}}
+    let gotAtp=false;if(P.lvl>400&&atalCanGrant()){P.atp=(P.atp|0)+1;gotAtp=true;aTalBtn();}
     renderSkillBar();{const nx=SKILLS[P.cls].find(k=>k.lvl===P.lvl);if(nx&&!knows(nx.id))log(tr(`Naujas įgūdis prieinamas pas mokytoją Algirdą: ${tx(nx.name)}`,`New skill available from Algirdas the Trainer: ${tx(nx.name)}`),'#f0d48a');}S=stats();P.hp=S.maxHp;P.mp=S.maxMp;
     effects.push({type:'levelup',x:P.x,y:P.y,t:0,dur:1.4});sfx('levelup');banner(tr('Lygis ','Level ')+P.lvl+'!',gotTp?(TOUCH?tr('+5 statistikos taškai ir +1 talento taškas – bakstelėkite mygtukus ekrane','+5 stat points and +1 talent point – tap the buttons on screen'):tr('+5 statistikos taškai (C) ir +1 talento taškas (T)','+5 stat points (C) and +1 talent point (T)')):(TOUCH?tr('+5 statistikos taškai – bakstelėkite mygtuką ekrane. Talentai jau išmokti iki galo.','+5 stat points – tap the button on screen. Talents are already fully learned.'):tr('+5 statistikos taškai (C). Talentai jau išmokti iki galo.','+5 stat points (C). Talents are already fully learned.')));
-    log(tr(`Pasiekėte ${P.lvl} lygį!`,`You reached level ${P.lvl}!`),'#f0d48a');if(supLv(P.lvl)&&!(P.supN||[]).includes(P.lvl)){P.supN=(P.supN||[]).concat(P.lvl);P.supQ=P.lvl;P.supQT=Date.now();}
+    log(tr(`Pasiekėte ${P.lvl} lygį!`,`You reached level ${P.lvl}!`),'#f0d48a');if(gotAtp)log(tr('🌅 +1 Aušros talento taškas!','🌅 +1 Dawn talent point!'),'#ffb366');if(supLv(P.lvl)&&!(P.supN||[]).includes(P.lvl)){P.supN=(P.supN||[]).concat(P.lvl);P.supQ=P.lvl;P.supQT=Date.now();}
     if(P.lvl===3)setTimeout(()=>{banner('📅 '+tr('Nauja: dienos iššūkiai!','New: daily challenges!'),tr('Nuo dabar kairėje matysi dienos ir savaitės iššūkius – įvykdyk juos papildomam auksui ir patirčiai.',"From now on you'll see daily and weekly challenges on the left – complete them for bonus gold and experience."),'#ffd86a');},1800);
     save();}
   refreshChar();refreshTal();refreshQuest();}
@@ -5592,7 +5634,7 @@ function updateHUD(){$i('hpFill').style.height=(109*Math.max(0,P.hp)/S.maxHp)+'%
   $i('cntQ').textContent=P.potHP;$i('cntW').textContent=P.potMP;{const a=P.potHP2|0,b=P.potMP2|0;$i('cntQ').textContent=a?a+'★'+(P.potHP?' '+P.potHP:''):P.potHP;$i('cntW').textContent=b?b+'★'+(P.potMP?' '+P.potMP:''):P.potMP;$i('slotQ').classList.toggle('big2',a>0);$i('slotW').classList.toggle('big2',b>0);}updateSkillBar();if(TOUCH)updTPad();
   const n=need(P.lvl);$i('xpFill').style.width=(100*P.xp/n)+'%';{const pc=(100*P.xp/n).toFixed(1),xb=$i('xpbar');$i('xpTxt').textContent=TOUCH?(xb&&xb.clientWidth&&xb.clientWidth<300?`${tr('Lygis','Lvl')} ${P.lvl} · ${pc}%`:`${tr('Lygis','Lvl')} ${P.lvl} · ${P.xp} / ${n} XP (${pc}%)`):`${P.xp} / ${n} XP (${pc}%)`;}
   $i('lvl').textContent=`${P.name} · ${tx(CLASSES[P.cls].name)} · ${tr('lygis','level')} ${P.lvl}`;
-  $i('dotC').classList.toggle('hidden',!P.pts);$i('dotT').classList.toggle('hidden',!P.tp);$i('dotG').classList.toggle('hidden',!(P.god&&P.gtp));updatePtsBar();
+  $i('dotC').classList.toggle('hidden',!P.pts);$i('dotT').classList.toggle('hidden',!P.tp);$i('dotG').classList.toggle('hidden',!(P.god&&P.gtp));$i('dotA').classList.toggle('hidden',!(P.lvl>=400&&P.atp));updatePtsBar();
   let b=null;for(const m of monsters){if(m.t.boss&&!m.dead&&dist(m.x,m.y,P.x,P.y)<14){b=m;break;}}const near=!!b;$i('bossbar').classList.toggle('hidden',!near);if(near&&$i('bossName').textContent!==tx(b.t.name))$i('bossName').textContent=tx(b.t.name);if(near){$i('bossFill').style.width=(100*b.hp/b.maxHp)+'%';$i('bossHpN').textContent=fmtG(Math.max(0,b.hp))+' / '+fmtG(b.maxHp);BOSS_CUR=b;}else if(!$i('bossDrop').classList.contains('hidden')){$i('bossDrop').classList.add('hidden');}}
 let BOSS_CUR=null;
 function bossDropText(type){const d=BOSS_DROP_INFO[type];return d||BOSS_DROP_INFO._default;}
@@ -6963,11 +7005,12 @@ function findSpotTown(x,y,pred){for(let r=0;r<20;r++)for(let dy=-r;dy<=r;dy++)fo
     NPCS.push({name:['Sniego senis','Snowman'],role:['Paslėpta dovana','Hidden gift'],x:h.x,y:h.y,shop:'snowman',snow:true,si:i,priv:()=>!(P&&P.xmasSnow&&P.xmasSnow[i])});});})();
 function openXmasTree(n){if(P.xmasGift2026){n.say={txt:tr('Linksmų švenčių! Šių metų dovaną jau atsiėmei.','Happy holidays! You already claimed this year\'s gift.'),t:0};n.sayT=5;return;}
   P.xmasGift2026=1;const v=Math.max(1,Math.round(need(P.lvl)*.5));P.xp+=v;floatText(P.x,P.y,'+'+v+' XP','#8aff9c',14);
-  while(P.xp>=need(P.lvl)&&P.lvl<400){P.xp-=need(P.lvl);P.lvl++;P.pts+=5;
+  while(P.xp>=need(P.lvl)&&P.lvl<500){P.xp-=need(P.lvl);P.lvl++;P.pts+=5;
     let gotTp=false;{const spentTal=TAL[P.cls]?TAL[P.cls].reduce((s,tree)=>s+tree.t.reduce((s2,t)=>s2+(P.tal[t[0]]||0),0),0):0;if(spentTal+(P.tp|0)<talCap(P.cls)){P.tp++;gotTp=true;}}
+    let gotAtp=false;if(P.lvl>400&&atalCanGrant()){P.atp=(P.atp|0)+1;gotAtp=true;aTalBtn();}
     renderSkillBar();{const nx=SKILLS[P.cls].find(k=>k.lvl===P.lvl);if(nx&&!knows(nx.id))log(tr(`Naujas įgūdis prieinamas pas mokytoją Algirdą: ${tx(nx.name)}`,`New skill available from Algirdas the Trainer: ${tx(nx.name)}`),'#f0d48a');}S=stats();P.hp=S.maxHp;P.mp=S.maxMp;
     effects.push({type:'levelup',x:P.x,y:P.y,t:0,dur:1.4});sfx('levelup');banner(tr('Lygis ','Level ')+P.lvl+'!',gotTp?(TOUCH?tr('+5 statistikos taškai ir +1 talento taškas – bakstelėkite mygtukus ekrane','+5 stat points and +1 talent point – tap the buttons on screen'):tr('+5 statistikos taškai (C) ir +1 talento taškas (T)','+5 stat points (C) and +1 talent point (T)')):(TOUCH?tr('+5 statistikos taškai – bakstelėkite mygtuką ekrane. Talentai jau išmokti iki galo.','+5 stat points – tap the button on screen. Talents are already fully learned.'):tr('+5 statistikos taškai (C). Talentai jau išmokti iki galo.','+5 stat points (C). Talents are already fully learned.')));
-    log(tr(`Pasiekėte ${P.lvl} lygį!`,`You reached level ${P.lvl}!`),'#f0d48a');if(supLv(P.lvl)&&!(P.supN||[]).includes(P.lvl)){P.supN=(P.supN||[]).concat(P.lvl);P.supQ=P.lvl;P.supQT=Date.now();}
+    log(tr(`Pasiekėte ${P.lvl} lygį!`,`You reached level ${P.lvl}!`),'#f0d48a');if(gotAtp)log(tr('🌅 +1 Aušros talento taškas!','🌅 +1 Dawn talent point!'),'#ffb366');if(supLv(P.lvl)&&!(P.supN||[]).includes(P.lvl)){P.supN=(P.supN||[]).concat(P.lvl);P.supQ=P.lvl;P.supQT=Date.now();}
     save();}
   refreshChar();refreshTal();refreshQuest();
   if(!P.buffs)P.buffs={};P.buffs.gxp={t:3600,v:.25,max:3600,ico:'🎄',loot:1};S=stats();
@@ -8341,6 +8384,7 @@ addEventListener('keydown',e=>{if(P&&e.key==='Enter'&&e.target.id!=='chatIn'&&e.
   if(k==='p'){$i('panelAch').classList.toggle('hidden');refreshAch();}
   else if(k==='k'){$i('panelLore').classList.toggle('hidden');refreshLore();}
   else if(k==='y'&&P.god){$i('panelGTal').classList.toggle('hidden');refreshGTal();}
+  else if(k==='x'&&P.lvl>=400){$i('panelATal').classList.toggle('hidden');refreshATal();}
   else if(k==='l'||k==='j'){toggleQL();}
   else if(k==='r'){$i('panelRank').classList.toggle('hidden');refreshRank();}
   else if(k==='c')toggle(pChar);else if(k==='i'||k==='v')toggle(pInv);else if(k==='t'||k==='n')toggle(pTal);else if(k==='h')$i('help').classList.toggle('hidden');
@@ -8350,7 +8394,7 @@ addEventListener('keydown',e=>{if(P&&e.key==='Enter'&&e.target.id!=='chatIn'&&e.
   else if(k==='m'){toggleFullMap();}
   else if(k==='g')toggleBoar();else if(k==='b')startRecall();else if(k==='q')usePotion('hp');else if(k==='w')usePotion('mp');
   else if(k===' '){e.preventDefault();let best=null,bd=4;for(const g of ground){const d=dist(g.x,g.y,P.x,P.y);if(d<bd){bd=d;best=g;}}if(best){P.target={kind:'item',g:best};P.path=findPath(P.x,P.y,best.x,best.y);}}
-  else if(k==='escape'){const anyOpen=!!shopOpen||[...document.querySelectorAll('.panel')].some(p=>!p.classList.contains('hidden'));if(!anyOpen&&!document.fullscreenElement){askExit();return;}for(const id of['panelChar','panelInv','panelTal','panelRank','panelAch','panelLore','panelGTal','panelQL','panelSnd','panelMap','help','confirm'])$i(id).classList.add('hidden');pending=null;closeShop();selScroll=null;}});
+  else if(k==='escape'){const anyOpen=!!shopOpen||[...document.querySelectorAll('.panel')].some(p=>!p.classList.contains('hidden'));if(!anyOpen&&!document.fullscreenElement){askExit();return;}for(const id of['panelChar','panelInv','panelTal','panelRank','panelAch','panelLore','panelGTal','panelATal','panelQL','panelSnd','panelMap','help','confirm'])$i(id).classList.add('hidden');pending=null;closeShop();selScroll=null;}});
 $i('skillbar').addEventListener('click',e=>{const c=e.target.closest('[data-sk]');if(!c)return;if(Date.now()-lastTouch<900){castAuto(+c.dataset.sk);return;}P.rmb=+c.dataset.sk;renderSkillBar();log(tr('Dešiniam pelės mygtukui priskirta: ','Right mouse button: ')+tx(SKILLS[P.cls][P.rmb].name),'#cdbb95');save();});
 $i('skillbar').addEventListener('mousemove',e=>{const c=e.target.closest('[data-sk]');if(!c){hideTip();return;}showTip(skillTip(SKILLS[P.cls][+c.dataset.sk])+`<div class="sub2" style="margin-top:4px">${tr('Spauskite – priskirti dešiniam pelės mygtukui','Click – bind to right mouse button')}</div>`,e);});
 $i('skillbar').addEventListener('mouseleave',hideTip);
@@ -8380,6 +8424,16 @@ $i('panelGTal').addEventListener('mousemove',e=>{const c=e.target.closest('[data
   if(r<t[3])h+=`<div style="margin-top:4px;color:#9cff9c">${r>0?tr('Kitas rangas','Next rank'):tr('Išmokus','When learned')}: ${effText(t[4],r+1)}</div>`;
   showTip(h,e);});
 $i('panelGTal').addEventListener('mouseleave',hideTip);
+$i('bATal').onclick=()=>{$i('panelATal').classList.toggle('hidden');refreshATal();};
+$i('panelATal').addEventListener('click',e=>{const c=e.target.closest('[data-at]');if(!c)return;const t=AS_TAL.t[+c.dataset.at],r=P.atal[t[0]]||0;
+  if((P.atp|0)<=0||r>=t[5]||!aRowOpen(t))return;P.atal[t[0]]=r+1;P.atp--;S=stats();refreshATal();refreshChar();save();});
+$i('panelATal').addEventListener('mousemove',e=>{const c=e.target.closest('[data-at]');if(!c){hideTip();return;}const t=AS_TAL.t[+c.dataset.at],r=P.atal[t[0]]||0;
+  let h=`<div style="font-weight:700;font-size:14px;color:#ffb366">${t[2]} ${tx(t[1])}</div><div class="sub2">${tr('Rangas','Rank')} ${r}/${t[5]}</div>`;
+  if(r>0)h+=`<div style="margin-top:4px">${effText(t[6],r)}</div>`;
+  if(r<t[5])h+=`<div style="margin-top:4px;color:#9cff9c">${r>0?tr('Kitas rangas','Next rank'):tr('Išmokus','When learned')}: ${effText(t[6],r+1)}</div>`;
+  if(!aRowOpen(t))h+=`<div class="sub2" style="color:#ff8a7a;margin-top:4px">${tr('Reikia daugiau išleistų taškų šiame medyje','Needs more points spent in this tree')}</div>`;
+  showTip(h,e);});
+$i('panelATal').addEventListener('mouseleave',hideTip);
 $i('panelAch').addEventListener('mousemove',e=>{const c=e.target.closest('[data-ach]');if(!c){hideTip();return;}const a=ACH.find(x=>x[0]===c.dataset.ach);const on=P.ach&&P.ach[a[0]];showTip(`<div style="font-weight:700;color:${on?'#ffd86a':'#aaa'}">${a[1]} ${tx(a[2])}</div><div>${tx(a[3])}</div><div class="sub2">${on?tr('Gautas ','Earned ')+new Date(on).toLocaleDateString():tr('Dar negautas','Not earned yet')}</div>`,e);});$i('panelAch').addEventListener('mouseleave',hideTip);
 $i('panelLore').addEventListener('mousemove',e=>{const c=e.target.closest('[data-lore]');if(!c){hideTip();return;}const a=LORE.find(x=>x[0]===c.dataset.lore);const on=P.lore&&P.lore[a[0]];showTip(on?`<div style="font-weight:700;color:#ffd86a">${a[1]} ${tx(a[2])}</div><div>${tx(a[3])}</div>`:`<div style="font-weight:700;color:#aaa">${tr('Dar nesutikta','Not met yet')}</div>`,e);});$i('panelLore').addEventListener('mouseleave',hideTip);$i('bRank').onclick=()=>{$i('panelRank').classList.toggle('hidden');refreshRank();};$i('bInv').onclick=()=>toggle(pInv);$i('bTal').onclick=()=>toggle(pTal);$i('bHelp').onclick=()=>$i('help').classList.toggle('hidden');
 $i('bLang').onclick=()=>setLang(LANG==='lt'?'en':'lt');
@@ -8625,6 +8679,7 @@ document.querySelectorAll('[data-qcls]').forEach(c=>c.addEventListener('click',(
 $i('ptsStat').onclick=()=>{pChar.classList.remove('hidden');refreshChar();updatePtsBar();};
 $i('ptsTal').onclick=()=>{pTal.classList.remove('hidden');refreshTal();updatePtsBar();};
 $i('ptsGTal').onclick=()=>{$i('panelGTal').classList.remove('hidden');refreshGTal();updatePtsBar();};
+$i('ptsATal').onclick=()=>{$i('panelATal').classList.remove('hidden');refreshATal();updatePtsBar();};
 setInterval(()=>{if(P)updatePtsBar();else $i('ptsBar').classList.add('hidden');},400);
 $i('qContinue').onclick=()=>{const i=lastSlot();if(i<0)return;selSlot=i;playSlot();};
 $i('qAll').onclick=()=>{SLOTS_DATA=loadSlots();selSlot=SLOTS_DATA.findIndex(Boolean);showScreen('scrChars');renderSlots();};
@@ -8668,11 +8723,11 @@ async function renameHero(){if(!P)return;let n=prompt(tr('Naujas herojaus vardas
     releaseName(P.name);
   }
   P.name=n;save();refreshUI();log(tr('Vardas pakeistas: ','Name changed: ')+n,'#9cff9c');}
-function updatePtsBar(){if(!P)return;const a=$i('ptsStat'),b=$i('ptsTal'),g=$i('ptsGTal'),dm=$i('dotMenu');
-  const pc=pChar.classList.contains('hidden')&&P.pts>0,tc=pTal.classList.contains('hidden')&&P.tp>0&&P.lvl>=1,gc=!!P.god&&$i('panelGTal').classList.contains('hidden')&&(P.gtp|0)>0;
-  a.classList.toggle('on',pc);b.classList.toggle('on',tc);g.classList.toggle('on',gc);$i('ptsBar').classList.toggle('hidden',!(pc||tc||gc));if(dm)dm.classList.toggle('hidden',!(P.pts||P.tp||(P.god&&P.gtp)));
-  const at=`⬆ ${P.pts} ${tr(P.pts===1?'statistikos taškas':'statistikos taškai','stat point'+(P.pts===1?'':'s'))}`,bt=`✦ ${P.tp} ${tr(P.tp===1?'talento taškas':'talentų taškai','talent point'+(P.tp===1?'':'s'))}`,gt=`☀ ${P.gtp|0} ${tr((P.gtp|0)===1?'dievų talento taškas':'dievų talentų taškai','divine talent point'+((P.gtp|0)===1?'':'s'))}`;
-  if(a.textContent!==at)a.textContent=at;if(b.textContent!==bt)b.textContent=bt;if(g.textContent!==gt)g.textContent=gt;}
+function updatePtsBar(){if(!P)return;const a=$i('ptsStat'),b=$i('ptsTal'),g=$i('ptsGTal'),d=$i('ptsATal'),dm=$i('dotMenu');
+  const pc=pChar.classList.contains('hidden')&&P.pts>0,tc=pTal.classList.contains('hidden')&&P.tp>0&&P.lvl>=1,gc=!!P.god&&$i('panelGTal').classList.contains('hidden')&&(P.gtp|0)>0,dc=P.lvl>=400&&$i('panelATal').classList.contains('hidden')&&(P.atp|0)>0;
+  a.classList.toggle('on',pc);b.classList.toggle('on',tc);g.classList.toggle('on',gc);d.classList.toggle('on',dc);$i('ptsBar').classList.toggle('hidden',!(pc||tc||gc||dc));if(dm)dm.classList.toggle('hidden',!(P.pts||P.tp||(P.god&&P.gtp)||(P.lvl>=400&&P.atp)));
+  const at=`⬆ ${P.pts} ${tr(P.pts===1?'statistikos taškas':'statistikos taškai','stat point'+(P.pts===1?'':'s'))}`,bt=`✦ ${P.tp} ${tr(P.tp===1?'talento taškas':'talentų taškai','talent point'+(P.tp===1?'':'s'))}`,gt=`☀ ${P.gtp|0} ${tr((P.gtp|0)===1?'dievų talento taškas':'dievų talentų taškai','divine talent point'+((P.gtp|0)===1?'':'s'))}`,dt=`🌅 ${P.atp|0} ${tr((P.atp|0)===1?'Aušros taškas':'Aušros taškai','Dawn point'+((P.atp|0)===1?'':'s'))}`;
+  if(a.textContent!==at)a.textContent=at;if(b.textContent!==bt)b.textContent=bt;if(g.textContent!==gt)g.textContent=gt;if(d.textContent!==dt)d.textContent=dt;}
 function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
 const IOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const STANDALONE=!!(window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches));
@@ -9065,7 +9120,7 @@ if(String(P.name||'').toLowerCase().trim()==='mercutio'){grantPrem('zn_access');
 if(noLegend()){P.legend=0;P.superLegend=0;P.god=0;P.ng=0;P.lgPost2=1;P.slPost2=1;}$i('menu').classList.add('hidden');$i('chat').classList.remove('hidden');$i('hud').classList.remove('hidden');$i('miniwrap').classList.remove('hidden');
   if(P.isNew){P.x=CELL_START.x;P.y=CELL_START.y;if(P.eq.weapon){const wep=P.eq.weapon;wep.introWeapon=true;P.eq.weapon=null;ground.push({id:ITEMID++,item:wep,x:CELL_SWORD.x,y:CELL_SWORD.y,t:0,perm:true});}S=stats();}
   else if(typeof P.px==='number'&&typeof P.py==='number'&&walkable(P.px,P.py)&&!inArena(P.px,P.py)&&(P.px<WORLD||dunAt(P.px,P.py))){P.x=P.px;P.y=P.py;}
-  ensureGather();renderSkillBar();boarBtn();gTalBtn();setTimeout(personalGift,2500);lastZone=tx(zoneAt(P.x,P.y).name);setTimeout(adBreak,300);netStart();NET.last='';netPostLegend();legendList(placeLegendStatues);if(NET.on)$i('chat').classList.remove('hidden');
+  ensureGather();renderSkillBar();boarBtn();gTalBtn();aTalBtn();setTimeout(personalGift,2500);lastZone=tx(zoneAt(P.x,P.y).name);setTimeout(adBreak,300);netStart();NET.last='';netPostLegend();legendList(placeLegendStatues);if(NET.on)$i('chat').classList.remove('hidden');
   if(P.isNew){banner(tr('Pabudai...','You wake up...'),tr('Tamsus rūsys · rask išėjimą','A dark cellar · find the way out'));
     log(tr('Atsimerkei šaltame, drėgname rūsyje – rankos tuščios, ginklo nėra. Ant sienų kabo surūdiję grandinės, kampuose baltuoja mirusiųjų kaukolės.','You open your eyes in a cold, damp cellar – your hands are empty, your weapon is gone. Rusted chains hang from the walls, and the skulls of the dead lie pale in the corners.'),'#c9a45c');
     log(tr('Girdi tolimą balsą: „Velnias nusiaubė šį pasaulį. Tik tu gali mums padėti.“ Pasiimk netoliese gulintį ginklą ir eik koridoriumi link sulūžusių grotų.','A distant voice echoes: "The Devil has ravaged this world. Only you can help us." Pick up the weapon lying nearby and head down the corridor towards the broken bars.'),'#c9a45c');}
