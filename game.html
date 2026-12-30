@@ -8252,6 +8252,7 @@ function trackGoal(){const t=P.trackQ;if(!t)return null;const at=(n,l)=>{if(!n)r
   if(t.startsWith('side:')){const id=t.slice(5),q=SIDEQ[id],s=sideSt(id),n=sideNpc(id);if(!q||(s&&s.done)){P.trackQ=null;return null;}
     if(!s||sideReady(id))return at(n);
     if((q.bucket&&!q.noFill||q.fishing)&&qCount(id)<q.count){let best=null,bd=1e9;const L=layerOf(P.x,P.y);for(let y=Math.floor(P.y)-60;y<=P.y+60;y++)for(let x=Math.floor(P.x)-60;x<=P.x+60;x++){if(!inb(x,y)||tiles[I(x,y)]!==T_WATER)continue;const d=dist(x,y,P.x,P.y);if(d<bd&&layerOf(x,y)===L){bd=d;best={x:x+.5,y:y+.5};}}if(best){best.lbl=tr('Tvenkinys','Pond');return best;}}
+    if(q.target){const qdg=DUNGEONS.find(d=>d.boss===q.target);if(qdg&&(qdg.nz||qdg.gd||qdg.zn||qdg.as)){const g=dgBossGoal(q.target);if(g)return g;}}
     if(q.target&&MT[q.target]){let best=null,bd=1e9;for(const m of monsters){if(m.type!==q.target||m.arena||m.dead)continue;const h=hopTo(m.x,m.y);if(!h)continue;const d=dist(P.x,P.y,h.x,h.y);if(d<bd){bd=d;best=h;}}if(best){best.lbl=(best.hop?tr('Įėjimas','Entrance')+' → ':'')+tx(TNAME[q.target]||MT[q.target].name);return best;}}
     if(q.gather&&!q.hidden){let best=null,bd=1e9;for(const g of ground){if(g.item.kind!=='qitem'||g.item.q!==id)continue;const d=dist(P.x,P.y,g.x,g.y);if(d<bd){bd=d;best=g;}}if(best){const h=hopTo(best.x,best.y);if(h){h.lbl=tx(q.item);return h;}}}
     return null;}
