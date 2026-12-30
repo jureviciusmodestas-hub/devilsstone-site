@@ -3794,7 +3794,11 @@ const HERO_C=new Map();
 function heroKey(walking){const E=P.eq,sig=k=>{const it=E[k];return it?(it.kind[0]+(it.tier|0)+'.'+(it.plus|0)+(it.unique?'u':'')+(it.cls?it.cls[0]:'')):'-';};
   const wf=walking?Math.floor((((P.walk*WSPD)/(Math.PI*2))%1+1)%1*10):-1,idf=walking?0:Math.floor((time*5)%10),af=P.atkAnim>0?Math.min(3,Math.ceil(P.atkAnim/.25*3)):0,bl=(!walking&&(time%4.3)<.13)?1:0;
   const skf=P.cls==='knight'&&hasPrem('skin_auksinis')?'SA':P.cls==='wizard'&&hasPrem('skin_sesio')?'SB':'-';
-  return{key:[P.cls,P.face,P.mounted&&!P.dead?1:(RIDE?2:0),P.dead?1:0,P.god?1:0,S.set,skf,sig('weapon'),sig('helm'),sig('armor'),sig('pants'),sig('gloves'),sig('boots'),sig('amulet'),wf,idf,af,bl].join('|'),wf,idf,af,bl};}
+  /*PATAISYTA 2026-12-30: šis raktas anksčiau žymėjo tik "ar raitas" (1), bet NESKYRĖ mounto TIPO (žirgas/debesis) –
+    todėl jau nupieštas ir podėlyje (HERO_C) laikomas raito žaidėjo kadras likdavo panaudotas pakartotinai net
+    pakeitus mounto tipą (pvz. debesies mauntas likdavo nematomas kitiems žaidėjams, nes pakartotinai rodydavosi
+    senas, kito mounto tipo, kadras su ta pačia signatūra). Dabar debesies mauntas turi atskirą reikšmę (3).*/
+  return{key:[P.cls,P.face,P.mounted&&!P.dead?(P.mountKind==='cloud'?3:1):(RIDE?2:0),P.dead?1:0,P.god?1:0,S.set,skf,sig('weapon'),sig('helm'),sig('armor'),sig('pants'),sig('gloves'),sig('boots'),sig('amulet'),wf,idf,af,bl].join('|'),wf,idf,af,bl};}
 
 /* ===== Veikėjų piešimas v2: kontūras, šviesa, veidas ===== */
 const CH2={pcv:document.createElement('canvas'),scv:document.createElement('canvas'),W:150,H:175};CH2.p=CH2.pcv.getContext('2d');CH2.s=CH2.scv.getContext('2d');
