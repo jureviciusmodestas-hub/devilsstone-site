@@ -633,6 +633,191 @@ exports.reconcileNow = onRequest(
   }
 );
 
+// ---------------------------------------------------------------------------
+// Orders API embedded checkout (added 2026-12-30)
+//
+// The "Payment Link" + webhook/reconciliation flow above turned out to be
+// fundamentally unreliable for this account: PayPal's own Transaction Search
+// API (used by reconcileNow/reconcilePayments) returns zero results even for
+// a transaction that PayPal's own dashboard lists as completed — confirmed
+// 2026-12-30 with fresh, verified-correct API credentials (ruled out as a
+// credentials problem) and "Transaction search" shown as an enabled feature
+// on the app (ruled out as a feature-permission problem). That leaves this
+// as an account-level PayPal backend limitation outside this codebase's
+// control. The webhook path is separately confirmed dead (zero events ever
+// delivered — see the file header comment).
+//
+// This is the structural fix: instead of sending the buyer to a standalone
+// PayPal "Payment Link" page and hoping to hear back later (via a webhook
+// that never fires, or a search API that can't see the transaction), the
+// game opens PayPal's own JS SDK Buttons widget right where the buyer
+// already is. createOrder/captureOrder below are called directly by that
+// widget, and capture is synchronous: PayPal's response to the capture call
+// itself says whether the money moved, with no dependency on webhooks,
+// Transaction Search, or any later polling/reconciliation step.
+//
+// The old premCodes/codesByEmail/codesByName/redeem.html/getCode* path is
+// kept exactly as-is and still works as a fallback (e.g. buying on one
+// device, redeeming on another) — grantCode() below writes into the same
+// storage, it's just reached synchronously now instead of via reconciliation.
+// ---------------------------------------------------------------------------
+
+// Shared by both the old reconciliation path (above) and the new capture
+// path (below): stores a one-time code and indexes it by email/name when
+// known, for the getCodeByEmail/getCodeByName/redeemCode fallback. Returns
+// the code so the caller can ALSO hand it back directly for an instant
+// same-session grant.
+async function grantCode(itemId, { email, name, orderId, source }) {
+  const code = randomCode();
+  await db.ref("premCodes/" + code).set({
+    itemId,
+    used: false,
+    orderId: orderId || null,
+    source: source || "orders_api",
+    ts: admin.database.ServerValue.TIMESTAMP,
+  });
+  if (email) {
+    await db
+      .ref("codesByEmail/" + emailKey(email) + "/" + code)
+      .set({ itemId, ts: admin.database.ServerValue.TIMESTAMP });
+  }
+  if (name) {
+    await db
+      .ref("codesByName/" + nameKey(name) + "/" + code)
+      .set({ itemId, ts: admin.database.ServerValue.TIMESTAMP });
+  }
+  return code;
+}
+
+// POST /createOrder  { itemId }  -> { ok, id }
+//
+// The amount is looked up server-side from ITEM_PRICES_EUR — never trust a
+// price the client sends, or a player could edit the request and buy a
+// €5.99 item for €0.01.
+exports.createOrder = onRequest(
+  { region: "europe-west1", secrets: [PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET], cors: true },
+  async (req, res) => {
+    setCors(res);
+    if (req.method === "OPTIONS") return res.status(204).send("");
+    if (req.method !== "POST") return res.status(405).json({ ok: false });
+    const itemId = String((req.body && req.body.itemId) || "");
+    const price = ITEM_PRICES_EUR[itemId];
+    if (!price) return res.status(400).json({ ok: false, error: "unknown_item" });
+    try {
+      const accessToken = await paypalAccessToken();
+      const r = await fetch(`${PAYPAL_API}/v2/checkout/orders`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          intent: "CAPTURE",
+          purchase_units: [
+            {
+              custom_id: itemId,
+              description: `Devil's Stone: ${itemId}`,
+              amount: { currency_code: "EUR", value: price.toFixed(2) },
+            },
+          ],
+        }),
+      });
+      const data = await r.json();
+      if (!r.ok || !data.id) {
+        console.error("createOrder failed:", r.status, JSON.stringify(data).slice(0, 500));
+        return res.status(502).json({ ok: false, error: "paypal_create_failed" });
+      }
+      res.json({ ok: true, id: data.id });
+    } catch (e) {
+      console.error("createOrder error:", e);
+      res.status(500).json({ ok: false, error: "internal" });
+    }
+  }
+);
+
+// POST /captureOrder  { orderID, itemId, name, email } -> { ok, itemId, code }
+//
+// Captures the payment and, only if PayPal's own response says the capture
+// actually completed (and for the expected amount), grants the item.
+// "capturedOrders/<orderID>" is claimed atomically first so a retried or
+// duplicated client call (flaky network, double click, page reload) can
+// never grant the same purchase twice — if it's already granted, the same
+// code is simply handed back again instead of erroring.
+exports.captureOrder = onRequest(
+  { region: "europe-west1", secrets: [PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET], cors: true },
+  async (req, res) => {
+    setCors(res);
+    if (req.method === "OPTIONS") return res.status(204).send("");
+    if (req.method !== "POST") return res.status(405).json({ ok: false });
+    const orderID = String((req.body && req.body.orderID) || "");
+    const itemId = String((req.body && req.body.itemId) || "");
+    const name = String((req.body && req.body.name) || "").trim() || null;
+    const email = String((req.body && req.body.email) || "").trim().toLowerCase() || null;
+    if (!orderID || !ITEM_PRICES_EUR[itemId]) {
+      return res.status(400).json({ ok: false, error: "bad_request" });
+    }
+    try {
+      const claim = await db.ref("capturedOrders/" + orderID).transaction((cur) => {
+        if (cur) return; // abort — already captured or in progress
+        return { status: "capturing", itemId, ts: admin.database.ServerValue.TIMESTAMP };
+      });
+      if (!claim.committed) {
+        const existing = claim.snapshot.val();
+        if (existing && existing.status === "granted") {
+          return res.json({ ok: true, itemId: existing.itemId, code: existing.code, already: true });
+        }
+        return res.status(409).json({ ok: false, error: "already_in_progress" });
+      }
+
+      const accessToken = await paypalAccessToken();
+      const r = await fetch(`${PAYPAL_API}/v2/checkout/orders/${encodeURIComponent(orderID)}/capture`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+      });
+      const data = await r.json();
+      const status = data.status;
+      const purchaseUnit = (data.purchase_units && data.purchase_units[0]) || {};
+      const capture =
+        (purchaseUnit.payments && purchaseUnit.payments.captures && purchaseUnit.payments.captures[0]) || {};
+      const capturedAmount = capture.amount && parseFloat(capture.amount.value);
+      const expected = ITEM_PRICES_EUR[itemId];
+
+      if (!r.ok || status !== "COMPLETED" || capture.status !== "COMPLETED") {
+        console.error(
+          "captureOrder: not completed",
+          r.status,
+          status,
+          capture.status,
+          JSON.stringify(data).slice(0, 500)
+        );
+        await db.ref("capturedOrders/" + orderID).update({ status: "failed", ts: admin.database.ServerValue.TIMESTAMP });
+        return res.status(402).json({ ok: false, error: "not_completed" });
+      }
+      if (!Number.isFinite(capturedAmount) || Math.round(capturedAmount * 100) !== Math.round(expected * 100)) {
+        console.error("captureOrder: amount mismatch", capturedAmount, "expected", expected, "orderID", orderID);
+        await db
+          .ref("capturedOrders/" + orderID)
+          .update({ status: "amount_mismatch", ts: admin.database.ServerValue.TIMESTAMP });
+        return res.status(402).json({ ok: false, error: "amount_mismatch" });
+      }
+
+      const payerEmail = (data.payer && data.payer.email_address) || email;
+      const code = await grantCode(itemId, { email: payerEmail, name, orderId: orderID, source: "orders_api" });
+      await db.ref("capturedOrders/" + orderID).update({
+        status: "granted",
+        itemId,
+        code,
+        ts: admin.database.ServerValue.TIMESTAMP,
+      });
+      res.json({ ok: true, itemId, code });
+    } catch (e) {
+      console.error("captureOrder error:", e);
+      await db
+        .ref("capturedOrders/" + orderID)
+        .update({ status: "error", ts: admin.database.ServerValue.TIMESTAMP })
+        .catch(() => {});
+      res.status(500).json({ ok: false, error: "internal" });
+    }
+  }
+);
+
 // GET /getCode?session_id=<order id from the ?token= on the return URL>
 // -> { code, itemId }  used by redeem.html
 exports.getCode = onRequest({ region: "europe-west1", cors: true }, async (req, res) => {
