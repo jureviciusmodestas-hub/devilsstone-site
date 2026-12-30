@@ -776,7 +776,7 @@ function openEmbeddedPay(id){
       +'<p id="premPayWhat" style="font-size:13px;line-height:1.5"></p>'
       +'<div id="ppButtonsContainer" style="min-height:45px;margin:10px 0"></div>'
       +'<div id="premPayMsg" class="sub2" style="margin:6px 0;min-height:16px"></div>'
-      +'<div class="sub2" style="margin:2px 0 8px">'+tr('PayPal prašo prisijungti? Gali apmokėti ir be PayPal paskyros žemiau esančia nuoroda.','PayPal asking you to log in? You can also pay without a PayPal account using the link below.')+'</div>'
+      +'<div class="sub2" id="premPayFbHint" style="margin:2px 0 8px">'+tr('Nepavyko įkelti mokėjimo mygtukų? Gali pabandyti apmokėti žemiau esančia atsargine nuoroda.','Payment buttons failed to load? You can try the backup link below instead.')+'</div>'
       +'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
       +'<button class="sbtn" id="premPayCancel">'+tr('Atšaukti','Cancel')+'</button>'
       +'<button class="sbtn" id="premPayFallback">'+tr('💳 Mokėti be PayPal prisijungimo','💳 Pay without logging into PayPal')+'</button>'
@@ -787,7 +787,15 @@ function openEmbeddedPay(id){
   $i('premPayWhat').innerHTML=tx(it.name)+' — <b>'+it.price+'</b>';
   $i('premPayMsg').textContent='';
   $i('ppButtonsContainer').innerHTML='';
-  const fbBtn=$i('premPayFallback');fbBtn.style.display='inline-block';
+  /*PATAISYTA 2026-12-30: ši atsarginė nuoroda veda į SENĄ, patvirtintai nepatikimą PayPal "Payment Link" +
+    el.pašto suderinimo kelią (žr. komentarą prie "Orders API embedded checkout" žemiau – PayPal Transaction
+    Search API negrąžina duomenų net apie sėkmingus mokėjimus šiai paskyrai, tai PayPal pusės apribojimas).
+    Anksčiau ji buvo rodoma VISADA nuo pat pradžių su tekstu "PayPal prašo prisijungti? gali mokėti be
+    paskyros" – tai aktyviai vilioja žaidėjus į nepatikimą kelią, nors nauji, embeduoti PayPal mygtukai
+    (su enable-funding=card) JAU patys leidžia mokėti kortele be PayPal paskyros. Dabar ši nuoroda rodoma
+    TIK jei patys mygtukai realiai nepavyksta įkelti/suveikti – tikras atsarginis variantas, o ne pirmas
+    pasirinkimas.*/
+  const fbBtn=$i('premPayFallback'),fbHint=$i('premPayFbHint');fbBtn.style.display='none';if(fbHint)fbHint.style.display='none';
   fbBtn.onclick=()=>{ov.style.display='none';openPremLink(id);};
   ov.style.display='flex';
   loadPaypalSdk(()=>{
@@ -820,7 +828,7 @@ function openEmbeddedPay(id){
         },
         onError: ()=>{
           const el=$i('premPayMsg');if(el)el.textContent='❌ '+tr('PayPal klaida. Bandykite dar kartą arba naudokite kitą nuorodą.','PayPal error. Try again or use the alternate link.');
-          fbBtn.style.display='inline-block';
+          fbBtn.style.display='inline-block';if(fbHint)fbHint.style.display='';
         },
         onCancel: ()=>{
           const el=$i('premPayMsg');if(el)el.textContent=tr('Apmokėjimas atšauktas.','Payment cancelled.');
@@ -828,11 +836,11 @@ function openEmbeddedPay(id){
       }).render('#ppButtonsContainer');
     }catch(e){
       const el=$i('premPayMsg');if(el)el.textContent='❌ '+tr('Nepavyko įkelti PayPal mygtukų.','Could not load PayPal buttons.');
-      fbBtn.style.display='inline-block';
+      fbBtn.style.display='inline-block';if(fbHint)fbHint.style.display='';
     }
   },()=>{
     const el=$i('premPayMsg');if(el)el.textContent='❌ '+tr('Nepavyko įkelti PayPal.','Could not load PayPal.');
-    fbBtn.style.display='inline-block';
+    fbBtn.style.display='inline-block';if(fbHint)fbHint.style.display='';
   });
 }
 const UI={
