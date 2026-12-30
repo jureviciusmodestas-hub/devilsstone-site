@@ -675,6 +675,15 @@ body.touch .zcgrid{grid-template-columns:repeat(4,1fr)}body.touch .zcc{padding:6
 <script>
 window.PREM_LINKS={mount_perkuno:'https://www.paypal.com/ncp/payment/S329N3QFF8C7N',skin_auksinis:'https://www.paypal.com/ncp/payment/QLBXFZ47LBED4',pet_turtle:'https://www.paypal.com/ncp/payment/MAJ58Q7F4NDUW',zn_access:'https://www.paypal.com/ncp/payment/X5B7VM3V77NXW',gd_access:'https://www.paypal.com/ncp/payment/FUPG7FH9HPDQY',hat_santa:'https://www.paypal.com/ncp/payment/H7ZKA8WGDB758',nz_access:'https://www.paypal.com/ncp/payment/95MP5LQM28N96'};
 window.REDEEM_FN='https://europe-west1-devil-s-stone.cloudfunctions.net/redeemCode';
+// Added 2026-12-30: embedded PayPal Orders API checkout (see functions/index.js
+// header comment for why — the old Payment-Link + webhook/reconciliation path
+// is kept as a fallback only, PREM_LINKS/REDEEM_FN above still serve it).
+// This Client ID is the PUBLIC half of the PayPal API credentials — it is
+// meant to be embedded in client-side code like this (that's how PayPal's own
+// JS SDK is designed to be used) and is not sensitive on its own.
+window.PAYPAL_CLIENT_ID='BAACfwEDi0W-4xgB2noyp3fG_QlMLl04Q9A2jScTzCoyNHnQdxphn1h5GLuzNO_X9CFgN5NZlN9GU-8bgM';
+window.CREATE_ORDER_FN='https://europe-west1-devil-s-stone.cloudfunctions.net/createOrder';
+window.CAPTURE_ORDER_FN='https://europe-west1-devil-s-stone.cloudfunctions.net/captureOrder';
 </script>
 <script>
 /*IIFE*/(()=>{
@@ -738,6 +747,92 @@ function openPremLink(id){
     return;
   }catch(e){}
   try{window.open(link,'_blank','noopener');}catch(e){}
+}
+// Added 2026-12-30: embedded PayPal checkout (Orders API + JS SDK Buttons),
+// rendered right in an overlay instead of sending the buyer to a separate
+// PayPal tab. Capture happens synchronously (see captureOrder in
+// functions/index.js) so the item unlocks the moment PayPal confirms the
+// payment — no waiting on a webhook or on reconciliation. openPremLink above
+// (the old Payment-Link flow) is kept only as a manual fallback link if the
+// embedded buttons can't load for some reason (ad blocker, script blocked,
+// PayPal SDK outage).
+function loadPaypalSdk(cb,onerr){
+  if(window.paypal&&window.paypal.Buttons){cb();return;}
+  let s=document.getElementById('paypalSdk');
+  if(s){if(window.paypal&&window.paypal.Buttons)cb();else s.addEventListener('load',cb);if(onerr)s.addEventListener('error',onerr);return;}
+  s=document.createElement('script');s.id='paypalSdk';
+  s.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(window.PAYPAL_CLIENT_ID||'')+'&currency=EUR&intent=capture';
+  s.onload=cb;if(onerr)s.onerror=onerr;
+  document.head.appendChild(s);
+}
+function openEmbeddedPay(id){
+  const it=PREMIUM[id];if(!it)return;
+  let ov=$i('premPayOv');
+  if(!ov){
+    ov=document.createElement('div');ov.id='premPayOv';
+    ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box';
+    ov.innerHTML='<div class="panel" style="position:static;max-width:380px;width:100%;text-align:center">'
+      +'<h2 style="justify-content:center">💳 '+tr('Apmokėjimas','Payment')+'</h2>'
+      +'<p id="premPayWhat" style="font-size:13px;line-height:1.5"></p>'
+      +'<div id="ppButtonsContainer" style="min-height:45px;margin:10px 0"></div>'
+      +'<div id="premPayMsg" class="sub2" style="margin:6px 0;min-height:16px"></div>'
+      +'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
+      +'<button class="sbtn" id="premPayCancel">'+tr('Atšaukti','Cancel')+'</button>'
+      +'<button class="sbtn" id="premPayFallback" style="display:none">'+tr('Kita apmokėjimo nuoroda','Alternate payment link')+'</button>'
+      +'</div></div>';
+    document.body.appendChild(ov);
+    $i('premPayCancel').onclick=()=>{ov.style.display='none';};
+  }
+  $i('premPayWhat').innerHTML=tx(it.name)+' — <b>'+it.price+'</b>';
+  $i('premPayMsg').textContent='';
+  $i('ppButtonsContainer').innerHTML='';
+  const fbBtn=$i('premPayFallback');fbBtn.style.display='none';
+  fbBtn.onclick=()=>{ov.style.display='none';openPremLink(id);};
+  ov.style.display='flex';
+  loadPaypalSdk(()=>{
+    try{
+      if(!window.paypal||!window.paypal.Buttons)throw new Error('no_sdk');
+      window.paypal.Buttons({
+        style:{layout:'horizontal',height:40,tagline:false},
+        createOrder: async ()=>{
+          const r=await fetch(window.CREATE_ORDER_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({itemId:id})});
+          const j=await r.json();
+          if(!j||!j.ok||!j.id)throw new Error('create_failed');
+          return j.id;
+        },
+        onApprove: async (data)=>{
+          const el=$i('premPayMsg');if(el)el.textContent=tr('Tvirtinama…','Confirming…');
+          try{
+            const myName=String((typeof P!=='undefined'&&P&&P.name)||'').slice(0,16);
+            const r=await fetch(window.CAPTURE_ORDER_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderID:data.orderID,itemId:id,name:myName})});
+            const j=await r.json();
+            if(j&&j.ok&&j.itemId){
+              grantPrem(j.itemId);sfx('levelup');
+              if(el)el.textContent='✅ '+tr('Atrakinta!','Unlocked!');
+              setTimeout(()=>{ov.style.display='none';openPremiumShop();},900);
+            }else{
+              if(el)el.textContent='❌ '+tr('Apmokėjimas nepavyko. Jei pinigai nuskaičiuoti, parašykite mums.','Payment did not complete. If you were charged, please contact us.');
+            }
+          }catch(e){
+            if(el)el.textContent='❌ '+tr('Klaida tvirtinant apmokėjimą. Jei pinigai nuskaičiuoti, parašykite mums.','Error confirming payment. If you were charged, please contact us.');
+          }
+        },
+        onError: ()=>{
+          const el=$i('premPayMsg');if(el)el.textContent='❌ '+tr('PayPal klaida. Bandykite dar kartą arba naudokite kitą nuorodą.','PayPal error. Try again or use the alternate link.');
+          fbBtn.style.display='inline-block';
+        },
+        onCancel: ()=>{
+          const el=$i('premPayMsg');if(el)el.textContent=tr('Apmokėjimas atšauktas.','Payment cancelled.');
+        }
+      }).render('#ppButtonsContainer');
+    }catch(e){
+      const el=$i('premPayMsg');if(el)el.textContent='❌ '+tr('Nepavyko įkelti PayPal mygtukų.','Could not load PayPal buttons.');
+      fbBtn.style.display='inline-block';
+    }
+  },()=>{
+    const el=$i('premPayMsg');if(el)el.textContent='❌ '+tr('Nepavyko įkelti PayPal.','Could not load PayPal.');
+    fbBtn.style.display='inline-block';
+  });
 }
 const UI={
   mode:['Vieno žaidėjo režimas','Single-player mode'],
@@ -7032,7 +7127,7 @@ async function redeemPremCode(code){code=(code||'').trim().toUpperCase();if(!cod
 function openPremiumShop(){shopOpen={shop:'premium',name:[tr('\ud83d\udc8e Parduotuv\u0117','\ud83d\udc8e Premium Shop'),'']};
   const row=(id)=>{const it=PREMIUM[id],own=hasPrem(id),link=(window.PREM_LINKS||{})[id],ready=link&&!/REPLACE/.test(link);return `<div class="shoprow"><span class="sico" style="font-size:22px">${it.ico}</span><span class="n">${tx(it.name)}<br><span class="sub2">${tx(it.desc)}</span></span>${own?`<b style="color:#9cff9c">${tr('Turima','Owned')}</b>`:ready?`<button class="sbtn" data-prembuy="${id}">${it.price}</button>`:`<b style="color:#8a8070">${tr('Netrukus','Coming soon')}</b>`}</div>`;};
   let h=`<h2>\ud83d\udc8e ${tr('Parduotuv\u0117','Premium Shop')} <button class="x" data-close="panelShop">\u00d7</button></h2>
-  <div class="sub2" style="margin-bottom:8px">${tr('Kosmetinis turinys \u2013 nepaveikia \u017eaidimo balanso. Paspaudus \u201ePirkti\u201c atsidarys PayPal apmok\u0117jimo puslapis; po apmok\u0117jimo gausite kod\u0105, kur\u012f \u012fveskite \u017eemiau.','Cosmetic content only \u2013 does not affect game balance. Clicking \u201cBuy\u201d opens a PayPal payment page; after payment you will get a code to enter below.')}</div>
+  <div class="sub2" style="margin-bottom:8px">${tr('Kosmetinis turinys \u2013 nepaveikia \u017eaidimo balanso. Paspaudus kain\u0105 atsidarys PayPal apmok\u0117jimo mygtukai \u010dia pat \u2013 po apmok\u0117jimo prek\u0117 atsirakina i\u0161kart.','Cosmetic content only \u2013 does not affect game balance. Clicking the price opens PayPal payment buttons right here \u2013 the item unlocks instantly after payment.')}</div>
   ${Object.keys(PREMIUM).filter(id=>(id!=='zn_access'||(P&&P.superLegend))&&(id!=='gd_access'||(P&&P.god))&&(id!=='nz_access'||(P&&P.gdFinal))).map(row).join('')}
   <h3>\ud83d\udd11 ${tr('Turite kod\u0105?','Have a code?')}</h3>
   <div class="row"><input id="premCodeInp" type="text" placeholder="${tr('\u012eveskite kod\u0105','Enter code')}" style="flex:1;padding:6px;border-radius:6px;border:1px solid var(--line);background:#0a0806;color:#e9dfc8;text-transform:uppercase"><button class="sbtn" id="premRedeemBtn">${tr('Atrakinti','Redeem')}</button></div>
@@ -8424,7 +8519,7 @@ pShop.addEventListener('click',e=>{const id=e.target.id;if(id==='sellBtn'){sellM
   if(P.gold<cost){log(tr('Neužtenka aukso.','Not enough gold.'),'#ff7070');return;}
   if(isPot(it))P[it.kind]+=n;else if(isScroll(it)&&invRoom(it.kind)){invPut(Object.assign({},it,{id:ITEMID++,n:Math.max(1,n|0)}));}else{const s=P.inv.indexOf(null);if(s<0){log(tr('Inventorius pilnas!','Inventory is full!'),'#ff7070');banner(tr('Inventorius pilnas!','Inventory is full!'),tr('Atlaisvinkite vietos kuprinėje (I) ir bandykite dar kartą','Free up space in your backpack (I) and try again'),'#ff8a7a');return;}const ni=Object.assign({},it,{id:ITEMID++});if(ni.kind==='ring')ni.stat=MAIN_STAT[P.cls]||'vit';P.inv[s]=ni;}
   sfx('coin');P.gold-=cost;log(tr('Nupirkta: ','Bought: ')+itemName(it)+(n>1?' ×'+n:''),'#ffd84a');refreshInv();save();});
-pShop.addEventListener('click',e=>{const pb=e.target.closest('[data-prembuy]');if(pb){openPremLink(pb.dataset.prembuy);return;}
+pShop.addEventListener('click',e=>{const pb=e.target.closest('[data-prembuy]');if(pb){openEmbeddedPay(pb.dataset.prembuy);return;}
   if(e.target&&e.target.id==='premRedeemBtn'){const inp=$i('premCodeInp');redeemPremCode(inp?inp.value:'');return;}});
 pShop.addEventListener('mousemove',e=>{const pc=e.target.closest('[data-craft]');if(pc){const it=tpl(pc.dataset.slot,RECIPES[+pc.dataset.craft].tier);showTip(itemTip(it)+`<div style="color:#d8b07a">${tr('Meistro darbas: +1–2, 25% puikus','Master work: +1–2, 25% excellent')}</div>`,e);return;}
   const bk=e.target.closest('[data-bank]');if(bk){const it=P.bank[+bk.dataset.bank];if(!it){hideTip();return;}showTip(itemTip(it),e);return;}
