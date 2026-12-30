@@ -2005,7 +2005,8 @@ function dunStyle(dg,R,ox,oy,D,carve,rooms){const st=dg.style,open=(x,y)=>x>ox&&
     dg.rooms=rooms;
     for(let y=oy;y<oy+D;y++)for(let x=ox;x<ox+D;x++){const h=hash(x,y),f=dg.floor;TCOL[I(x,y)]=tiles[I(x,y)]===T_DFLOOR?`hsl(${f[0]},${f[1]}%,${f[2]+h*5}%)`:'';}
     // įėjimas pasaulyje
-    const p=findSpot(dg.want[0],dg.want[1],(x,y)=>walkable(x,y-1)||objs[I(x,y-1)]===O_TREE||objs[I(x,y-1)]===O_ROCK);
+    const noPocket=(x,y)=>!inLEG(x,y)&&!inLEG(x,y-1)&&!inCELL(x,y)&&!inCELL(x,y-1)&&!inNZ(x,y)&&!inNZ(x,y-1);
+    const p=findSpot(dg.want[0],dg.want[1],(x,y)=>noPocket(x,y)&&(walkable(x,y-1)||objs[I(x,y-1)]===O_TREE||objs[I(x,y-1)]===O_ROCK));
     const cxT=Math.floor(p.x),cyT=Math.floor(p.y)-1;objs[I(cxT,cyT)]=O_CAVE;if(tiles[I(cxT,cyT)]===T_WATER)tiles[I(cxT,cyT)]=T_GRASS;
     for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const xx=Math.floor(p.x)+dx,yy=Math.floor(p.y)+dy;if(!inb(xx,yy))continue;if((xx!==cxT||yy!==cyT)&&(objs[I(xx,yy)]===O_TREE||objs[I(xx,yy)]===O_ROCK))objs[I(xx,yy)]=0;}
     dg.cave={x:cxT,y:cyT};dg.ent={x:p.x,y:p.y};dg.exit=findSpot(p.x,p.y+2,(x,y)=>dist(x+.5,y+.5,p.x,p.y)>1.4);});
