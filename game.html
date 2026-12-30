@@ -1571,12 +1571,12 @@ Object.assign(MT,{
      (asd1b/asd2b/asd3b/asd4b, party3:true) – tiksliai kaip gdb1/gdb1s pora Dievų zonoje. Kiekvienas
      bosas naudoja SAVO juostos jau patvirtintą išvaizdą (rootwarden/silverstag/windharpy/sentinel),
      tik didesnis ir su hue poslinkiu atskirti nuo paprastų to paties tipo lauko priešų.*/
-  asb1s:{name:['Šaknų Valdovas','Lord of the Roots'],lvl:405,hp:120000000,dmg:[22000,26000],def:780,xp:90000,spd:2.2,acd:1.4,aggro:10,size:2.2,boss:true,dungeon:true,as:1,look:'rootwarden',hue:140,noElite:true,respawn:300},
-  asb1:{name:['Šaknų Valdovas','Lord of the Roots'],lvl:410,hp:350000000,dmg:[26000,30000],def:900,xp:220000,spd:2.2,acd:1.4,aggro:10,size:2.4,boss:true,dungeon:true,as:1,look:'rootwarden',hue:140,noElite:true,respawn:300},
-  asb2s:{name:['Sidabrinis Valdovas','The Silver Monarch'],lvl:430,hp:140000000,dmg:[25000,29000],def:820,xp:105000,spd:3,acd:1.4,aggro:10,size:2.1,boss:true,dungeon:true,as:2,look:'silverstag',hue:210,noElite:true,respawn:300},
-  asb2:{name:['Sidabrinis Valdovas','The Silver Monarch'],lvl:435,hp:400000000,dmg:[29000,33000],def:950,xp:260000,spd:3,acd:1.4,aggro:10,size:2.3,boss:true,dungeon:true,as:2,look:'silverstag',hue:210,noElite:true,respawn:300},
-  asb3s:{name:['Vėjų Valdovė','Queen of the Winds'],lvl:460,hp:160000000,dmg:[28000,32000],def:860,xp:120000,spd:2.9,acd:1.4,aggro:10,size:2.1,boss:true,dungeon:true,as:3,look:'windharpy',hue:40,noElite:true,respawn:300},
-  asb3:{name:['Vėjų Valdovė','Queen of the Winds'],lvl:465,hp:460000000,dmg:[32000,37000],def:1000,xp:300000,spd:2.9,acd:1.4,aggro:10,size:2.3,boss:true,dungeon:true,as:3,look:'windharpy',hue:40,noElite:true,respawn:300},
+  asb1s:{name:['Šaknų Valdovas','Lord of the Roots'],lvl:405,hp:120000000,dmg:[22000,26000],def:780,xp:90000,spd:2.2,acd:1.4,aggro:10,size:2.2,boss:true,dungeon:true,as:1,look:'rootlord',hue:0,noElite:true,respawn:300},
+  asb1:{name:['Šaknų Valdovas','Lord of the Roots'],lvl:410,hp:350000000,dmg:[26000,30000],def:900,xp:220000,spd:2.2,acd:1.4,aggro:10,size:2.4,boss:true,dungeon:true,as:1,look:'rootlord',hue:0,noElite:true,respawn:300},
+  asb2s:{name:['Sidabrinis Valdovas','The Silver Monarch'],lvl:430,hp:140000000,dmg:[25000,29000],def:820,xp:105000,spd:3,acd:1.4,aggro:10,size:2.1,boss:true,dungeon:true,as:2,look:'silvermonarch',hue:0,noElite:true,respawn:300},
+  asb2:{name:['Sidabrinis Valdovas','The Silver Monarch'],lvl:435,hp:400000000,dmg:[29000,33000],def:950,xp:260000,spd:3,acd:1.4,aggro:10,size:2.3,boss:true,dungeon:true,as:2,look:'silvermonarch',hue:0,noElite:true,respawn:300},
+  asb3s:{name:['Vėjų Valdovė','Queen of the Winds'],lvl:460,hp:160000000,dmg:[28000,32000],def:860,xp:120000,spd:2.9,acd:1.4,aggro:10,size:2.1,boss:true,dungeon:true,as:3,look:'windqueen',hue:0,noElite:true,respawn:300},
+  asb3:{name:['Vėjų Valdovė','Queen of the Winds'],lvl:465,hp:460000000,dmg:[32000,37000],def:1000,xp:300000,spd:2.9,acd:1.4,aggro:10,size:2.3,boss:true,dungeon:true,as:3,look:'windqueen',hue:0,noElite:true,respawn:300},
   asb4s:{name:['Amžinybės Valdovas','Lord of Eternity'],lvl:490,hp:200000000,dmg:[33000,38000],def:950,xp:150000,spd:1.9,acd:1.4,aggro:10,size:2.4,boss:true,dungeon:true,as:4,look:'eternitylord',hue:0,noElite:true,respawn:300},
   asb4:{name:['Amžinybės Valdovas','Lord of Eternity'],lvl:495,hp:600000000,dmg:[38000,44000],def:1100,xp:380000,spd:1.9,acd:1.4,aggro:10,size:2.6,boss:true,dungeon:true,as:4,look:'eternitylord',hue:0,noElite:true,respawn:300},
   /* Aušros Sosto GALUTINIS bosas (6 etapas, 2026-12-30) – stovi atvirame pasaulyje prie AS_BOSS/AS_LAIR
@@ -4749,6 +4749,19 @@ function drawMonster(m,cx,cy){const s=mSize(m);let alpha=1;if(m.dead){alpha=1-m.
     poly([-4,-43,4,-43,0,-39],'#3e3018');
     glowOn('#9cff6a',6);ctx.strokeStyle='#8fd34a';ctx.lineWidth=1.4;
     line(-3,-55,-5,-60);circ(-5,-60,1.3,'#bfffa0');line(2,-56,4,-61);circ(4,-61,1.3,'#bfffa0');line(9,-37,11,-42);circ(11,-42,1.1,'#bfffa0');glowOff();break;}
+  // Šaknų Valdovas (asb1/asb1s, 1-os juostos požemių bosas) – naujas, originalus piešinys (8 etapas,
+  // 2026-12-30): sunkus, plačiapetis medžio-riterio tipo gigantas su erškėčių vainiku ir spindinčia
+  // žaizdų šerdimi, NE 'rootwarden' lauko pabaisos perdažymas.
+  case'rootlord':{
+    poly([-12,4,-2,4,-5,-18,-12,-18],'#2c2210');poly([2,4,12,4,12,-18,5,-18],'#362912');
+    poly([-16,-16,16,-16,13,-40,-13,-40],'#4a3818');
+    ctx.strokeStyle='#241c0c';ctx.lineWidth=1.3;line(-9,-18,-6,-36);line(0,-16,-1,-38);line(8,-18,9,-35);
+    poly([-16,-30,-24,-24,-18,-38],'#5a4420');poly([16,-30,24,-24,18,-38],'#5a4420');
+    glowOn('#4aff8a',10);ctx.fillStyle='#2a6a3a';ctx.beginPath();ctx.arc(0,-27,5,0,6.283);ctx.fill();ctx.fillStyle='#bfffcf';ctx.beginPath();ctx.arc(0,-27,2,0,6.283);ctx.fill();glowOff();
+    ell(0,-48,8.5,8,'#5a4420');
+    for(let i=-2;i<=2;i++){ctx.save();ctx.translate(i*3.2,-54);ctx.rotate(i*.25);poly([0,0,-1.4,-7,1.4,-7],'#2c2210');ctx.restore();}
+    glowOn('#9cff6a',8);circ(-3,-49,1.4,'#d8ffb0');circ(3,-49,1.4,'#d8ffb0');glowOff();
+    ctx.save();ctx.translate(14,-32);ctx.rotate(.3+sw*.35);ctx.strokeStyle='#4a3818';ctx.lineWidth=4.6;line(0,0,14,10);ell(15,12,6,4.6,'#5a4420');ctx.restore();break;}
   case'silverstag':{const bob=Math.sin(a*1.4)*1.6;ctx.strokeStyle='#cfd8e4';ctx.lineWidth=2.2;
     for(const[x,o]of[[-9,sw],[-3,-sw],[5,-sw],[11,sw]])line(x,-4,x+o*3,6);
     ell(1,-10+bob,15,7,'#e4ebf4');ell(-2,-9+bob,10,4.2,'#f4f6fb');
@@ -4763,6 +4776,25 @@ function drawMonster(m,cx,cy){const s=mSize(m);let alpha=1;if(m.dead){alpha=1-m.
     glowOn('#aee4ff',8);circ(3,-33,1,'#d8f4ff');circ(9,-27,.9,'#d8f4ff');circ(9,-33,.9,'#d8f4ff');circ(-2,-31,.9,'#d8f4ff');circ(-7,-25,.9,'#d8f4ff');circ(1,-14,1.1,'#bfe8ff');glowOff();
     ctx.restore();
     ctx.save();ctx.globalAlpha=.5;ctx.strokeStyle='#9fd8ff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(1,-9+bob,16,8,0,0,6.283);ctx.stroke();ctx.restore();break;}
+  // Sidabrinis Valdovas (asb2/asb2s, 2-os juostos požemių bosas) – naujas, originalus piešinys (8
+  // etapas, 2026-12-30): stačias sidabro šarvų riteris su dideliais sulenktais ragais-karūna, skydo
+  // apsiaustu ir dviašmeniu kalaviju, NE 'silverstag' lauko elnio perdažymas.
+  case'silvermonarch':{const bob2=Math.sin(a*1.2)*1.4;
+    poly([-8,4,-2,4,-3,-16,-8,-16],'#c7d2e2');poly([2,4,8,4,8,-16,3,-16],'#dbe4f0');
+    poly([-13,-14,13,-14,10,-38,-10,-38],'#e4ebf4');
+    ctx.strokeStyle='#aab6c6';ctx.lineWidth=1.2;line(0,-14,0,-37);line(-7,-16,-5,-34);line(7,-16,5,-34);
+    ctx.save();ctx.globalAlpha=.85;poly([-10,-30,-16,10,-2,-14],'#7a90b0');poly([10,-30,16,10,2,-14],'#8aa0c0');ctx.restore();
+    ell(-13,-32,5.5,5,'#eef2f8');ell(13,-32,5.5,5,'#eef2f8');
+    ell(0,-46+bob2,8,8,'#eef2f8');
+    ctx.strokeStyle='#bcd0ea';ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.moveTo(3,-52+bob2);ctx.quadraticCurveTo(10,-62+bob2,5,-70+bob2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(6,-58+bob2);ctx.lineTo(14,-62+bob2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(8,-64+bob2);ctx.lineTo(16,-69+bob2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-3,-52+bob2);ctx.quadraticCurveTo(-10,-62+bob2,-5,-70+bob2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-6,-58+bob2);ctx.lineTo(-14,-62+bob2);ctx.stroke();
+    glowOn('#aee4ff',8);circ(5,-70+bob2,1,'#d8f4ff');circ(14,-62+bob2,.9,'#d8f4ff');circ(16,-69+bob2,.9,'#d8f4ff');circ(-5,-70+bob2,1,'#d8f4ff');circ(-14,-62+bob2,.9,'#d8f4ff');glowOff();
+    glowOn('#aee4ff',6);circ(-3,-47+bob2,1.1,'#bfe8ff');circ(3,-47+bob2,1.1,'#bfe8ff');glowOff();
+    ctx.save();ctx.translate(15,-30);ctx.rotate(-.25+m.atk*4);ctx.strokeStyle='#dbe4f0';ctx.lineWidth=3;line(0,0,0,-34);poly([-4,-34,0,-42,4,-34],'#eef2f8');ctx.restore();break;}
   case'windharpy':{const flap=Math.sin(time*3)*.5;ctx.save();ctx.translate(0,-18+Math.sin(time*2.2)*3);
     ctx.save();ctx.globalAlpha=.92;poly([2,-9,13,-24-flap*9,26,-20-flap*6,21,-6,10,1],'#b7bcc8');poly([-2,-9,-13,-24+flap*9,-26,-20+flap*6,-21,-6,-10,1],'#b7bcc8');ctx.restore();
     ctx.strokeStyle='#878d9a';ctx.lineWidth=1;
@@ -4775,6 +4807,26 @@ function drawMonster(m,cx,cy){const s=mSize(m);let alpha=1;if(m.dead){alpha=1-m.
     ell(0,0,6,5.6,'#e8e2d0');poly([5,-1,12,0,8,3,5,2],'#d8a040');
     poly([-2,-6,-9,-14,-3,-9],'#8a8f9a');poly([1,-7,2,-16,5,-10],'#8a8f9a');poly([4,-6,10,-11,6,-7],'#8a8f9a');
     glowOn('#ffd23b',6);circ(3,-1,1,'#fff2c8');glowOff();ctx.restore();ctx.restore();break;}
+  // Vėjų Valdovė (asb3/asb3s, 3-os juostos požemių bosas) – naujas, originalus piešinys (8 etapas,
+  // 2026-12-30): plūduriuojanti audrų žynė su sūkuriuojančiais vėjo kaspinais ir audros debesies
+  // lazda, NE 'windharpy' lauko pabaisos perdažymas.
+  case'windqueen':{const flow=Math.sin(time*2)*4,bob3=Math.sin(time*1.6)*3;
+    ctx.save();ctx.translate(0,bob3);
+    ctx.save();ctx.globalAlpha=.5;ctx.strokeStyle='#cfe0f0';ctx.lineWidth=2;
+    for(let i=0;i<3;i++){const ph=time*2+i*2;ctx.beginPath();ctx.moveTo(0,-20);ctx.quadraticCurveTo(18+Math.sin(ph)*6,-24-i*8,10+Math.sin(ph+1)*8,-40-i*10);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,-20);ctx.quadraticCurveTo(-18-Math.sin(ph)*6,-24-i*8,-10-Math.sin(ph+1)*8,-40-i*10);ctx.stroke();}
+    ctx.restore();
+    poly([-11,8,11,8,15+flow,-20,-15+flow*.6,-20],'#e8eef6');
+    poly([-15+flow*.6,-20,15+flow,-20,9,-34,-9,-34],'#d4e0ee');
+    ctx.strokeStyle='#b8c8dc';ctx.lineWidth=1;line(0,-20,0,6);
+    ell(0,-42,7.5,7.5,'#f4f8fc');
+    poly([-7,-42,-11,-30,-3,-36],'#dbe6f2');poly([7,-42,11,-30,3,-36],'#dbe6f2');
+    glowOn('#aee4ff',8);circ(-2.5,-43,1.1,'#d8f4ff');circ(2.5,-43,1.1,'#d8f4ff');glowOff();
+    ctx.save();ctx.translate(-13,-10);ctx.rotate(-.1);ctx.strokeStyle='#8a98ac';ctx.lineWidth=2;line(0,14,0,-26);
+    ctx.save();ctx.globalAlpha=.9;ell(0,-30,7,4.5,'#9aa8ba');ell(-3,-33,4,3,'#aab6c6');ell(3,-32,4.5,3,'#aab6c6');ctx.restore();
+    glowOn('#ffe36a',7);ctx.strokeStyle='#ffe36a';ctx.lineWidth=1.4;line(-2,-27,-4,-21);line(2,-28,4,-22);glowOff();
+    ctx.restore();
+    ctx.restore();break;}
   case'sentinel':{const pu=.5+.5*Math.sin(time*2);ctx.save();ctx.globalCompositeOperation='lighter';
     const g=ctx.createRadialGradient(0,-34,3,0,-34,42);g.addColorStop(0,`rgba(150,210,255,${.28+pu*.18})`);g.addColorStop(1,'rgba(80,140,255,0)');
     ctx.fillStyle=g;ctx.fillRect(-44,-76,88,86);ctx.restore();
