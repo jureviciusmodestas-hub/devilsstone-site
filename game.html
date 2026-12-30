@@ -776,9 +776,10 @@ function openEmbeddedPay(id){
       +'<p id="premPayWhat" style="font-size:13px;line-height:1.5"></p>'
       +'<div id="ppButtonsContainer" style="min-height:45px;margin:10px 0"></div>'
       +'<div id="premPayMsg" class="sub2" style="margin:6px 0;min-height:16px"></div>'
+      +'<div class="sub2" style="margin:2px 0 8px">'+tr('PayPal prašo prisijungti? Gali apmokėti ir be PayPal paskyros žemiau esančia nuoroda.','PayPal asking you to log in? You can also pay without a PayPal account using the link below.')+'</div>'
       +'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
       +'<button class="sbtn" id="premPayCancel">'+tr('Atšaukti','Cancel')+'</button>'
-      +'<button class="sbtn" id="premPayFallback" style="display:none">'+tr('Kita apmokėjimo nuoroda','Alternate payment link')+'</button>'
+      +'<button class="sbtn" id="premPayFallback">'+tr('💳 Mokėti be PayPal prisijungimo','💳 Pay without logging into PayPal')+'</button>'
       +'</div></div>';
     document.body.appendChild(ov);
     $i('premPayCancel').onclick=()=>{ov.style.display='none';};
@@ -786,7 +787,7 @@ function openEmbeddedPay(id){
   $i('premPayWhat').innerHTML=tx(it.name)+' — <b>'+it.price+'</b>';
   $i('premPayMsg').textContent='';
   $i('ppButtonsContainer').innerHTML='';
-  const fbBtn=$i('premPayFallback');fbBtn.style.display='none';
+  const fbBtn=$i('premPayFallback');fbBtn.style.display='inline-block';
   fbBtn.onclick=()=>{ov.style.display='none';openPremLink(id);};
   ov.style.display='flex';
   loadPaypalSdk(()=>{
