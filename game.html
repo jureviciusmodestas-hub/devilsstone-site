@@ -970,7 +970,9 @@ try{screen.orientation&&screen.orientation.addEventListener('change',relayoutSoo
 resize();uiScale();
 
 /* ================= PAGALBINĖS ================= */
-const TW=64,TH=32,WORLD=240,MAP=640;
+const TW=64,TH=32,WORLD=240,MAP=900;/*MAP padidintas iš 640 į 900 2026-12-30, kad Aušros Sostui atsirastų
+  tikrai laisvos, niekieno kito nenaudojamos vietos (žr. komentarą prie ASX/ASY žemiau) – ne todėl, kad
+  kažkas senas to reikalavo, o kad naujai zonai NEREIKĖTŲ dalintis vieta su jokia jau egzistuojančia.*/
 const TOWN={x:13.5,y:13.5},START={x:14.5,y:14.8},BOSS_POS={x:220.5,y:220.5};
 const rnd=Math.random;
 const rint=(a,b)=>Math.floor(a+rnd()*(b-a+1));
@@ -1051,12 +1053,27 @@ function anZone(x,y){if(dist(x,y,AN_BOSS.x,AN_BOSS.y)<12)return AN_LAIR;const d=
    programiškai – nesikerta su jokia kita zona ar požemio vidine erdve. */
 const NZX=70,NZY=520,NZS=34,NZ_ENT={x:NZX+NZS/2,y:NZY+NZS-4};
 /* Aušros Sostas – naujas 400+ lvl endgame kraštas su savo sostine Naująja Aušra (pridėta 2026-12-29).
-   Erdvė patikrinta programiškai: x:[0,210) y:[430,640) nekerta nė vienos kitos zonos ar požemio
-   vidinės erdvės (RX baigiasi lygiai ties y=430, GDX prasideda ties x=246, visi dungeon ox>=294 arba
-   >=448). Vienintelė kirtimosi vieta – NZX/NZY/NZS (Anapus Dievų prieangis, x:70-104,y:520-554),
-   kuri fiziškai patenka į šį stačiakampį: genAS() žemiau EKSPLICITIŠKAI praleidžia (continue) visas
-   inNZ() ląsteles, tad tas prieangis lieka nepaliestas – jokio persidengimo generavime.*/
-const ASX=0,ASY=430,ASS=210,AS_ENT={x:ASX+12.5,y:ASY+12.5},AS_BOSS={x:ASX+ASS-17.5,y:ASY+ASS-17.5};
+   PATAISYTA 2026-12-30: senosios koordinatės (ASX=0,ASY=430) buvo KLAIDINGOS – anuometinis komentaras
+   čia melagingai tvirtino, kad vienintelis persidengimas yra su NZ ir kad jis "nekenksmingas", nes
+   genAS() praleidžia inNZ() ląsteles. Iš tikrųjų stačiakampis x:[0,210) y:[430,640) PILNAI apgaubė NE
+   TIK Anapus Dievų (NZX=70,NZY=520,NZS=34), bet ir Legendų menę (LEGX=40,LEGY=500,LEGW=16,LEGH=16) bei
+   CELL (CELLX=20,CELLY=480,W=9,H=16) zonas – o 8 požemių įėjimų taškai (DUNGEONS want:[x,y] žemiau)
+   buvo sudėlioti ranka, NESITIKRINANT prieš šias mažas zonas, todėl pvz. asd3b (Audrų menė, 455-470 lvl)
+   įėjimas [94,559] atsidūrė vos už 5 langelių nuo Anapus Dievų – žaidėjas, stovėdamas Anapus Dievų,
+   matydavo svetimos, daug aukštesnio lygio zonos požemio iškabą. Tikras žaidėjo pranešimas, patvirtintas
+   ekrano nuotrauka 2026-12-30.
+   SPRENDIMAS: visa Aušros Sosto zona perkelta į VISIŠKAI NAUJĄ, anksčiau NIEKIENO nenaudotą erdvę
+   (y padidintas iš 430 į 650), o ne paliktas ant senos vietos su pataisymais – pagal tiesioginį žaidėjo
+   prašymą (kaip naujas CS žemėlapis kuriamas atskirai, o ne ant seno). Ši nauja vieta x:[0,210) y:[650,860)
+   patikrinta programiškai (žr. scripts/check-zone-overlaps.js rezultatą po šio pakeitimo) ir rankiniu būdu
+   prieš visas kitas žinomas dėžes: PZ(204-238,262-296), LR(206-232,304-330), Realm(10-190,250-430),
+   CELL(20-29,480-496), LEG(40-56,500-516), NZ(70-104,520-554), GD(246-430,430-614), Z(448-632,8-192),
+   AN(300-410,300-410), ir visų požemių vidinę erdvę (ox/oy rėžiai x:294-646,y:0-608) – NĖRA JOKIO
+   persidengimo. Tam ir buvo padidintas MAP iš 640 į 900 aukščiau – senoje 640×640 erdvėje tiesiog
+   nebebuvo vietos 210×210 zonai, kuri niekur nesikirstų. Senieji inNZ()/inLEG()/inCELL() "praleidimo"
+   patikrinimai genAS() kode žemiau paliekami kaip nekenksminga, nebenaudojama apsauga – jie dabar
+   niekada netampa true, bet jų palikimas nieko nesugadina.*/
+const ASX=0,ASY=650,ASS=210,AS_ENT={x:ASX+12.5,y:ASY+12.5},AS_BOSS={x:ASX+ASS-17.5,y:ASY+ASS-17.5};
 const inAS=(x,y)=>x>=ASX&&x<ASX+ASS&&y>=ASY&&y<ASY+ASS;const inASP=()=>!!(P&&inAS(P.x,P.y));
 const ASZONES=[{d:0,name:['Naujoji Aušra','New Dawn'],safe:true,as:0},{d:18,name:['Aušros giria',"Dawn's Woods"],as:1},{d:70,name:['Sidabro slėniai','Silver Valleys'],as:2},{d:120,name:['Vėjo kalnai','Wind Mountains'],as:3},{d:165,name:['Amžinybės prieigos','Approach of Eternity'],as:4}];
 const AS_LAIR={name:['Amžinybės sostas','Throne of Eternity'],as:4,lair:true};
@@ -1791,14 +1808,14 @@ const DUNGEONS=[
      zonomis IR visais 32 jau esančiais požemiais) – x:342-448 stulpelis, y:0-300 visiškai laisvas
      (tarp nz stulpelio ox:294-342 ir Pavargusio miesto/Dievų zonos ox:448+ stulpelių), todėl
      pasirinkti du nauji stulpeliai ox:346 ir ox:398 (po 48 pločio), keturios eilutės y:4/58/112/166. */
-  {id:'asd1',as:1,style:'maze',name:['Šaknų labirintas','Labyrinth of Roots'],lvl:'401–415',want:[49,468],mob:'as1',boss:'asb1s',ox:346,oy:4,ds:48,floor:[100,25,16],wall:['#3a4a2a','#1c2614','#2c3a20'],haze:'rgba(90,160,60,.12)'},
-  {id:'asd1b',as:1,style:'cave',name:['Šaknų šventykla','Sanctum of Roots'],lvl:'405–420',want:[38,479],mob:'as1',boss:'asb1',party3:true,ox:398,oy:4,ds:48,floor:[95,30,14],wall:['#2e3a20','#161e10','#22301a'],haze:'rgba(70,140,40,.14)'},
-  {id:'asd2',as:2,style:'islands',name:['Sidabro urvai','Silver Caverns'],lvl:'421–435',want:[90,497],mob:'as2',boss:'asb2s',ox:346,oy:58,ds:48,floor:[200,20,30],wall:['#4a5868','#242c34','#384450'],haze:'rgba(160,190,230,.12)'},
-  {id:'asd2b',as:2,style:'halls',name:['Sidabrinė tvirtovė','Silver Bastion'],lvl:'425–440',want:[67,520],mob:'as2',boss:'asb2',party3:true,ox:398,oy:58,ds:48,floor:[205,25,26],wall:['#3e4c5c','#1e262e','#2e3a46'],haze:'rgba(140,175,220,.14)'},
-  {id:'asd3',as:3,style:'rooms',name:['Vėjo landynės','Windswept Burrows'],lvl:'451–465',want:[129,524],mob:'as3',boss:'asb3s',ox:346,oy:112,ds:48,floor:[40,18,24],wall:['#6a6050','#342e26','#4c443a'],haze:'rgba(220,200,160,.12)'},
-  {id:'asd3b',as:3,style:'halls',name:['Audrų menė','Hall of Storms'],lvl:'455–470',want:[94,559],mob:'as3',boss:'asb3',party3:true,ox:398,oy:112,ds:48,floor:[35,20,20],wall:['#5a5244','#2c2820','#423c32'],haze:'rgba(210,185,140,.14)'},
-  {id:'asd4',as:4,style:'cave',name:['Amžinybės kriptos','Crypts of Eternity'],lvl:'481–495',want:[176,557],mob:'as4',boss:'asb4s',ox:346,oy:166,ds:48,floor:[260,30,16],wall:['#3a2c52','#1c1628','#2c2240'],haze:'rgba(150,110,220,.16)'},
-  {id:'asd4b',as:4,style:'maze',name:['Amžinybės sostas','Throne of Eternity'],lvl:'485–500',want:[127,606],mob:'as4',boss:'asb4',party3:true,ox:398,oy:166,ds:48,floor:[265,35,12],wall:['#2e2242','#161020','#221a34'],haze:'rgba(170,120,240,.18)'}];
+  {id:'asd1',as:1,style:'maze',name:['Šaknų labirintas','Labyrinth of Roots'],lvl:'401–415',want:[49,688],mob:'as1',boss:'asb1s',ox:346,oy:4,ds:48,floor:[100,25,16],wall:['#3a4a2a','#1c2614','#2c3a20'],haze:'rgba(90,160,60,.12)'},
+  {id:'asd1b',as:1,style:'cave',name:['Šaknų šventykla','Sanctum of Roots'],lvl:'405–420',want:[38,699],mob:'as1',boss:'asb1',party3:true,ox:398,oy:4,ds:48,floor:[95,30,14],wall:['#2e3a20','#161e10','#22301a'],haze:'rgba(70,140,40,.14)'},
+  {id:'asd2',as:2,style:'islands',name:['Sidabro urvai','Silver Caverns'],lvl:'421–435',want:[90,717],mob:'as2',boss:'asb2s',ox:346,oy:58,ds:48,floor:[200,20,30],wall:['#4a5868','#242c34','#384450'],haze:'rgba(160,190,230,.12)'},
+  {id:'asd2b',as:2,style:'halls',name:['Sidabrinė tvirtovė','Silver Bastion'],lvl:'425–440',want:[67,740],mob:'as2',boss:'asb2',party3:true,ox:398,oy:58,ds:48,floor:[205,25,26],wall:['#3e4c5c','#1e262e','#2e3a46'],haze:'rgba(140,175,220,.14)'},
+  {id:'asd3',as:3,style:'rooms',name:['Vėjo landynės','Windswept Burrows'],lvl:'451–465',want:[129,744],mob:'as3',boss:'asb3s',ox:346,oy:112,ds:48,floor:[40,18,24],wall:['#6a6050','#342e26','#4c443a'],haze:'rgba(220,200,160,.12)'},
+  {id:'asd3b',as:3,style:'halls',name:['Audrų menė','Hall of Storms'],lvl:'455–470',want:[94,779],mob:'as3',boss:'asb3',party3:true,ox:398,oy:112,ds:48,floor:[35,20,20],wall:['#5a5244','#2c2820','#423c32'],haze:'rgba(210,185,140,.14)'},
+  {id:'asd4',as:4,style:'cave',name:['Amžinybės kriptos','Crypts of Eternity'],lvl:'481–495',want:[176,777],mob:'as4',boss:'asb4s',ox:346,oy:166,ds:48,floor:[260,30,16],wall:['#3a2c52','#1c1628','#2c2240'],haze:'rgba(150,110,220,.16)'},
+  {id:'asd4b',as:4,style:'maze',name:['Amžinybės sostas','Throne of Eternity'],lvl:'485–500',want:[127,826],mob:'as4',boss:'asb4',party3:true,ox:398,oy:166,ds:48,floor:[265,35,12],wall:['#2e2242','#161020','#221a34'],haze:'rgba(170,120,240,.18)'}];
 /* PATAISYTA 2026-12-23: nz6 anksčiau buvo ox:294,oy:270,ds:96 – tai realiai persidengdavo su Anapilio
    zona (ANX:300-410,ANY:300-410), nes šis ox:294 stulpelis laisvas tik iki y=300 (nz1-nz5 jį naudoja
    iki y=264). ds:96 (y iki 366) ir net senasis ds:48 (y iki 318) kirtosi su Anapiliu – žaidėjas
