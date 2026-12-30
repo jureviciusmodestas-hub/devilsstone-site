@@ -44,6 +44,12 @@
 // EDIT THIS: your deployed getCode function URL (you'll get this after `firebase deploy`)
 const GETCODE_URL = "https://europe-west1-devil-s-stone.cloudfunctions.net/getCode";
 const GETCODE_BY_EMAIL_URL = "https://europe-west1-devil-s-stone.cloudfunctions.net/getCodeByEmail";
+// Added 2026-12-30: direct, real-time lookup by the exact Transaction ID from
+// the buyer's own PayPal receipt (e.g. "8XX123456Y789012Z"). This hits a
+// different, lower-privilege PayPal endpoint than the broken bulk
+// Transaction Search used by the 15-minute reconciliation job, so it can
+// succeed even when that job keeps finding nothing for the same purchase.
+const GETCODE_BY_TXN_URL = "https://europe-west1-devil-s-stone.cloudfunctions.net/getCodeByTxn";
 
 function qs(name){
   const url = new URL(location.href);
@@ -82,14 +88,54 @@ function showEmailForm(message){
   const state = document.getElementById('state');
   state.innerHTML =
     '<p class="err">'+(message||'')+'</p>'+
-    '<p>PayPal nepersiuntė užsakymo numerio – tai normalu paprastoms PayPal mokėjimo nuorodoms. Įveskite el. paštą, kurį naudojote mokant PayPal, ir rasime jūsų kodą:</p>'+
+    '<p>PayPal nepersiuntė užsakymo numerio – tai normalu paprastoms PayPal mokėjimo nuorodoms.</p>'+
+    '<p><b>Greičiausias būdas:</b> įveskite operacijos (Transaction) ID iš savo PayPal kvito ar patvirtinimo laiško (pvz. <i>8XX123456Y789012Z</i>):</p>'+
+    '<input type="text" id="txnInput" placeholder="Operacijos ID" autocomplete="off" style="text-transform:uppercase">'+
+    '<br><button class="find" id="txnBtn">Rasti pagal operacijos ID</button>'+
+    '<p class="muted" id="txnHint"></p>'+
+    '<p style="margin-top:22px;border-top:1px solid #3a2a5a;padding-top:14px">Arba įveskite el. paštą, kurį naudojote mokant PayPal:</p>'+
     '<input type="email" id="emailInput" placeholder="jusu@paštas.lt" autocomplete="email">'+
     '<br><button class="find" id="findBtn">Rasti mano kodą</button>'+
     '<p class="muted" id="emailHint"></p>';
+  document.getElementById('txnBtn').onclick = function(){ findByTxn(); };
+  document.getElementById('txnInput').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') findByTxn();
+  });
   document.getElementById('findBtn').onclick = function(){ findByEmail(false); };
   document.getElementById('emailInput').addEventListener('keydown', function(e){
     if(e.key === 'Enter') findByEmail(false);
   });
+}
+
+async function findByTxn(){
+  const input = document.getElementById('txnInput');
+  const hint = document.getElementById('txnHint');
+  const btn = document.getElementById('txnBtn');
+  if(!input || !hint || !btn) return;
+  const txn = (input.value||'').trim();
+  if(!txn || txn.length < 6){
+    hint.textContent = 'Įveskite teisingą operacijos ID.'; hint.className = 'err';
+    return;
+  }
+  btn.disabled = true; hint.className = 'muted'; hint.textContent = 'Tikrinama tiesiogiai PayPal…';
+  const emailVal = (document.getElementById('emailInput') || {}).value || '';
+  try{
+    const r = await fetch(GETCODE_BY_TXN_URL + '?txn=' + encodeURIComponent(txn) + (emailVal ? '&email=' + encodeURIComponent(emailVal.trim()) : ''));
+    const j = await r.json();
+    if(j && j.ok && j.code){
+      showCode(j);
+      return;
+    }
+    btn.disabled = false;
+    if(j && j.error === 'busy_retry'){ hint.textContent = 'Jau tikrinama, bandykite dar kartą po kelių sekundžių.'; return; }
+    if(j && j.error === 'not_completed'){ hint.textContent = 'PayPal rodo, kad šis mokėjimas dar neužbaigtas.'; return; }
+    if(j && j.error === 'unmatched_item'){ hint.textContent = 'Operacija rasta, bet nepavyko nustatyti, kurią prekę pirkote – parašykite mums.'; return; }
+    if(j && j.error === 'txn_not_found'){ hint.textContent = 'Tokios operacijos PayPal nerado – patikrinkite, ar ID nukopijuotas teisingai.'; return; }
+    hint.textContent = 'Nepavyko rasti pagal šį ID – pabandykite el. paštą žemiau.';
+  }catch(e){
+    btn.disabled = false;
+    hint.textContent = 'Įvyko klaida, pabandykite dar kartą arba naudokite el. paštą žemiau.';
+  }
 }
 
 async function findByEmail(auto){

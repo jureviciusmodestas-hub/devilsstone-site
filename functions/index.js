@@ -836,6 +836,156 @@ exports.getCode = onRequest({ region: "europe-west1", cors: true }, async (req, 
   }
 });
 
+// GET /getCodeByTxn?txn=<the Transaction ID shown on the buyer's PayPal
+//     receipt, e.g. "8XX123456Y789012Z">&email=<optional>&name=<optional>
+// -> { ok, code, itemId } or { ok:false, error }
+//
+// Added 2026-12-30. runReconciliation() above (used by reconcilePayments /
+// reconcileNow) asks PayPal's Transaction Search / Reporting API for ALL
+// recent transactions in a time window — confirmed this same day to return
+// zero results for this account even for a transaction PayPal's own
+// dashboard lists as completed, with credentials independently re-verified
+// as correct (see the long comment above the Orders API section). That
+// bulk "search/report" API needs a separate "Transaction Search" feature
+// grant on the PayPal app, which is apparently the part silently not
+// working for this account — but a single-resource lookup by the exact
+// transaction/capture id (what the buyer can always read straight off their
+// own PayPal receipt or confirmation email) is a completely different,
+// much lower-privilege PayPal endpoint, gated only by the ordinary payments
+// read scope every app has. It can succeed even though bulk search cannot.
+//
+// Tries the modern Orders/Payments v2 capture lookup first (what "Payment
+// Link" / NCP checkouts normally produce under the hood), then falls back
+// to the classic v1 Payments lookup in case of an older-style transaction
+// id. Whichever responds, the same reconciled/<txnId> atomic claim used by
+// runReconciliation() is reused here too, so this can never grant a second,
+// duplicate code for a transaction the scheduled job already handled (or
+// vice versa) even if both run close together.
+exports.getCodeByTxn = onRequest(
+  { region: "europe-west1", secrets: [PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET], cors: true },
+  async (req, res) => {
+    setCors(res);
+    if (req.method === "OPTIONS") return res.status(204).send("");
+    const txnId = String((req.query && req.query.txn) || "").trim();
+    const email = String((req.query && req.query.email) || "").trim();
+    const name = String((req.query && req.query.name) || "").trim();
+    if (!txnId || !/^[A-Za-z0-9-]{6,30}$/.test(txnId)) {
+      return res.status(400).json({ ok: false, error: "invalid_txn" });
+    }
+    try {
+      // Already granted earlier (by this same endpoint, the webhook, or the
+      // reconciliation job)? Hand back the existing code instead of
+      // claiming/erroring — safe to call this repeatedly (e.g. the buyer
+      // retrying or re-submitting the form).
+      const already = await db.ref("reconciled/" + txnId).get();
+      if (already.exists()) {
+        const av = already.val();
+        if (av && av.status === "granted" && av.code) {
+          return res.json({ ok: true, code: av.code, itemId: av.itemId, already: true });
+        }
+        if (av && av.status === "unmatched") {
+          return res.status(404).json({ ok: false, error: "unmatched_item" });
+        }
+        // status === "claiming" (another request is mid-flight) — tell the
+        // caller to retry shortly rather than racing it.
+        return res.status(409).json({ ok: false, error: "busy_retry" });
+      }
+
+      const accessToken = await paypalAccessToken();
+      let status = null, value = null, currency = null, desc = "";
+
+      const capRes = await fetch(`${PAYPAL_API}/v2/payments/captures/${encodeURIComponent(txnId)}`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (capRes.ok) {
+        const cap = await capRes.json();
+        status = cap.status || null; // "COMPLETED" when paid
+        value = cap.amount && parseFloat(cap.amount.value);
+        currency = cap.amount && cap.amount.currency_code;
+        desc = [cap.custom_id, cap.invoice_id, cap.note_to_payer].filter(Boolean).join(" ");
+      } else {
+        // Fall back to the classic v1 Payments API for an older-style id.
+        const payRes = await fetch(`${PAYPAL_API}/v1/payments/payment/${encodeURIComponent(txnId)}`, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        if (!payRes.ok) {
+          const body = await payRes.text().catch(() => "");
+          console.error("getCodeByTxn: PayPal lookup failed for", txnId, capRes.status, payRes.status, body);
+          return res.status(404).json({ ok: false, error: "txn_not_found" });
+        }
+        const pay = await payRes.json();
+        const tx = (pay.transactions && pay.transactions[0]) || {};
+        status = pay.state || null; // "approved" when paid
+        value = tx.amount && parseFloat(tx.amount.total);
+        currency = tx.amount && tx.amount.currency;
+        desc = [tx.description, tx.invoice_number, tx.note_to_payer].filter(Boolean).join(" ");
+      }
+
+      const paidOk = status === "COMPLETED" || status === "approved" || status === "completed";
+      if (!paidOk) {
+        return res.status(402).json({ ok: false, error: "not_completed", status });
+      }
+      if (!Number.isFinite(value) || value <= 0) {
+        return res.status(500).json({ ok: false, error: "bad_amount" });
+      }
+
+      let itemId = matchItemId(desc);
+      let matchedBy = itemId ? "keyword" : null;
+      if (!itemId) {
+        itemId = matchItemIdByAmount(value, currency);
+        if (itemId) matchedBy = "amount";
+      }
+
+      // Claim this transaction id atomically — shared with runReconciliation()
+      // so the two paths can never both grant a code for the same purchase.
+      const claim = await db.ref("reconciled/" + txnId).transaction((cur) => {
+        if (cur) return; // someone else claimed it between our GET above and now
+        return { status: "claiming", ts: admin.database.ServerValue.TIMESTAMP };
+      });
+      if (!claim.committed) {
+        return res.status(409).json({ ok: false, error: "busy_retry" });
+      }
+
+      if (!itemId) {
+        await db.ref("unmatchedPurchases/" + txnId).set({
+          desc: String(desc || "").slice(0, 200),
+          amount: value,
+          currency,
+          ts: admin.database.ServerValue.TIMESTAMP,
+          source: "getCodeByTxn",
+        });
+        await db.ref("reconciled/" + txnId).update({ status: "unmatched", ts: admin.database.ServerValue.TIMESTAMP });
+        return res.status(404).json({ ok: false, error: "unmatched_item" });
+      }
+
+      const code = randomCode();
+      const pending = await pendingBuyerInfo(itemId, Date.now());
+      const payerEmail = email || pending.email;
+      const buyerName = name || pending.name;
+      await db.ref("premCodes/" + code).set({
+        itemId,
+        used: false,
+        orderId: txnId,
+        matchedBy,
+        source: "getCodeByTxn",
+        ts: admin.database.ServerValue.TIMESTAMP,
+      });
+      await db.ref("premSessions/" + txnId).set({ code, itemId });
+      await db.ref("reconciled/" + txnId).update({ status: "granted", itemId, code, ts: admin.database.ServerValue.TIMESTAMP });
+      if (payerEmail) {
+        await db.ref("codesByEmail/" + emailKey(payerEmail) + "/" + code).set({ itemId, ts: admin.database.ServerValue.TIMESTAMP });
+      }
+      if (buyerName) {
+        await db.ref("codesByName/" + nameKey(buyerName) + "/" + code).set({ itemId, ts: admin.database.ServerValue.TIMESTAMP });
+      }
+      res.json({ ok: true, code, itemId });
+    } catch (e) {
+      console.error("getCodeByTxn failed:", e);
+      res.status(500).json({ ok: false, error: "internal" });
+    }
+  }
+);
+
 // GET /getCodeByEmail?email=<the email the buyer paid with>
 // -> { ok, codes: [{ code, itemId, ts }, ...] }
 //
