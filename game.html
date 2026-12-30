@@ -1176,9 +1176,15 @@ const TIERS=[
   {set:['Budinčiojo','Watchful One'],col:'#f0e0a0',hi:'#fffbe0',dk:'#8a6a1a',trim:'#ffe9a0',pat:'sun',glow:'#ffe060',spikes:true},
   {set:['Visatos','Cosmic'],col:'#7a4aa0',hi:'#d8b8ff',dk:'#2a1040',trim:'#ffffff',pat:'stars',glow:'#c090ff',spikes:true},
   {set:['Kūrėjo','Creator\u2019s'],col:'#2a8a6a',hi:'#9cffdc',dk:'#0a2a20',trim:'#ffe9a0',pat:'runes',glow:'#6affcc',spikes:true},
-  {set:['Absoliuto','Absolute'],col:'#e8e8f4',hi:'#ffffff',dk:'#7878a0',trim:'#ffd86a',pat:'legend',glow:'#ffffff',spikes:true}];
+  {set:['Absoliuto','Absolute'],col:'#e8e8f4',hi:'#ffffff',dk:'#7878a0',trim:'#ffd86a',pat:'legend',glow:'#ffffff',spikes:true},
+  /* Aušros Sostas – 3 nauji, dar stipresni setai (lygiai 22-24), kalami pas naujus sostinės
+     gamintojus (assmith/astail/asjewel) iš "am1-15" medžiagų. Pridėta 2026-12-30 (6 etapas). */
+  {set:['Aušros','Dawn'],col:'#ffb04a',hi:'#ffe2a0',dk:'#8a4a10',trim:'#ff7a3a',pat:'sun',glow:'#ffcf6a',spikes:true},
+  {set:['Sosto','Throne'],col:'#ffd27a',hi:'#fff6d8',dk:'#5a3a7a',trim:'#c89aff',pat:'legend',glow:'#ffe9b8',spikes:true},
+  {set:['Valdovo','Sovereign'],col:'#fff4d8',hi:'#ffffff',dk:'#aa7a2a',trim:'#ffd27a',pat:'sun',glow:'#ffffff',spikes:true}];
 /* Anapus Dievų – 3 nauji, stipresni setai (lygiai 19-21), krenta iš "nz1"-"nz5" požemių. Pridėta 2026-12-21. */
 const NZT0=19;
+const AST0=22;
 const ZT0=12,ZTMAX=15;
 const GDT0=16;
 const WNAMES={
@@ -1321,7 +1327,7 @@ function sellPrice1(it){if(it.curse==='egle')return 0;if(it.unique)return 100000
   const rl0=rarLvl(it),rarSell=rl0>=3?8:rl0>=2?5:rl0>=1?3:1;
   return Math.round(base*pm*km*sm*rarSell*(it.goat?5:1)/5)*5;}
 const TIER_PRICE=[60,700,5000,25000];
-function buyPrice(it){if(isPot(it))return POT_PRICE*(it.kind.endsWith('2')?5:1);if(isScroll(it))return SCROLLS[it.kind].price;const b=TIER_PRICE[Math.min(it.tier,3)]*Math.pow(6,Math.max(0,Math.min(it.tier,11)-3));
+function buyPrice(it){if(isPot(it))return POT_PRICE*(it.kind.endsWith('2')?5:1);if(it.kind==='stew')return 280000;if(isScroll(it))return SCROLLS[it.kind].price;const b=TIER_PRICE[Math.min(it.tier,3)]*Math.pow(6,Math.max(0,Math.min(it.tier,11)-3));
   if(isJewel(it)&&it.tier===1)return it.kind==='ring'?4000:5000;if(isJewel(it))return Math.round(b*20);if(it.kind==='weapon')return Math.round(b*1.6);if(it.kind==='armor')return Math.round(b*1.4);return b;}
 function enchantChance(p){return p<SAFE?1:Math.max(.08,.72-(p-SAFE)*.015);}
 function weaponGlow(p){
@@ -2598,7 +2604,7 @@ function gdLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,gi=m.t.gi,gb=m.t.gd
     drops.push(_rd);sfx('enchant_ok');floatText(m.x,m.y,'✨ '+itemName(_rd),itemColor(_rd),15);}
   drops.forEach((it,i)=>{const a=i*2.4+rnd()*6,r=i===0?.25:.5+rnd()*.9;let gx=m.x+Math.cos(a)*r,gy=m.y+Math.sin(a)*r;if(!walkable(gx,gy)){gx=m.x+(rnd()-.5)*.4;gy=m.y+(rnd()-.5)*.4;}ground.push({id:ITEMID++,item:it,x:gx,y:gy,t:0});
     if(it.tier!==undefined||isScroll(it)||it.kind==='gdrecipe')log(tr('Iškrito: ','Dropped: ')+itemName(it),itemColor(it));});}
-function dropLoot(m){if(m.t.gd){gdLoot(m);return;}if(m.t.zn){znLoot(m);return;}if(m.t.nzg){nzLoot(m);return;}if(!BOOK_NO[m.type]&&!m.arena&&P&&(P.bookK=(P.bookK|0)+1)&&(rnd()<1/450||P.bookK>=700)){P.bookK=0;ground.push({id:ITEMID++,item:{kind:'sbook'},x:m.x+.3,y:m.y-.2,t:0});}if(m.type==='ozys'){for(let k=0;k<2;k++)ground.push({id:ITEMID++,item:{id:ITEMID++,kind:'scrollA'},x:m.x+(k?.35:-.35),y:m.y+.2,t:0});}const an=m.t.an?1:0,L=m.t.lvl,boss=!!m.t.boss,el=m.elite,rare=!!m.rare,rl=!!m.t.realm,dn=!!m.t.dungeon||rl,dgm=DG_LOOT_MUL[m.dgLvl||1],mul=(rare?16:el?7:dn?4:1)*dgm,drops=[];
+function dropLoot(m){if(m.t.gd){gdLoot(m);return;}if(m.t.zn){znLoot(m);return;}if(m.t.nzg){nzLoot(m);return;}if(m.t.as){asLoot(m);return;}if(!BOOK_NO[m.type]&&!m.arena&&P&&(P.bookK=(P.bookK|0)+1)&&(rnd()<1/450||P.bookK>=700)){P.bookK=0;ground.push({id:ITEMID++,item:{kind:'sbook'},x:m.x+.3,y:m.y-.2,t:0});}if(m.type==='ozys'){for(let k=0;k<2;k++)ground.push({id:ITEMID++,item:{id:ITEMID++,kind:'scrollA'},x:m.x+(k?.35:-.35),y:m.y+.2,t:0});}const an=m.t.an?1:0,L=m.t.lvl,boss=!!m.t.boss,el=m.elite,rare=!!m.rare,rl=!!m.t.realm,dn=!!m.t.dungeon||rl,dgm=DG_LOOT_MUL[m.dgLvl||1],mul=(rare?16:el?7:dn?4:1)*dgm,drops=[];
   if(boss||el||dn||rnd()<.6)drops.push({kind:'gold',amount:rint(L,L*3)*(boss?40:rare?10:el?4:dn?3:1)});
   if(rnd()<.06*(rare?6:el?3:1))drops.push({kind:rnd()<.65?'potHP':'potMP'});
   if(rnd()<(boss?.25:rare?.14:el?.06:m.type==='rabbit'?.005:.012)){const ks=Object.keys(LOOTBUFF);drops.push({kind:'lbuff',b:ks[Math.floor(rnd()*ks.length)]});}
@@ -6254,6 +6260,35 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.targ
   if(P.gold<r.gold||!r.mats.every(([k,n2])=>matCount(k)>=n2)){log(tr('Nepakanka medžiagų ar aukso.','Not enough materials or gold.'),'#ff7070');return;}if(P.inv.indexOf(null)<0){banner(tr('Inventorius pilnas!','Inventory is full!'),'','#ff8a7a');return;}
   P.gold-=r.gold;for(const[k,n2]of r.mats)takeMat(k,n2);const it=makeItem(kind,NZCT,P.cls);it.exc=green;if(kind==='ring')it.stat=MAIN_STAT[P.cls]||it.stat;invPut(it);sfx('enchant_ok');effects.push({type:'enchant',x:P.x,y:P.y,t:0,dur:1.2,col:green?'#5dff7a':'#d8b0ff'});
   banner(itemName(it),tr('Pirmapradis Kalvis nukalė tau naują daiktą!','The Primordial Smith forged you a new item!'),itemColor(it));log('⚒️ '+itemName(it),itemColor(it));refreshInv();save();openNZCraft(shopOpen);});
+/* Aušros Sosto 3 gamintojai-amatininkai (6 etapas, 2026-12-30) – kalvis (tik ginklai), siuvėjas (šalmas/
+   šarvai/kelnės/pirštinės/batai/diržas), juvelyras (žiedai/amuletai). Viena bendra UI funkcija, kurios
+   siūlomus daiktų tipus parenka AS_CRAFT_KINDS pagal NPC "shop" raktą – kad nereikėtų 3x kopijuoti
+   tos pačios (gdcraft/nzcraft tipo) UI. */
+const AS_CRAFT_KINDS={assmith:['weapon'],astail:['helm','armor','pants','gloves','boots','waist'],asjewel:['ring','amulet']};
+let ASCT=AST0,ASCPREV={};
+function openAsCraft(n){shopOpen=n;const kinds=AS_CRAFT_KINDS[n.shop];
+  let h=`<h2>⚒️ ${tx(n.name)} <button class="x" data-close="panelShop">×</button></h2>
+  <div class="zctop"><div class="zcintro">${tr('Aušros Soste ginklai ir šarvai nekrenta – tik medžiagos. Atnešk jų, ir nukalsiu tau tavo lygio vertą įrangą.','In the Dawn Throne, gear does not drop – only materials. Bring them, and I will forge you gear worthy of your level.')}</div>
+  <div class="zctabs">${[AST0,AST0+1,AST0+2].map(t=>`<button class="zctab${ASCT===t?' on':''}" data-asct="${t}"><b>${tx(TIERS[t].set)}</b><small>${t===AST0?tr('1 rinkinys','set 1'):t===AST0+1?tr('2 rinkinys','set 2'):tr('3 rinkinys','set 3')}</small></button>`).join('')}</div></div>
+  <div class="zcmats"><span class="sub2">${tr('Tavo medžiagos','Your materials')}:</span> ${[1,2,3,4,5].map(k=>{const ai=(ASCT-AST0)*5+k,mk='am'+ai;return `<span class="zcm">${MATS[mk].ico} <b>${matCount(mk)}</b> <small>${tx(MATS[mk].name)}</small></span>`;}).join('')}
+    <span class="zcm">🪙 <b>${fmtG(P.gold)}</b></span></div>
+  <div class="zcgrid">`;
+  ASCPREV={};
+  for(const kind of kinds){
+    const it=makeItem(kind,ASCT,P.cls);ITEMID--;if(kind==='ring')it.stat=MAIN_STAT[P.cls]||it.stat;const itg=Object.assign({},it,{exc:true});ASCPREV[kind+'|0']=it;ASCPREV[kind+'|1']=itg;
+    h+=`<div class="zcc"><div class="zchead"><span class="sico">${iconImg(it)}</span><div><b style="color:${itemColor(it)}">${itemName(it)}</b><div class="sub2">${tr('lygis','lvl')} ${reqLvl(it)}</div></div></div>`;
+    for(const green of[false,true]){const r=asRecipe(ASCT,kind,green),ok=P.gold>=r.gold&&r.mats.every(([k,n2])=>matCount(k)>=n2);
+      h+=`<div class="zcr${green?' g':''}"><div class="zcrl">${green?'★ '+tr('Žalias +25%','Green +25%'):tr('Paprastas','Normal')}</div>
+        <div class="zcneed">${r.mats.map(([k,n2])=>`<span class="${matCount(k)>=n2?'okm':'nom'}">${MATS[k].ico}${matCount(k)}/${n2}</span>`).join('')}</div>
+        <div class="zcgold${P.gold>=r.gold?'':' nom'}">🪙 ${fmtG(r.gold)}</div>
+        <button class="sbtn zcbtn" data-ack="${kind}|${green?1:0}" ${ok?'':'disabled'}>⚒️ ${tr('Gaminti','Forge')}</button></div>`;}
+    h+='</div>';}
+  h+='</div>';pShop.innerHTML=h;pShop.classList.add('zcw');pShop.classList.remove('hidden');}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-asct],[data-ack]');if(!t||!P||!shopOpen||!AS_CRAFT_KINDS[shopOpen.shop])return;
+  if(t.dataset.asct){ASCT=+t.dataset.asct;openAsCraft(shopOpen);return;}const[kind,gr]=t.dataset.ack.split('|'),green=gr==='1',r=asRecipe(ASCT,kind,green);
+  if(P.gold<r.gold||!r.mats.every(([k,n2])=>matCount(k)>=n2)){log(tr('Nepakanka medžiagų ar aukso.','Not enough materials or gold.'),'#ff7070');return;}if(P.inv.indexOf(null)<0){banner(tr('Inventorius pilnas!','Inventory is full!'),'','#ff8a7a');return;}
+  P.gold-=r.gold;for(const[k,n2]of r.mats)takeMat(k,n2);const it=makeItem(kind,ASCT,P.cls);it.exc=green;if(kind==='ring')it.stat=MAIN_STAT[P.cls]||it.stat;invPut(it);sfx('enchant_ok');effects.push({type:'enchant',x:P.x,y:P.y,t:0,dur:1.2,col:green?'#5dff7a':'#ffcf6a'});
+  banner(itemName(it),tr('Meistras nukalė tau naują daiktą!','The master forged you a new item!'),itemColor(it));log('⚒️ '+itemName(it),itemColor(it));refreshInv();save();openAsCraft(shopOpen);});
 function zRecipe(tier,kind,green){const g=tier-ZT0,base=g*5+1,slots=['helm','armor','pants','gloves','boots'],mats=[];
   if(kind==='weapon'){for(let k=0;k<5;k++)mats.push(['zm'+(base+k),24+g*12]);}else if(kind==='ring'){mats.push(['zm'+(base+0),20+g*10],['zm'+(base+2),20+g*10]);}else if(kind==='amulet'){mats.push(['zm'+(base+1),20+g*10],['zm'+(base+3),20+g*10],['zm'+(base+4),20+g*10]);}else if(kind==='waist'){mats.push(['zm'+(base+2),20+g*10],['zm'+(base+4),20+g*10]);}else{const s=slots.indexOf(kind);for(let k=0;k<3;k++)mats.push(['zm'+(base+(s+k)%5),16+g*8]);}
   let gold=(kind==='weapon'?400000:kind==='ring'||kind==='amulet'||kind==='waist'?300000:250000)*(g+1);if(green){for(const m of mats)m[1]*=2;mats.push(['zess',6+g*6]);gold*=3;}return{mats,gold};}
@@ -6403,6 +6438,18 @@ const ZFOLK=[];const ZCAT={name:['Katinas Juodis','Juodis the Cat'],role:['Paglo
   const spots=[];if(W){spots.push([W.x-3.2,W.y+2.2],[W.x-2,W.y+3.4]);}const g=ZHOUSE.zwood;if(g)spots.push([g.x+1.6,g.y+.8]);const f=ZHOUSE.zfish;if(f)spots.push([f.x-1.5,f.y+.9]);
   spots.forEach(([x,y],i)=>{if(!F[i]||!walkable(x,y))return;const n={name:F[i][0],role:['',''],x,y,shop:'folk',look:F[i][1],sayT:3+i*2.5};NPCS.push(n);ZFOLK.push(n);});
   NPCS.push(ZCAT);})();
+/* Aušros Sosto sostinės "Naujoji Aušra" gamintojai (6 etapas, 2026-12-30) – 6 pastatų kiautai buvo
+   pastatyti dar 1 etape (ASHOUSE[key] = durų priekio taškas), bet iki šiol tušti. */
+(function asTown(){
+  const specs=[['assmith',['Kalvis Daumantas','Daumantas the Blacksmith'],['Ginklai','Weapons']],
+    ['astail',['Siuvėja Birutė','Birutė the Seamstress'],['Šarvai','Armor']],
+    ['asjewel',['Juvelyras Algimantas','Algimantas the Jeweler'],['Žiedai ir amuletai','Rings & amulets']],
+    ['asalch',['Žolininkė Vaiva','Vaiva the Herbalist'],['Eliksyrai','Potions']],
+    ['ascook',['Virėjas Saulius','Saulius the Cook'],['Troškiniai','Stews']],
+    ['aself',['Įkerėtoja Rasa','Rasa the Enchantress'],['Ritiniai','Scrolls']]];
+  for(const[key,name,role]of specs){const h=ASHOUSE[key];if(h&&walkable(h.x,h.y))NPCS.push({name,role,x:h.x,y:h.y,shop:key});}
+  const W=ASHOUSE.well;if(W){const b=[[W.x-1.8,W.y-.2,1,0],[W.x+.2,W.y+1.2,-1,0]].filter(([x,y])=>walkable(x,y));placeBenches(b);}
+})();
 const FOLK_LINES=[['Sako, Praamžius sapnuoja visą pasaulį… Geriau jo nepažadinti.','They say Praamžius dreams the whole world… Better not wake him.'],['Mūsų kaimelis mažas, bet čia saugu. Užmarštis neužeina pro žvakes.','Our village is small, but safe. Oblivion cannot pass the candles.'],['Ar matei Gintarinės girios lokius? Didesni už mano trobą!','Have you seen the bears of the Amber Forest? Bigger than my hut!'],['Aušrinės eliksyrai – geriausi visame krašte.','Ausrine\'s potions are the best in the land.'],['Juodis vėl pavogė žuvį iš Upės krepšio…','Juodis stole a fish from Upe\'s basket again…'],['Pelenų kalvose niekas neauga. Tik kaulai.','Nothing grows in the Ashen Hills. Only bones.'],['Atsisėsk ant suolelio, pailsėk, keliautojau.','Sit on the bench and rest, traveller.'],['Kai Gamintojas kala, girdisi iki pat girios.','When the Crafter forges, you can hear it all the way to the forest.'],['Šulinio vanduo čia saldus – vienintelis toks Užmarštyje.','The well water here is sweet – the only such in all of Oblivion.']];
 function updateFolk(dt){if(!P||!inZNP())return;for(const n of ZFOLK){n.sayT-=dt;if(n.sayT<=0){n.sayT=7+Math.random()*9;if(dist(P.x,P.y,n.x,n.y)<14&&!n.say)n.say={txt:tx(FOLK_LINES[Math.floor(Math.random()*FOLK_LINES.length)]),t:0};}}}
 
@@ -6473,6 +6520,14 @@ const NZMATS={nm1:[['Vėjo kristalas','Wind Crystal'],'🌬️'],nm2:[['Audros p
   nm6:[['Likimo siūlas','Thread of Fate'],'🧵'],nm7:[['Šešėlio dulkės','Shadow Dust'],'🌫️'],nm8:[['Prakeikta ašara','Cursed Tear'],'💧'],nm9:[['Žvaigždžių pelenai','Starlight Ash'],'✨'],nm10:[['Dalios verpstė',"Dalia's Spindle"],'🪡'],
   nm11:[['Šviesos šerdis','Core of Light'],'☀️'],nm12:[['Aukščiausiojo žymė',"Mark of the Highest"],'🔱'],nm13:[['Amžinas spindulys','Eternal Ray'],'💫'],nm14:[['Dievų sidabras','Godsilver'],'🥈'],nm15:[['Absoliuto kristalas',"Crystal of the Absolute"],'💠']};
 for(const k in NZMATS)MATS[k]={name:NZMATS[k][0],ico:NZMATS[k][1],nz:1};
+/* Aušros Sosto gamybos medžiagos (6 etapas, 2026-12-30) – krenta iš as1-4/asb bosų/asfinal, kaip nm/gm. */
+const AMATS={am1:[['Šaknies gija','Root Fiber'],'🌱'],am2:[["Aušros rasa","Dawn's Dew"],'💧'],am3:[['Sidabro dulkės','Silver Dust'],'⚪'],am4:[['Elnio ragas','Stag Antler'],'🦌'],am5:[['Giros šerdis','Heart of the Woods'],'🪵'],
+  am6:[['Vėjo plunksna','Wind Plume'],'🪶'],am7:[['Audros kristalas','Storm Crystal'],'🔷'],am8:[["Harpijos letena","Harpy's Talon"],'🦅'],am9:[['Kalnų uola','Mountain Shard'],'🪨'],am10:[['Vėjų esencija','Essence of Wind'],'💨'],
+  am11:[['Amžinybės dulkės','Dust of Eternity'],'⏳'],am12:[["Sergėtojo šerdis","Sentinel's Core"],'🔹'],am13:[['Aušros spindulys','Ray of Dawn'],'🌅'],am14:[['Sosto auksas','Throne Gold'],'🟡'],am15:[['Amžinybės kristalas','Crystal of Eternity'],'💠']};
+for(const k in AMATS)MATS[k]={name:AMATS[k][0],ico:AMATS[k][1],as:1};
+function asRecipe(tier,kind,green){const g=tier-AST0,base=g*5+1,slots=['helm','armor','pants','gloves','boots'],mats=[];
+  if(kind==='weapon'){for(let k=0;k<5;k++)mats.push(['am'+(base+k),34+g*20]);}else if(kind==='ring'){mats.push(['am'+(base+0),30+g*18],['am'+(base+2),30+g*18]);}else if(kind==='amulet'){mats.push(['am'+(base+1),30+g*18],['am'+(base+3),30+g*18],['am'+(base+4),30+g*18]);}else if(kind==='waist'){mats.push(['am'+(base+2),30+g*18],['am'+(base+4),30+g*18]);}else{const s=slots.indexOf(kind);for(let k=0;k<3;k++)mats.push(['am'+(base+(s+k)%5),22+g*16]);}
+  let gold=(kind==='weapon'?1800000:kind==='ring'||kind==='amulet'||kind==='waist'?1300000:1000000)*(g+1);if(green){for(const m of mats)m[1]*=2;gold*=3;}return{mats,gold};}
 function nzRecipe(tier,kind,green){const g=tier-NZT0,base=g*5+1,slots=['helm','armor','pants','gloves','boots'],mats=[];
   if(kind==='weapon'){for(let k=0;k<5;k++)mats.push(['nm'+(base+k),30+g*18]);}else if(kind==='ring'){mats.push(['nm'+(base+0),26+g*16],['nm'+(base+2),26+g*16]);}else if(kind==='amulet'){mats.push(['nm'+(base+1),26+g*16],['nm'+(base+3),26+g*16],['nm'+(base+4),26+g*16]);}else if(kind==='waist'){mats.push(['nm'+(base+2),26+g*16],['nm'+(base+4),26+g*16]);}else{const s=slots.indexOf(kind);for(let k=0;k<3;k++)mats.push(['nm'+(base+(s+k)%5),20+g*14]);}
   let gold=(kind==='weapon'?1000000:kind==='ring'||kind==='amulet'||kind==='waist'?750000:620000)*(g+1);if(green){for(const m of mats)m[1]*=2;gold*=3;}return{mats,gold};}
@@ -6489,8 +6544,23 @@ function nzLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,g=(m.t.nzg|0)-1,dm=
   if(boss){const base=g*5+1,n=6;for(let k=0;k<n;k++){const mi=base+rint(0,4);drops.push({kind:'mat',mat:'nm'+mi,amount:rint(4,8)});}}
   if(boss&&m.type==='aukstejas'){drops.push(makeHighestBlessing());setTimeout(()=>banner(tr('AUKŠČIAUSIOJO PALAIMA!','BLESSING OF THE HIGHEST ONE!'),tr('Galingiausias artefaktas žaidime iškrito!','The mightiest artifact in the game has dropped!'),'#ffe9a0'),2400);}
   if(boss&&m.type==='nzfinal'){drops.push(makeShadowBlessing());setTimeout(()=>banner(tr('ŠEŠĖLIO ATMINTIS!','MEMORY OF THE SHADOW!'),tr('Paskutinis artefaktas žaidime iškrito!','The final artifact in the game has dropped!'),'#d8b8ff'),2400);}
-  if(boss&&m.type==='asfinal'){drops.push(makeDawnCrown());setTimeout(()=>banner(tr('AUŠROS KARŪNA!','CROWN OF DAWN!'),tr('Naujausias unikalus artefaktas iškrito!','The newest unique artifact has dropped!'),'#ffd27a'),2400);}
   if(rnd()<(boss?.4:el?.05:.012)){const _rd=randomDrop(m.t.lvl,boss||el,true,0,dm);_rd.tier=NZT0+g;addSock(_rd);drops.push(_rd);sfx('enchant_ok');floatText(m.x,m.y,'✨ '+itemName(_rd),itemColor(_rd),15);}
+  drops.forEach((it,i)=>{const a=i*2.4+rnd()*6,r=i===0?.25:.5+rnd()*.9;let gx=m.x+Math.cos(a)*r,gy=m.y+Math.sin(a)*r;if(!walkable(gx,gy)){gx=m.x+(rnd()-.5)*.4;gy=m.y+(rnd()-.5)*.4;}ground.push({id:ITEMID++,item:it,x:gx,y:gy,t:0});
+    if(it.tier!==undefined||isScroll(it))log(tr('Iškrito: ','Dropped: ')+itemName(it),itemColor(it));});}
+/* Aušros Sosto grobis (6 etapas, 2026-12-30) – analogiškai gdLoot/nzLoot, bet su am1-15 medžiagomis.
+   4 juostos suspaudžiamos į 3 medžiagų grupes (kaip Dievų zonoje: gd<=2->0), nes kalimo sistema turi
+   tik 3 rinkinius (AST0..AST0+2). */
+function asLoot(m){const drops=[],el=m.elite,boss=!!m.t.boss,g=(m.t.as|0)<=2?0:m.t.as===3?1:2,dm=DG_LOOT_MUL[m.dgLvl||1];
+  drops.push({kind:'gold',amount:Math.round(rint(3200,6800)*(boss?60:el?4:1)*dm)});
+  if(rnd()<(el?1:.42)*dm){const base=g*5+1,mi=base+rint(0,4);drops.push({kind:'mat',mat:'am'+mi,amount:Math.round((el?rint(2,4):1)*dm)});}
+  if(rnd()<(boss?1:el?.12:.02)*dm)drops.push({id:ITEMID++,kind:rnd()<.5?'zscrollW':'zscrollA'});
+  if(rnd()<(el?.15:.03)*dm)drops.push({kind:rnd()<.6?'potHP2':'potMP2'});
+  if(rnd()<(boss?1:el?.25:.05)*dm)drops.push({id:ITEMID++,kind:['gemIce','gemFire','gemShock','gemStr','gemAgi','gemVit','gemEne'][rint(0,6)]});
+  if(rnd()<Math.min(.95,(boss?.55:el?.035:.0022)*3*dm))drops.push({id:ITEMID++,kind:rnd()<.5?'lscrollW':'lscrollA'});
+  if(rnd()<(boss?.35:el?.025:.0015)*dm)drops.push({id:ITEMID++,kind:rnd()<.5?'sscrollW':'sscrollA'});
+  if(boss){const base=g*5+1,n=6;for(let k=0;k<n;k++){const mi=base+rint(0,4);drops.push({kind:'mat',mat:'am'+mi,amount:rint(4,8)});}}
+  if(boss&&m.type==='asfinal'){drops.push(makeDawnCrown());setTimeout(()=>banner(tr('AUŠROS KARŪNA!','CROWN OF DAWN!'),tr('Naujausias unikalus artefaktas iškrito!','The newest unique artifact has dropped!'),'#ffd27a'),2400);}
+  if(rnd()<(boss?.4:el?.05:.012)){const _rd=randomDrop(m.t.lvl,boss||el,true,0,dm);_rd.tier=AST0+g;addSock(_rd);drops.push(_rd);sfx('enchant_ok');floatText(m.x,m.y,'✨ '+itemName(_rd),itemColor(_rd),15);}
   drops.forEach((it,i)=>{const a=i*2.4+rnd()*6,r=i===0?.25:.5+rnd()*.9;let gx=m.x+Math.cos(a)*r,gy=m.y+Math.sin(a)*r;if(!walkable(gx,gy)){gx=m.x+(rnd()-.5)*.4;gy=m.y+(rnd()-.5)*.4;}ground.push({id:ITEMID++,item:it,x:gx,y:gy,t:0});
     if(it.tier!==undefined||isScroll(it))log(tr('Iškrito: ','Dropped: ')+itemName(it),itemColor(it));});}
 const MAT_DROP2={spider:['venom',.12],snake:['venom',.25],cspider:['venom',.2],wolf:['fang',.15],werewolf:['fang',.25],avilk:['fang',.3],skeleton:['bone',.22],akaul:['bone',.3],cking:['bone',1],golem:['crystal',.12],agolem:['crystal',.3],vele:['soul',.12],gvele:['soul',.18],avele:['soul',.25],giltine:['soul',1],aitvaras:['feather',.2],imp:['ember',.18],demon:['ember',.1],pikulas:['ember',1],laume:['feather',.08],kaukas:['crystal',.05],goblin:['fang',.06]};
@@ -8495,7 +8565,11 @@ const SHOP_DEF={
   armor:{quote:['„Skarmalai tavęs neapsaugos, keliautojau.“','"Rags won\'t protect you, traveller."'],list:()=>{const a=[];for(const t of[0,1,2])for(const k of ARMOR_SLOTS)a.push(tpl(k,t));return a;}},
   herb:{quote:['„Mano eliksyrai išgelbėjo ne vieną gyvybę.“','"My potions have saved many a life."'],list:()=>[{kind:'potHP'},{kind:'potMP'},{kind:'potHP2'},{kind:'potMP2'}]},
   forest:{quote:['„Užeik, užeik, nebijok! Arbatos nėra, bet eliksyrų – kiek nori.“','"Come in, come in, don\'t be shy! No tea, but all the potions you want."'],list:()=>[{kind:'potHP'},{kind:'potMP'},{kind:'potHP2'},{kind:'potMP2'}]},
-  mage:{quote:['„Magija turi kainą… ir ne tik auksu.“','"Magic has a price… and not only in gold."'],list:()=>['scrollW','scrollA','bscrollW','bscrollA','sscrollW','sscrollA'].map(k=>({kind:k})).concat([Object.assign(tpl('ring',0),{stat:MAIN_STAT[P&&P.cls]||'vit'}),tpl('amulet',0),Object.assign(tpl('ring',1),{stat:MAIN_STAT[P&&P.cls]||'vit'}),tpl('amulet',1)])}};
+  mage:{quote:['„Magija turi kainą… ir ne tik auksu.“','"Magic has a price… and not only in gold."'],list:()=>['scrollW','scrollA','bscrollW','bscrollA','sscrollW','sscrollA'].map(k=>({kind:k})).concat([Object.assign(tpl('ring',0),{stat:MAIN_STAT[P&&P.cls]||'vit'}),tpl('amulet',0),Object.assign(tpl('ring',1),{stat:MAIN_STAT[P&&P.cls]||'vit'}),tpl('amulet',1)])},
+  /* Aušros Sosto 3 paprastos (fiksuoto asortimento) parduotuvės, 6 etapas, 2026-12-30. */
+  asalch:{quote:['„Mano eliksyrai gelbėjo gyvybes dar prieš Aušros Sostui atsirandant.“','"My potions saved lives even before the Dawn Throne existed."'],list:()=>[{kind:'potHP'},{kind:'potMP'},{kind:'potHP2'},{kind:'potMP2'}]},
+  ascook:{quote:['„Paragauk mano troškinio – pajusi jėgą kovai.“','"Taste my stew – you will feel the strength for battle."'],list:()=>[{kind:'stew',b:'bdmg'},{kind:'stew',b:'bdef'},{kind:'stew',b:'bspd'},{kind:'stew',b:'bcrit'}]},
+  aself:{quote:['„Užkerėjimas iš Aušros šviesos niekada nenudžiūna.“','"An enchantment from the light of Dawn never fades."'],list:()=>['zscrollW','zscrollA','lscrollW','lscrollA'].map(k=>({kind:k}))}};
 function bookTier(){let t=1;for(let k=1;k<=11;k++){if(reqLvl({kind:'weapon',tier:k})<=P.lvl)t=k;}return t;}
 function openBooks(n){shopOpen=n;const t=bookTier(),opts=[['weapon',tr('Ginklas','Weapon'),'⚔️'],['helm',tr('Šalmas','Helmet'),'⛑️'],['armor',tr('Šarvai','Armor'),'🛡️'],['pants',tr('Kelnės','Leggings'),'👖'],['gloves',tr('Pirštinės','Gloves'),'🧤'],['boots',tr('Batai','Boots'),'🥾']];
   let h=`<h2>${tx(n.name)} <button class="x" data-close="panelShop">×</button></h2><div class="qbox"><div class="title" style="color:#ff8ae0">📕 ${tr('Slaptosios knygos','Secret Books')} (${Math.min(P.books,BOOK_N)}/${BOOK_N})</div>
@@ -8518,7 +8592,7 @@ function openEgle(n){const L=legState();
 function legFinale(){const L=legState();L.step=5;save();effects.push({type:'buff',x:LEG_POND.x,y:LEG_POND.y,t:0,dur:2.2,col:'#ff5a6a'});for(let i=0;i<24;i++)sparks.push({wx:LEG_POND.x,wy:LEG_POND.y,ox:(rnd()-.5)*30,oy:-6-rnd()*14,vx:(rnd()-.5)*18,vy:-14-rnd()*22,life:1.1,max:1.1,col:'#ff6a7a',g:-6,soft:true});sfx('quest');
   banner(tr('Eglė – žalčių karalienė','Eglė – Queen of Serpents'),tr('Raudonos putos pakilo virš ežero… Eglė ir jos vaikai tapo medžiais amžiams.','Red foam rose over the lake… Eglė and her children became trees forever.'),'#ff9a6a');
   legReward();log(tr('Gavai apdovanojimą už legendinę misiją!','You received a reward for the legendary quest!'),'#ffd86a');}
-function openShop(n){if(n.shop==='stall')return;if(n.shop==='folk'){n.say={txt:tx(FOLK_LINES[Math.floor(Math.random()*FOLK_LINES.length)]),t:0};n.sayT=9;return;}if(n.shop==='kid'){n.say={txt:tx(KID_LINES[Math.floor(Math.random()*KID_LINES.length)]),t:0};n.sayT=6;return;}if(n.shop==='zcraft')return openZCraft(n);if(n.shop==='gdcraft')return openGDCraft(n);if(n.shop==='nzcraft')return openNZCraft(n);if(n.shop==='skillm')return openSkillMaster(n);if(n.shop==='help')return openHelp(n);if(n.shop==='bench')return sitBench(n);if(n.shop==='cat')return petCat(n);if(n.shop==='dog')return petDog(n);if(n.shop==='bank')return openBank(n);if(n.shop==='guide')return openGuide(n);if(n.shop==='captain')return openCaptain(n);if(n.shop==='savior')return openSavior(n);if(n.shop==='puntukas')return openPuntukas(n);if(n.shop==='pkstone')return openPkStone(n);if(n.shop==='pkherb')return openPkHerb(n);if(n.shop==='itemmerge')return openItemMerge(n);if(n.shop==='svtree')return openSvTree(n);if(n.shop==='svfish')return openSvFish(n);if(n.shop==='upgrade')return openUpgrade(n);if(n.shop==='arena')return openArena(n);if(n.shop==='legend')return openLegend(n);if(n.shop==='egle'){try{return openEgle(n);}catch(e){return;}}if(n.shop==='tattoo')return openTattoo(n);if(n.shop==='horse'){if(isHorseOwner()){P.mountKind='horse';mountHorse(true);save();}else{n.say={txt:tr('Šis žirgas klauso tik savo šeimininko.','This horse obeys only its owner.'),t:0};}return;}if(n.shop==='serpent'){if(isHorseOwner()&&zaltysName(P.name)){P.mountKind='serpent';mountHorse(true);save();}return;}if(n.shop==='mountshop')return openPremiumShop();if(n.shop==='xmas')return openXmasTree(n);if(n.shop==='katilas')return openKatilas(n);if(n.shop==='snowman')return openXmasSnowman(n);if(n.shop==='legstat'){log('★ '+n.leg.n+' · '+tr('lygis ','level ')+n.leg.l+(n.leg.t?' · '+new Date(n.leg.t).toLocaleDateString():''),'#ffd86a');return;}if(n.shop==='train')return openTrain(n);if(n.shop==='side')return openSide(n);if(n.shop==='quest')return openQuest(n);if(n.shop==='craft')return openCraft(n);if(n.shop==='mage'&&(P.books|0)>=BOOK_N&&!n._shopOnly)return openBooks(n);n._shopOnly=false;shopOpen=n;const def=SHOP_DEF[n.shop];shopList=def.list();
+function openShop(n){if(n.shop==='stall')return;if(n.shop==='folk'){n.say={txt:tx(FOLK_LINES[Math.floor(Math.random()*FOLK_LINES.length)]),t:0};n.sayT=9;return;}if(n.shop==='kid'){n.say={txt:tx(KID_LINES[Math.floor(Math.random()*KID_LINES.length)]),t:0};n.sayT=6;return;}if(n.shop==='zcraft')return openZCraft(n);if(n.shop==='gdcraft')return openGDCraft(n);if(n.shop==='nzcraft')return openNZCraft(n);if(AS_CRAFT_KINDS[n.shop])return openAsCraft(n);if(n.shop==='skillm')return openSkillMaster(n);if(n.shop==='help')return openHelp(n);if(n.shop==='bench')return sitBench(n);if(n.shop==='cat')return petCat(n);if(n.shop==='dog')return petDog(n);if(n.shop==='bank')return openBank(n);if(n.shop==='guide')return openGuide(n);if(n.shop==='captain')return openCaptain(n);if(n.shop==='savior')return openSavior(n);if(n.shop==='puntukas')return openPuntukas(n);if(n.shop==='pkstone')return openPkStone(n);if(n.shop==='pkherb')return openPkHerb(n);if(n.shop==='itemmerge')return openItemMerge(n);if(n.shop==='svtree')return openSvTree(n);if(n.shop==='svfish')return openSvFish(n);if(n.shop==='upgrade')return openUpgrade(n);if(n.shop==='arena')return openArena(n);if(n.shop==='legend')return openLegend(n);if(n.shop==='egle'){try{return openEgle(n);}catch(e){return;}}if(n.shop==='tattoo')return openTattoo(n);if(n.shop==='horse'){if(isHorseOwner()){P.mountKind='horse';mountHorse(true);save();}else{n.say={txt:tr('Šis žirgas klauso tik savo šeimininko.','This horse obeys only its owner.'),t:0};}return;}if(n.shop==='serpent'){if(isHorseOwner()&&zaltysName(P.name)){P.mountKind='serpent';mountHorse(true);save();}return;}if(n.shop==='mountshop')return openPremiumShop();if(n.shop==='xmas')return openXmasTree(n);if(n.shop==='katilas')return openKatilas(n);if(n.shop==='snowman')return openXmasSnowman(n);if(n.shop==='legstat'){log('★ '+n.leg.n+' · '+tr('lygis ','level ')+n.leg.l+(n.leg.t?' · '+new Date(n.leg.t).toLocaleDateString():''),'#ffd86a');return;}if(n.shop==='train')return openTrain(n);if(n.shop==='side')return openSide(n);if(n.shop==='quest')return openQuest(n);if(n.shop==='craft')return openCraft(n);if(n.shop==='mage'&&(P.books|0)>=BOOK_N&&!n._shopOnly)return openBooks(n);n._shopOnly=false;shopOpen=n;const def=SHOP_DEF[n.shop];shopList=def.list();
   let h=`<h2>${tx(n.name)} <button class="x" data-close="panelShop">×</button></h2><div class="sub2" style="margin-bottom:6px">${tx(def.quote)}</div><button id="sellBtn" class="sbtn" style="width:100%;margin:2px 0 8px;padding:7px;font-size:14px;${sellMode?'background:#6a5418;border-color:#ffd84a;color:#ffe9a0':''}">${sellMode?tr('💰 Pardavimo režimas ĮJUNGTAS – spauskite daiktą inventoriuje','💰 Sell mode ON – click an item in your inventory'):tr('💰 Parduoti savo daiktus','💰 Sell your items')}</button>${(()=>{if(!n.sq||!P)return'';const sq=sideOf(n);if(sideSt(sq)&&sideSt(sq).done)return'';return P.lvl>=SIDEQ[sq].lvl?sideBox(sq):`<div class="qbox sub2">📜 ${tr('Turiu tau darbo, bet grįžk, kai pasieksi ','I have a job for you, but come back at level ')}${SIDEQ[sq].lvl}${tr(' lygį.','.')}</div>`;})()}${n.shop==='smith'?gemOutHTML():''}<div class="shoplist">`;
   shopList.forEach((it,i)=>{const rq=reqLvl(it);h+=`<div class="shoprow" data-si="${i}"><span class="sico">${iconImg(it)}</span><span class="n" style="color:${isPot(it)?'#e9dfc8':itemColor(it)}">${itemName(it)}<br><span class="sub2">${fmtG(buyPrice(it))} ${tr('aukso','gold')}${rq?` · ${tr('lygis','level')} ${rq}`:''}</span></span><button class="sbtn" data-buy="${i}" data-n="1">${tr('Pirkti','Buy')}</button>${isPot(it)?`<button class="sbtn" data-buy="${i}" data-n="10">×10</button>`:''}</div>`;});
   h+=`</div><div class="hint">${n.shop==='smith'||n.shop==='armor'?tr('Parduodami bronzos, sidabro ir plieno komplektai. Aukštesnius tenka pasigaminti pas meistrą Jurgį, rasti arba gauti už užduotis. ','Bronze, silver and steel sets are sold here. Higher sets must be crafted by Jurgis, found or earned from quests. '):''}${(TOUCH?tr('Parduoti: įjunkite „Parduoti savo daiktus“ arba palaikykite pirštą ant daikto inventoriuje.','To sell: turn on “Sell your items” or press and hold an item in your inventory.'):tr('Parduoti: įjunkite „Parduoti savo daiktus“ arba spauskite dešiniu pelės mygtuku ant daikto inventoriuje.','To sell: turn on “Sell your items” or right-click an item in your inventory.'))}</div>`;
