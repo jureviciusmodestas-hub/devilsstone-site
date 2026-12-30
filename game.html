@@ -2373,7 +2373,13 @@ const SAVE_KEY='sz_ausra_x1_chars_v1',MAX_SLOTS=4;
 const _SK=[0x5ab3,0x91e7,0x2c4d,0x7f10].map(n=>String.fromCharCode(97+n%26)+n.toString(36)).join('~')+'VeAk';
 function _h(str,seed){let h=seed>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;h^=h>>>13;}return h>>>0;}
 function slotSig(d){const c=Object.assign({},d);delete c._s;const t=JSON.stringify(c)+_SK+(d&&d.name);return _h(t,2166136261).toString(36)+_h(t.split('').reverse().join(''),0x9e3779b1).toString(36);}
-function slotOk(d){try{if(!d||typeof d!=='object')return false;const c=CLASSES[d.cls];if(!c)return false;const L=d.lvl;if(!Number.isInteger(L)||L<1||L>400)return false;
+function slotOk(d){try{if(!d||typeof d!=='object')return false;const c=CLASSES[d.cls];if(!c)return false;const L=d.lvl;
+  /*PATAISYTA 2026-12-30: šis apsaugos nuo sukčiavimo patikrinimas ribojo lygį iki 400 – tai buvo teisinga,
+    kol 400 buvo absoliutus maksimumas. Nuo Aušros Sosto turinio (2026-12-29/30, lygiai iki 500) kiekvienas
+    save() virš 400 lygio BUVO TYLIAI ATMETAMAS (slotOk grąžindavo false, P.cheat=true, niekas neišsisaugodavo) –
+    tai ir buvo priežastis, kodėl 400+ lygio žaidėjams (pvz. Amaury) titulai bei kiti duomenys "dingdavo po
+    restarto": jų pažanga tiesiog niekada realiai neužsirašydavo į localStorage nuo to momento, kai pasiekė 400+.*/
+  if(!Number.isInteger(L)||L<1||L>500)return false;
   const nums=['str','agi','vit','ene','pts','tp','gold','xp'];for(const k of nums){const v=d[k];if(v!=null&&(typeof v!=='number'||!isFinite(v)||v<0))return false;}
   if((d.str+d.agi+d.vit+d.ene+(d.pts|0))>(c.str+c.agi+c.vit+c.ene+5*(L-1)+4*Math.min(100,d.ngB|0)))return false;
   const sp=d.tal?Object.values(d.tal).reduce((a,b)=>a+(+b||0),0):0;if(sp+(d.tp|0)>L-1)return false;
