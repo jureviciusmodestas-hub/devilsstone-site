@@ -6362,13 +6362,13 @@ function openAsCraft(n){shopOpen=n;const kinds=AS_CRAFT_KINDS[n.shop];
   let h=`<h2>⚒️ ${tx(n.name)} <button class="x" data-close="panelShop">×</button></h2>
   <div class="zctop"><div class="zcintro">${tr('Aušros Soste ginklai ir šarvai nekrenta – tik medžiagos. Atnešk jų, ir nukalsiu tau tavo lygio vertą įrangą.','In the Dawn Throne, gear does not drop – only materials. Bring them, and I will forge you gear worthy of your level.')}</div>
   <div class="zctabs">${[AST0,AST0+1,AST0+2].map(t=>`<button class="zctab${ASCT===t?' on':''}" data-asct="${t}"><b>${tx(TIERS[t].set)}</b><small>${t===AST0?tr('1 rinkinys','set 1'):t===AST0+1?tr('2 rinkinys','set 2'):tr('3 rinkinys','set 3')}</small></button>`).join('')}</div></div>
-  <div class="zcmats"><span class="sub2">${tr('Tavo medžiagos','Your materials')}:</span> ${[1,2,3,4,5].map(k=>{const ai=(ASCT-AST0)*5+k,mk='am'+ai;return `<span class="zcm">${MATS[mk].ico} <b>${matCount(mk)}</b> <small>${tx(MATS[mk].name)}</small></span>`;}).join('')}
+  <div class="zcmats"><span class="sub2">${tr('Tavo medžiagos','Your materials')}:</span> ${[1,2,3,4,5].map(k=>{const ai=(ASCT-AST0)*5+k,mk='am'+ai;return `<span class="zcm" data-amt="${mk}">${MATS[mk].ico} <b>${matCount(mk)}</b> <small>${tx(MATS[mk].name)}</small></span>`;}).join('')}
     <span class="zcm">🪙 <b>${fmtG(P.gold)}</b></span></div>
   <div class="zcgrid">`;
   ASCPREV={};
   for(const kind of kinds){
     const it=makeItem(kind,ASCT,P.cls);ITEMID--;if(kind==='ring')it.stat=MAIN_STAT[P.cls]||it.stat;const itg=Object.assign({},it,{exc:true});ASCPREV[kind+'|0']=it;ASCPREV[kind+'|1']=itg;
-    h+=`<div class="zcc"><div class="zchead"><span class="sico">${iconImg(it)}</span><div><b style="color:${itemColor(it)}">${itemName(it)}</b><div class="sub2">${tr('lygis','lvl')} ${reqLvl(it)}</div></div></div>`;
+    h+=`<div class="zcc"><div class="zchead" data-ast="${kind}|0" style="cursor:help"><span class="sico">${iconImg(it)}</span><div><b style="color:${itemColor(it)}">${itemName(it)}</b><div class="sub2">${tr('lygis','lvl')} ${reqLvl(it)}</div></div></div>`;
     for(const green of[false,true]){const r=asRecipe(ASCT,kind,green),ok=P.gold>=r.gold&&r.mats.every(([k,n2])=>matCount(k)>=n2);
       h+=`<div class="zcr${green?' g':''}"><div class="zcrl">${green?'★ '+tr('Žalias +25%','Green +25%'):tr('Paprastas','Normal')}</div>
         <div class="zcneed">${r.mats.map(([k,n2])=>`<span class="${matCount(k)>=n2?'okm':'nom'}">${MATS[k].ico}${matCount(k)}/${n2}</span>`).join('')}</div>
@@ -6376,6 +6376,14 @@ function openAsCraft(n){shopOpen=n;const kinds=AS_CRAFT_KINDS[n.shop];
         <button class="sbtn zcbtn" data-ack="${kind}|${green?1:0}" ${ok?'':'disabled'}>⚒️ ${tr('Gaminti','Forge')}</button></div>`;}
     h+='</div>';}
   h+='</div>';pShop.innerHTML=h;pShop.classList.add('zcw');pShop.classList.remove('hidden');}
+/*PRIDĖTA 2026-12-30: Aušros Sosto 6 amatininkams (assmith/astail/asjewel/asalch/ascook/aself) niekada
+  nebuvo pridėtas daikto/medžiagos paaiškinimo debesėlis užvedus pelę (ar palaikius paspaudus telefone) –
+  z/gd/nz amatininkai šią funkciją jau turėjo (žr. zcTipAt/gdcTipAt/nzcTipAt aukščiau), o AS – ne.
+  Analogiška funkcija, naudojanti tą patį showTip/itemTip mechanizmą, pridedama šičia.*/
+function asMatTip(k){const M=MATS[k];if(!M)return'';return `<div style="color:#d8b07a;font-weight:700;font-size:14px">${M.ico} ${tx(M.name)}</div><div style="color:#a99">${tr('Gamybos medžiaga','Crafting material')}</div><div>${tr('Turima','Amount')}: <b>${matCount(k)}</b></div><div style="margin-top:4px">${tr('Krenta iš','Drops from')}: ${tr('bet kurio Aušros Sosto priešo (dažniau iš elitinių). Bosai numeta po kelis.','any enemy in Aušros Sostas (more often from elites). Bosses drop several.')}</div>`;}
+function asTipAt(e){const t=e.target&&e.target.closest&&e.target.closest('#panelShop [data-amt],#panelShop [data-ast]');if(!t)return 0;if(t.dataset.amt){showTip(asMatTip(t.dataset.amt),e);}else{const it=ASCPREV[t.dataset.ast];if(!it)return 0;showTip(itemTip(it,false),e);}return 1;}
+document.addEventListener('mousemove',e=>{if(TOUCH||!shopOpen||!AS_CRAFT_KINDS[shopOpen.shop])return;const was=document.body._asct;document.body._asct=asTipAt(e);if(was&&!document.body._asct)hideTip();});
+document.addEventListener('click',e=>{if(!TOUCH||!shopOpen||!AS_CRAFT_KINDS[shopOpen.shop])return;if(e.target.closest&&e.target.closest('[data-asct],[data-ack]'))return;if(asTipAt(e)){clearTimeout(document.body._asctT);document.body._asctT=setTimeout(hideTip,3500);}});
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-asct],[data-ack]');if(!t||!P||!shopOpen||!AS_CRAFT_KINDS[shopOpen.shop])return;
   if(t.dataset.asct){ASCT=+t.dataset.asct;openAsCraft(shopOpen);return;}const[kind,gr]=t.dataset.ack.split('|'),green=gr==='1',r=asRecipe(ASCT,kind,green);
   if(P.gold<r.gold||!r.mats.every(([k,n2])=>matCount(k)>=n2)){log(tr('Nepakanka medžiagų ar aukso.','Not enough materials or gold.'),'#ff7070');return;}if(P.inv.indexOf(null)<0){banner(tr('Inventorius pilnas!','Inventory is full!'),'','#ff8a7a');return;}
@@ -6407,7 +6415,12 @@ function openZCraft(n){shopOpen=n;const kinds=['weapon','helm','armor','pants','
         <button class="sbtn zcbtn" data-zmk="${kind}|${green?1:0}" ${ok?'':'disabled'}>⚒️ ${tr('Gaminti','Forge')}</button></div>`;}
     h+='</div>';}
   h+='</div>'+gemOutHTML();pShop.innerHTML=h;pShop.classList.add('zcw');pShop.classList.remove('hidden');}
-setTimeout(()=>{try{new MutationObserver(()=>{if(!(shopOpen&&(shopOpen.shop==='zcraft'||shopOpen.shop==='gdcraft'||shopOpen.shop==='nzcraft')))pShop.classList.remove('zcw');}).observe($i('panelShop'),{childList:true});}catch(e){}},0);
+/*PATAISYTA 2026-12-30: šis sąrašas leisdavo platų ('zcw') langą TIK zcraft/gdcraft/nzcraft parduotuvėms –
+  Aušros Sosto 6 amatininkai (assmith/astail/asjewel/asalch/ascook/aself, AS_CRAFT_KINDS) čia niekada nebuvo
+  įtraukti, todėl openAsCraft() pridėtas 'zcw' iškart būdavo nuimamas šio stebėtojo, ir langas likdavo
+  standartinio siauro #panelShop pločio (320px) su 4 stulpelių tinkleliu suspaustu į jį – iš čia žaidėjų
+  pranešta "labai siauras parduotuvės langas".*/
+setTimeout(()=>{try{new MutationObserver(()=>{if(!(shopOpen&&(shopOpen.shop==='zcraft'||shopOpen.shop==='gdcraft'||shopOpen.shop==='nzcraft'||AS_CRAFT_KINDS[shopOpen.shop])))pShop.classList.remove('zcw');}).observe($i('panelShop'),{childList:true});}catch(e){}},0);
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-zct],[data-zmk]');if(!t||!P||!shopOpen||shopOpen.shop!=='zcraft')return;
   if(t.dataset.zct){ZCT=+t.dataset.zct;openZCraft(shopOpen);return;}const[kind,gr]=t.dataset.zmk.split('|'),green=gr==='1',r=zRecipe(ZCT,kind,green);
   if(P.gold<r.gold||!r.mats.every(([k,n])=>matCount(k)>=n)){log(tr('Nepakanka medžiagų ar aukso.','Not enough materials or gold.'),'#ff7070');return;}if(P.inv.indexOf(null)<0){banner(tr('Inventorius pilnas!','Inventory is full!'),'','#ff8a7a');return;}
