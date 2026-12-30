@@ -5210,9 +5210,9 @@ function becomeAsFinal(){if(P.asFinal)return;P.asFinal=Date.now();sfx('levelup')
   setTimeout(()=>banner('🌅 '+tr('Aušros Valdovas!','Lord of Dawn!')+' 🌅',tr('Amžinybės Sergėtojas nugalėtas – Aušros Sostas pagaliau pripažino tave savo tikruoju valdovu.','The Guardian of Eternity has fallen – the Dawn Throne has finally recognized you as its true master.'),'#ffd27a'),2400);
   log(tr('Nugalėjai Amžinybės Sergėtoją ir užbaigei visą Aušros Sostą! Nuo šiol esi 🌅 Aušros Valdovas.','You defeated the Guardian of Eternity and completed the whole Dawn Throne! You are now 🌅 Lord of Dawn.'),'#ffd27a');save();}
 function drawCloudMount(walking,ph){/*PRIDĖTA 2026-12-30 (4-as perdarymas – žaidėjo pateiktas realus ekrano nuotraukos pavyzdys IŠ PATIES ŽAIDIMO (fano darbas) parodė, kad debesis turi būti PLOKŠČIOS/sodrios geltonos spalvos su banguotu "burbuliuotu" kontūru ir plona tamsesne apvedimo linija - BE sudėtingo 3D šešėliavimo kiekvienam burbului atskirai. Veikėjo kojos/apranga tiesiog piešiamos PO debesies "burbulų" sluoksniu įprastu piešimo eiliškumu (debesis->personažas virš), jokio vaizdo iškirpimo iš nuotraukos nebereikia.*/
-  const t=time,cy=5+(walking?Math.sin(ph)*1.1:Math.sin(t*2)*1.1),dir=1,tailLen=54+Math.sin(t*2.4)*4;
+  const t=time,cy=5+(walking?Math.sin(ph)*1.1:Math.sin(t*2)*1.1),dir=-1,tailLen=50+Math.sin(t*2.4)*4;
   const puffs=[[-20,10,11],[-10,13,13],[1,14,14],[11,13,13],[20,9,11],[-14,2,10],[-4,3,12],[7,3,12],[16,1,10],[-8,-6,9],[2,-7,10],[11,-6,9],[-1,-14,7],[7,-13,7]];
-  const tailPuffs=[[26,-2,8],[33,-3,7],[40,-4,6],[46,-5,5],[51,-6,4]];
+  const tailPuffs=[[24,-1,6],[31,-2,4.6],[37,-3,3.4],[43,-3.5,2.4],[48,-4,1.6]];
   const all=puffs.concat(tailPuffs);
   ctx.save();ctx.translate(0,cy);
   ctx.beginPath();
@@ -5225,7 +5225,7 @@ function drawCloudMount(walking,ph){/*PRIDĖTA 2026-12-30 (4-as perdarymas – �
   for(const pf of all){const px=pf[0]*dir,py=pf[1]-pf[2]*.3,pr=pf[2]*.55;ctx.moveTo(px+pr,py);ctx.arc(px,py,pr,0,6.283);}
   ctx.fillStyle='#fffbd0';ctx.fill();ctx.restore();
   ctx.beginPath();const lx=tailPuffs[tailPuffs.length-1][0]*dir,ly=tailPuffs[tailPuffs.length-1][1];
-  ctx.moveTo(lx-2*dir,ly-3);ctx.quadraticCurveTo((lx+tailLen*dir)*.6,ly-1,tailLen*dir,ly);ctx.quadraticCurveTo((lx+tailLen*dir)*.6,ly+1,lx-2*dir,ly+3);ctx.closePath();
+  ctx.moveTo(lx-2*dir,ly-1.6);ctx.quadraticCurveTo((lx+tailLen*dir)*.6,ly-.5,tailLen*dir,ly);ctx.quadraticCurveTo((lx+tailLen*dir)*.6,ly+.5,lx-2*dir,ly+1.6);ctx.closePath();
   const tg=ctx.createLinearGradient(lx,ly,tailLen*dir,ly);tg.addColorStop(0,'rgba(251,226,46,.9)');tg.addColorStop(1,'rgba(251,226,46,0)');
   ctx.fillStyle=tg;ctx.fill();
   ctx.restore();
