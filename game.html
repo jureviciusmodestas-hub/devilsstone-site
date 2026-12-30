@@ -761,7 +761,7 @@ function loadPaypalSdk(cb,onerr){
   let s=document.getElementById('paypalSdk');
   if(s){if(window.paypal&&window.paypal.Buttons)cb();else s.addEventListener('load',cb);if(onerr)s.addEventListener('error',onerr);return;}
   s=document.createElement('script');s.id='paypalSdk';
-  s.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(window.PAYPAL_CLIENT_ID||'')+'&currency=EUR&intent=capture';
+  s.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(window.PAYPAL_CLIENT_ID||'')+'&currency=EUR&intent=capture&enable-funding=card,applepay';
   s.onload=cb;if(onerr)s.onerror=onerr;
   document.head.appendChild(s);
 }
