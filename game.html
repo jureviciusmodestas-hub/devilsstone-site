@@ -1836,7 +1836,7 @@ const inDun=()=>!!(P&&P.x>=WORLD&&!inAN(P.x,P.y)&&!inZN(P.x,P.y)&&!inGD(P.x,P.y)
     if(b===2)return`hsl(${210+h*10},${20+h*8}%,${30+h*8}%)`;
     if(b===3)return`hsl(${255+h*10},${16+h*8}%,${26+h*7}%)`;
     return`hsl(${280+h*12},${30+h*10}%,${16+h*6}%)`;};
-  for(let y=ASY;y<ASY+ASS;y++)for(let x=ASX;x<ASX+ASS;x++){if(inNZ(x,y)||inLEG(x,y))continue;const i=I(x,y);objs[i]=0;
+  for(let y=ASY;y<ASY+ASS;y++)for(let x=ASX;x<ASX+ASS;x++){if(inNZ(x,y)||inLEG(x,y)||inCELL(x,y))continue;const i=I(x,y);objs[i]=0;
     const edge=x<ASX+1||y<ASY+1||x>ASX+ASS-2||y>ASY+ASS-2;tiles[i]=edge?T_VOID:T_GRASS;const h=R();TCOL[i]=edge?'':col(x,y,h);if(edge)continue;
     const b=asBand(x,y);
     if(x<ASX+4||y<ASY+4||x>ASX+ASS-5||y>ASY+ASS-5){if(R()<.8)objs[i]=(b===2)?O_ROCK:(b===4?(R()<.6?O_ROCK:O_CTREE):O_TREE);continue;}
@@ -1847,11 +1847,11 @@ const inDun=()=>!!(P&&P.x>=WORLD&&!inAN(P.x,P.y)&&!inZN(P.x,P.y)&&!inGD(P.x,P.y)
     else if(b===3){if(r<.07)objs[i]=O_ROCK;else if(r<.08)objs[i]=O_CTREE;}
     else{if(r<.05)objs[i]=O_ROCK;else if(r<.065)objs[i]=O_CTREE;}}
   // ežerai Sidabro slėniuose (2-oje juostoje) – vien grožiui šiame etape, be fishPondInfo/FISH_SPOTS kabliukų
-  for(let k=0,n=0;k<260&&n<8;k++){const cx=ASX+20+R()*(ASS-40),cy=ASY+20+R()*(ASS-40);if(inNZ(cx,cy)||inLEG(cx,cy)||asBand(cx,cy)!==2||dist(cx,cy,AS_ENT.x,AS_ENT.y)<24||dist(cx,cy,AS_BOSS.x,AS_BOSS.y)<20)continue;n++;const r=3+R()*4;
-    for(let y=Math.floor(cy-r-2);y<=cy+r+2;y++)for(let x=Math.floor(cx-r-2);x<=cx+r+2;x++){if(!inAS(x,y)||inNZ(x,y)||inLEG(x,y))continue;const i=I(x,y);if(tiles[i]===T_VOID)continue;const d=dist(x+.5,y+.5,cx,cy)+(hash(x,y)-.5)*1.6;if(d<r){tiles[i]=T_WATER;objs[i]=0;TCOL[i]='';}else if(d<r+1.3&&tiles[i]===T_GRASS){tiles[i]=T_SAND;objs[i]=0;TCOL[i]=`hsl(200,20%,${46+hash(x,y)*8}%)`;}}}
+  for(let k=0,n=0;k<260&&n<8;k++){const cx=ASX+20+R()*(ASS-40),cy=ASY+20+R()*(ASS-40);if(inNZ(cx,cy)||inLEG(cx,cy)||inCELL(cx,cy)||asBand(cx,cy)!==2||dist(cx,cy,AS_ENT.x,AS_ENT.y)<24||dist(cx,cy,AS_BOSS.x,AS_BOSS.y)<20)continue;n++;const r=3+R()*4;
+    for(let y=Math.floor(cy-r-2);y<=cy+r+2;y++)for(let x=Math.floor(cx-r-2);x<=cx+r+2;x++){if(!inAS(x,y)||inNZ(x,y)||inLEG(x,y)||inCELL(x,y))continue;const i=I(x,y);if(tiles[i]===T_VOID)continue;const d=dist(x+.5,y+.5,cx,cy)+(hash(x,y)-.5)*1.6;if(d<r){tiles[i]=T_WATER;objs[i]=0;TCOL[i]='';}else if(d<r+1.3&&tiles[i]===T_GRASS){tiles[i]=T_SAND;objs[i]=0;TCOL[i]=`hsl(200,20%,${46+hash(x,y)*8}%)`;}}}
   // kelias nuo įėjimo link rezervuotos boso vietos (kryptis aiški kaip ir kitose zonose)
   {const n=Math.ceil(dist(AS_ENT.x,AS_ENT.y,AS_BOSS.x,AS_BOSS.y)*1.6);for(let k=0;k<=n;k++){const t=k/n,x=AS_ENT.x+(AS_BOSS.x-AS_ENT.x)*t+Math.sin(t*8)*7,y=AS_ENT.y+(AS_BOSS.y-AS_ENT.y)*t+Math.cos(t*6)*7;
-    for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const xx=Math.floor(x)+dx,yy=Math.floor(y)+dy;if(!inAS(xx,yy)||inNZ(xx,yy)||inLEG(xx,yy)||tiles[I(xx,yy)]===T_VOID||tiles[I(xx,yy)]===T_WATER)continue;const i=I(xx,yy);objs[i]=0;tiles[i]=T_RPATH;TCOL[i]=`hsl(${44-asBand(xx,yy)*6},20%,${34+hash(xx,yy)*5}%)`;}}}
+    for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const xx=Math.floor(x)+dx,yy=Math.floor(y)+dy;if(!inAS(xx,yy)||inNZ(xx,yy)||inLEG(xx,yy)||inCELL(xx,yy)||tiles[I(xx,yy)]===T_VOID||tiles[I(xx,yy)]===T_WATER)continue;const i=I(xx,yy);objs[i]=0;tiles[i]=T_RPATH;TCOL[i]=`hsl(${44-asBand(xx,yy)*6},20%,${34+hash(xx,yy)*5}%)`;}}}
   // Amžinybės sostas – rezervuota bosų arenos vieta (bosas atsiras vėlesniame etape)
   for(let y=Math.floor(AS_BOSS.y)-13;y<=Math.floor(AS_BOSS.y)+13;y++)for(let x=Math.floor(AS_BOSS.x)-13;x<=Math.floor(AS_BOSS.x)+13;x++){if(!inAS(x,y)||inNZ(x,y))continue;const d=dist(x+.5,y+.5,AS_BOSS.x,AS_BOSS.y),i=I(x,y);if(d<12){objs[i]=0;tiles[i]=T_DIRT;TCOL[i]=`hsl(${270+hash(x,y)*10},30%,${16+hash(y,x)*6}%)`;}}
   for(let k=0;k<40;k++){const a=k/40*6.283,x=Math.floor(AS_BOSS.x+Math.cos(a)*12.6),y=Math.floor(AS_BOSS.y+Math.sin(a)*12.6);if(inAS(x,y)&&!inNZ(x,y))objs[I(x,y)]=k%4?O_ROCK:O_TORCH;}
@@ -6583,7 +6583,7 @@ function fishSpotSelected(x,y){if(!fishTileOK(x,y))return false;
 // 5 etapas (2026-12-29): Aušros Sosto tvenkiniai (genAS(), 2-oji juosta) grąžina req 50-100 pagal
 // asBand(), ta pačia logika kaip addAsGNodes() virš medžio/akmens/žolelių mazgų - fishPondInfo()
 // pati nekeičiama (žr. privalomą regresijos patikrą), keičiamas tik lygio priskyrimas čia.
-function fishTierAt(x,y){if(inAS(x,y)&&!inNZ(x,y)&&!inLEG(x,y)){const b=asBand(x,y),t=AS_GATHER_TIERS.find(t=>t.band===b);if(t)return t;}
+function fishTierAt(x,y){if(inAS(x,y)&&!inNZ(x,y)&&!inLEG(x,y)&&!inCELL(x,y)){const b=asBand(x,y),t=AS_GATHER_TIERS.find(t=>t.band===b);if(t)return t;}
   const d=dist(x+.5,y+.5,TOWN.x,TOWN.y);let tier=GATHER_TIERS[0];for(const t of GATHER_TIERS)if(d>=t.rMin)tier=t;return tier;}
 function fishSpotsNearPlayer(){const out=[];if(!P||!GATHER_LAYERS.has(layerOf(P.x,P.y)))return out;const px=Math.floor(P.x),py=Math.floor(P.y);
   for(let y=py-16;y<=py+16;y++)for(let x=px-16;x<=px+16;x++){if(!fishSpotSelected(x,y))continue;const tier=fishTierAt(x,y);
@@ -6661,14 +6661,14 @@ const AS_GATHER_TIERS=[{band:1,req:55,xp:50,amt:4,dur:.85},{band:2,req:70,xp:62,
   for(const T of AS_GATHER_TIERS){
     const trees=[],rocks=[];
     for(let y=ASY+1;y<ASY+ASS-1;y++)for(let x=ASX+1;x<ASX+ASS-1;x++){
-      if(inNZ(x,y)||inLEG(x,y)||edge(x,y)||!far(x,y)||asBand(x,y)!==T.band||!hasWalkableNeighbor(x,y))continue;
+      if(inNZ(x,y)||inLEG(x,y)||inCELL(x,y)||edge(x,y)||!far(x,y)||asBand(x,y)!==T.band||!hasWalkableNeighbor(x,y))continue;
       const i=I(x,y);if(objs[i]===O_TREE)trees.push([x,y]);else if(objs[i]===O_ROCK)rocks.push([x,y]);}
     shuffle(trees);shuffle(rocks);
     const RT={req:T.req,xp:T.xp,amt:T.amt,dur:T.dur};
     for(const[x,y]of pickSpread(trees,25)){GNODE_POS.wood.set(x+'_'+y,GNODES.wood.length);GNODES.wood.push({x:x+.5,y:y+.5,...RT});}
     for(const[x,y]of pickSpread(rocks,20)){GNODE_POS.stone.set(x+'_'+y,GNODES.stone.length);GNODES.stone.push({x:x+.5,y:y+.5,...RT});}
     const freeSpot=()=>{for(let tries=0;tries<4000;tries++){const x=ASX+2+Math.floor(R()*(ASS-4)),y=ASY+2+Math.floor(R()*(ASS-4));
-      if(inNZ(x,y)||inLEG(x,y)||tiles[I(x,y)]!==T_GRASS||objs[I(x,y)]!==0||!far(x,y)||asBand(x,y)!==T.band)continue;
+      if(inNZ(x,y)||inLEG(x,y)||inCELL(x,y)||tiles[I(x,y)]!==T_GRASS||objs[I(x,y)]!==0||!far(x,y)||asBand(x,y)!==T.band)continue;
       if(GNODES.herb.some(nd=>dist(nd.x,nd.y,x+.5,y+.5)<4))continue;return{x,y};}return null;};
     for(let k=0;k<8;k++){const s=freeSpot();if(!s)break;GNODES.herb.push({x:s.x+.5,y:s.y+.5,...RT});}
   }
@@ -7889,7 +7889,7 @@ let SLIB=null;
   // (3 etapas), tad kol kas nereikia atskiro "dg.as&&dg.ent" filtro (bus pridėtas kartu su požemiais).
   for(const type of T){const band=MT[type].as;let c=0,tries=0;
     while(c<per&&tries<40000){tries++;const x=ASX+6+Math.floor(R()*(ASS-12)),y=ASY+6+Math.floor(R()*(ASS-12));
-      if(inNZ(x,y)||inLEG(x,y)||!walkable(x,y)||asBand(x+.5,y+.5)!==band||dist(x,y,AS_ENT.x,AS_ENT.y)<20||dist(x,y,AS_BOSS.x,AS_BOSS.y)<15)continue;
+      if(inNZ(x,y)||inLEG(x,y)||inCELL(x,y)||!walkable(x,y)||asBand(x+.5,y+.5)!==band||dist(x,y,AS_ENT.x,AS_ENT.y)<20||dist(x,y,AS_BOSS.x,AS_BOSS.y)<15)continue;
       spawnMonster(type,x+.5,y+.5);c++;}}
 })();
 // --- pasaulio įvykiai
