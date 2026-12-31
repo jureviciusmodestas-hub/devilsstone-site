@@ -776,7 +776,16 @@ function openEmbeddedPay(id){
       +'<p id="premPayWhat" style="font-size:13px;line-height:1.5"></p>'
       +'<div id="ppButtonsContainer" style="min-height:45px;margin:10px 0"></div>'
       +'<div id="premPayMsg" class="sub2" style="margin:6px 0;min-height:16px"></div>'
-      +'<div class="sub2" id="premPayFbHint" style="margin:2px 0 8px">'+tr('Nepavyko įkelti mokėjimo mygtukų? Gali pabandyti apmokėti žemiau esančia atsargine nuoroda.','Payment buttons failed to load? You can try the backup link below instead.')+'</div>'
+      /*PRIDĖTA 2026-12-31: žaidėjas pastebėjo, kad po 2026-12-30 pakeitimo (atsarginės nuorodos
+        paslėpimo) mokėjimo lange liko matomas tik vienas PayPal mygtukas, ir tai sukėlė įspūdį, kad
+        "nebeliko kitų pasirinkimų" / langas "sugedo" – nors iš tikrųjų tai tiesiog PayPal SDK pats
+        nusprendžia, ar rodyti atskirą kortelės mygtuką (priklauso nuo naršyklės/regiono), ir net
+        vienas PayPal mygtukas vis tiek leidžia mokėti kortele be paskyros paspaudus jį. Grąžinamas
+        VISADA matomas raminantis tekstas (bet NE pats nepatikimas atsarginis kelias/mygtukas, kuris
+        lieka paslėptas iki realaus gedimo, kaip ir buvo nuspręsta vakar) – kad žaidėjai žinotų, jog
+        kortele mokėti galima, net matant tik vieną mygtuką.*/
+      +'<div class="sub2" id="premPayReassure" style="margin:2px 0 8px">'+tr('💡 Kortele galite mokėti ir neprisijungę prie PayPal paskyros – tiesiog paspauskite PayPal mygtuką ir pasirinkite mokėjimą kortele jo lange.','💡 You can pay by card without logging into a PayPal account – just click the PayPal button and choose to pay by card in its window.')+'</div>'
+      +'<div class="sub2" id="premPayFbHint" style="margin:2px 0 8px">'+tr('Nerodo mokėjimo kortele? Gali apmokėti ir be PayPal paskyros žemiau esančia nuoroda.','Not showing a card payment option? You can also pay without a PayPal account using the link below.')+'</div>'
       +'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
       +'<button class="sbtn" id="premPayCancel">'+tr('Atšaukti','Cancel')+'</button>'
       +'<button class="sbtn" id="premPayFallback">'+tr('💳 Mokėti be PayPal prisijungimo','💳 Pay without logging into PayPal')+'</button>'
@@ -787,15 +796,15 @@ function openEmbeddedPay(id){
   $i('premPayWhat').innerHTML=tx(it.name)+' — <b>'+it.price+'</b>';
   $i('premPayMsg').textContent='';
   $i('ppButtonsContainer').innerHTML='';
-  /*PATAISYTA 2026-12-30: ši atsarginė nuoroda veda į SENĄ, patvirtintai nepatikimą PayPal "Payment Link" +
-    el.pašto suderinimo kelią (žr. komentarą prie "Orders API embedded checkout" žemiau – PayPal Transaction
-    Search API negrąžina duomenų net apie sėkmingus mokėjimus šiai paskyrai, tai PayPal pusės apribojimas).
-    Anksčiau ji buvo rodoma VISADA nuo pat pradžių su tekstu "PayPal prašo prisijungti? gali mokėti be
-    paskyros" – tai aktyviai vilioja žaidėjus į nepatikimą kelią, nors nauji, embeduoti PayPal mygtukai
-    (su enable-funding=card) JAU patys leidžia mokėti kortele be PayPal paskyros. Dabar ši nuoroda rodoma
-    TIK jei patys mygtukai realiai nepavyksta įkelti/suveikti – tikras atsarginis variantas, o ne pirmas
-    pasirinkimas.*/
-  const fbBtn=$i('premPayFallback'),fbHint=$i('premPayFbHint');fbBtn.style.display='none';if(fbHint)fbHint.style.display='none';
+  /*PATAISYTA 2026-12-30, GRĄŽINTA 2026-12-31: vakar ši nuoroda buvo paslėpta pagal nutylėjimą (rodoma
+    tik jei embeduoti PayPal mygtukai realiai nepavyksta įkelti), nes ji veda į SENĄ, patvirtintai
+    nepatikimą PayPal "Payment Link" + el.pašto suderinimo kelią (žr. komentarą prie "Orders API
+    embedded checkout" žemiau). Bet žaidėjas pastebėjo, kad kai PayPal SDK (dėl naršyklės/regiono,
+    ne dėl mūsų kodo) parodo TIK vieną bendrą "PayPal" mygtuką be atskiro "mokėti kortele" mygtuko,
+    be šios nuorodos nebelieka jokio AIŠKIAI matomo būdo mokėti kortele neturint PayPal paskyros –
+    tai atrodė lyg langas "sugedo". Todėl ši nuoroda ir raminantis tekstas vėl rodomi VISADA (kaip
+    ir prieš 2026-12-30), kad žaidėjai visada matytų aiškų pasirinkimą mokėti kortele.*/
+  const fbBtn=$i('premPayFallback'),fbHint=$i('premPayFbHint');fbBtn.style.display='inline-block';if(fbHint)fbHint.style.display='';
   fbBtn.onclick=()=>{ov.style.display='none';openPremLink(id);};
   ov.style.display='flex';
   loadPaypalSdk(()=>{
