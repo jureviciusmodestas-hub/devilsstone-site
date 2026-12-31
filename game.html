@@ -7346,6 +7346,24 @@ function drawSay(n,cx,cy){if(!n.say)return;n.say.t+=1/60;if(n.say.t>3.5){n.say=n
 /* ================= POKALBIAI (CHAT) ================= */
 const CHAN={say:{lt:'Bendras',en:'General',col:'#ffffff'},trade:{lt:'Prekyba',en:'Trade',col:'#ffb86a'},whisper:{lt:'Šnabždesys',en:'Whisper',col:'#e08aff'},sys:{lt:'Sistema',en:'System',col:'#c9a45c'},death:{lt:'Mirtis',en:'Death',col:'#ff9a8a'}};
 let chatFilter='all';const CHAT=[];let chatUnread=0;
+/*PRIDĖTA 2026-12-31: daiktų nuorodos chat'e (kaip World of Warcraft) – Shift+paspaudus daiktą
+  kuprinėje/ekipuotėje, jo pavadinimas „[Vardas]“ įsimeta į rašomą žinutę; LINKMAP laikinai saugo
+  (tekstas→daiktas) poras, kol žinutė dar nesiųsta. Siunčiant, extractLinks() surenka atitinkamus
+  daiktus (pagal tvarką tekste) ir juos prikabina prie žinutės atskiru 'it' lauku (žr. netChat/
+  netGotChat) – PATS TEKSTAS lieka paprastas „[Vardas]“, tad net senesnis/kitas klientas vis tiek
+  parodys bent jau tekstą, o šis – dar ir spalvotą, paspaudžiamą nuorodą su pilnu tooltip'u.*/
+let LINKMAP=[];
+function extractLinks(text){if(!LINKMAP.length||!/\[[^\[\]]{1,60}\]/.test(text))return{txt:text,items:undefined};
+  const items=[];text.replace(/\[([^\[\]]{1,60})\]/g,(full,inner)=>{const idx=LINKMAP.findIndex(e=>e.text===inner);if(idx>=0){const en=LINKMAP.splice(idx,1)[0];if(items.length<5)items.push(en.item);}return full;});
+  return{txt:text,items:items.length?items:undefined};}
+function chatLinkItem(it){if(!it||!P)return;let nm;try{nm=itemName(it);}catch(e){return;}if(!nm)return;
+  LINKMAP.push({text:nm,item:it});if(LINKMAP.length>16)LINKMAP.shift();
+  const ci=$i('chatIn');if(!ci)return;if(ci.classList.contains('hidden'))openChatInput();
+  const token='['+nm+']';const s=ci.selectionStart!=null?ci.selectionStart:ci.value.length,e2=ci.selectionEnd!=null?ci.selectionEnd:ci.value.length;
+  let nv=ci.value.slice(0,s)+token+' '+ci.value.slice(e2);if(nv.length>140)nv=nv.slice(0,140);
+  ci.value=nv;const np=Math.min(s+token.length+1,140);try{ci.setSelectionRange(np,np);}catch(e){}ci.focus();
+  log(tr('Daikto nuoroda įdėta į žinutę.','Item link added to your message.'),'#9fd8ff');}
+function decodeLinkItems(arr){if(!Array.isArray(arr))return undefined;const out=[];for(const it of arr){if(it&&typeof it==='object'&&typeof it.kind==='string')out.push(it);if(out.length>=5)break;}return out.length?out:undefined;}
 function updChatBadge(){const b=$i('chatBadge');if(!b)return;b.textContent=chatUnread>99?'99+':String(chatUnread);b.classList.toggle('hidden',!chatUnread);}
 let chatStick=true;
 function chatBottom(){const b=$i('chatMsgs');if(b){b.scrollTop=b.scrollHeight;chatStick=true;}}
@@ -7353,12 +7371,18 @@ function mvv(){const v=window.visualViewport,r=document.documentElement.style;if
 function mChatOpen(){document.body.classList.add('mchat');const i=$i('chatIn');i.classList.remove('hidden');setTimeout(()=>{try{i.focus();}catch(e){}},60);chatUnread=0;updChatBadge();mvv();renderChat();setTimeout(()=>{const b=$i('chatMsgs');b.scrollTop=b.scrollHeight;},30);
   if(JOY){JOY=null;hideJoy();}if(P)P.path=[];mouse.hold=false;mouse.down=false;touchOn=false;ACTIVE_TOUCHES.clear();}
 function mChatClose(){document.body.classList.remove('mchat');const i=$i('chatIn');i.blur();i.classList.add('hidden');}
-function chatPush(ch,name,txt,col){if(ch==='sys'){log(txt,col);return;}CHAT.push({ch,name,txt,col,t:Date.now()});if(!document.body.classList.contains('mchat')&&!(P&&name===P.name)){chatUnread++;updChatBadge();}if(CHAT.length>120)CHAT.shift();chatAppend(CHAT[CHAT.length-1]);}
+function chatPush(ch,name,txt,col,items){if(ch==='sys'){log(txt,col);return;}CHAT.push({ch,name,txt,col,items:items&&items.length?items.slice(0,5):undefined,t:Date.now()});if(!document.body.classList.contains('mchat')&&!(P&&name===P.name)){chatUnread++;updChatBadge();}if(CHAT.length>120)CHAT.shift();chatAppend(CHAT[CHAT.length-1]);}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderChat(){const box=$i('chatMsgs');if(!box)return;box.dataset.tp='';const cw=$i('chatWrite');if(cw)cw.textContent=tr('✏️ Rašyti žinutę','✏️ Write a message');const cq=$i('chatQuick');if(cq&&cq.dataset.l!==LANG){cq.dataset.l=LANG;const ph=LANG==='en'?['Hi! 👋','Thanks!','Anyone for a dungeon?','Join my party!','Selling','Buying','GG!']:['Labas! 👋','Ačiū!','Kas eina į požemį?','Prisijunk į grupę!','Parduodu','Perku','GG!'];cq.innerHTML=ph.map(t=>`<button data-q="${t}">${t}</button>`).join('')+['😂','👍','❤️','😮','😢','🔥','⚔️','🐉'].map(e=>`<button class="em" data-e="${e}">${e}</button>`).join('');}box.dataset.ph=tr('Enter – rašyti žinutę · /t – prekyba · /w Vardas – šnabždesys','Enter – write a message · /t – trade · /w Name – whisper');const list=CHAT.filter(m=>chatFilter==='all'||m.ch===chatFilter||(chatFilter==='say'&&m.ch==='whisper')).slice(-60);
   box.innerHTML=list.map(chatLine).join('');box.scrollTop=box.scrollHeight;requestAnimationFrame(chatBottom);}
 const chatPass=m=>chatFilter==='all'||m.ch===chatFilter||(chatFilter==='say'&&(m.ch==='whisper'||m.ch==='first'));
-function chatLine(m){return m.ch==='first'?`<div style="color:#ffd86a;font-weight:700">${esc(m.txt)}</div>`:m.ch==='death'?`<div style="color:#ff9a8a">💀 ${esc(m.txt)}</div>`:m.ch==='sys'?`<div style="color:${m.col||CHAN.sys.col}">${esc(m.txt)}</div>`:`<div><span style="color:${CHAN[m.ch].col};opacity:.8">[${LANG==='en'?CHAN[m.ch].en:CHAN[m.ch].lt}]</span> <b style="color:${m.name===(P&&P.name)?'#9cff9c':'#f0d48a'}">${esc(m.name)}:</b> <span style="color:${CHAN[m.ch].col}">${esc(m.txt)}</span></div>`;}
+function linkifyChat(m){if(!m.items||!m.items.length)return esc(m.txt);
+  const items=m.items.slice();
+  return esc(m.txt).replace(/\[([^\[\]]{1,60})\]/g,(full,inner)=>{if(!items.length)return full;const it=items.shift();
+    let col='#f0d48a';try{col=itemColor(it);}catch(e){}
+    let enc;try{enc=encodeURIComponent(JSON.stringify(it));}catch(e){return full;}
+    return `<span class="itlink" data-itlink="${enc}" style="color:${col};text-decoration:underline;cursor:pointer">[${inner}]</span>`;});}
+function chatLine(m){return m.ch==='first'?`<div style="color:#ffd86a;font-weight:700">${esc(m.txt)}</div>`:m.ch==='death'?`<div style="color:#ff9a8a">💀 ${esc(m.txt)}</div>`:m.ch==='sys'?`<div style="color:${m.col||CHAN.sys.col}">${esc(m.txt)}</div>`:`<div><span style="color:${CHAN[m.ch].col};opacity:.8">[${LANG==='en'?CHAN[m.ch].en:CHAN[m.ch].lt}]</span> <b style="color:${m.name===(P&&P.name)?'#9cff9c':'#f0d48a'}">${esc(m.name)}:</b> <span style="color:${CHAN[m.ch].col}">${linkifyChat(m)}</span></div>`;}
 function chatAppend(m){const box=$i('chatMsgs');if(!box)return;if(!box.childElementCount){renderChat();return;}if(!chatPass(m))return;const stick=chatStick||(P&&m.name===P.name);box.insertAdjacentHTML('beforeend',chatLine(m));while(box.childElementCount>60)box.firstElementChild.remove();if(stick){box.scrollTop=box.scrollHeight;requestAnimationFrame(chatBottom);}}
 function chatSend(raw){const txt=raw.trim().slice(0,140);if(!txt||!P)return;
   if(txt==='/help'||txt==='/pagalba'){chatPush('sys','',tr('Komandos: tekstas – bendras kanalas, /p tekstas – prekyba (skelbimas), /mainai Vardas – pasiūlyti mainus bet kuriam netoliese esančiam žaidėjui, /w Vardas tekstas – šnabždesys, /help – pagalba.','Commands: text – general channel, /t text – trade (classified ad), /mainai Name – offer an item trade to any nearby player, /w Name text – whisper, /help – help.'));return;}
@@ -7369,8 +7393,9 @@ function chatSend(raw){const txt=raw.trim().slice(0,140);if(!txt||!P)return;
     trOpenWin(found);chatPush('sys','',tr(`Mainų pasiūlymas išsiųstas „${o.n}“.`,`Trade offer sent to "${o.n}".`));return;}}
   let ch='say',body=txt;if(/^\/(p|t|trade|prekyba)\s/i.test(txt)){ch='trade';body=txt.replace(/^\/\S+\s/,'');}
   else if(/^\/(w|s)\s/i.test(txt)){const m=txt.match(/^\/\S+\s+(\S+)\s+(.+)$/);if(!m){chatPush('sys','',tr('Naudojimas: /w Vardas tekstas','Usage: /w Name text'));return;}ch='whisper';body='→ '+m[1]+': '+m[2];chatPush('whisper',P.name,body);chatPush('sys','',tr(`Žaidėjas „${m[1]}“ šiuo metu neprisijungęs.`,`Player "${m[1]}" is not online right now.`),'#8f7a55');return;}
-  if(ch!=='whisper'&&NET.on){netChat(ch,body);return;}
-  chatPush(ch,P.name,body);if(ch==='say')P.say={txt:body,t:0};}
+  const _lk=extractLinks(body);body=_lk.txt;const litems=_lk.items;
+  if(ch!=='whisper'&&NET.on){netChat(ch,body,litems);return;}
+  chatPush(ch,P.name,body,undefined,litems);if(ch==='say')P.say={txt:body,t:0};}
 function openChatInput(){const i=$i('chatIn');i.classList.remove('hidden');i.focus();}
 
 /* ================= ARENA ================= */
@@ -8752,6 +8777,12 @@ function positionTutArrow(){if(TUT_SLOT===null||!TUT_EL)return;
   TUT_EL.style.display='flex';const r=cell.getBoundingClientRect(),eh=TUT_EL.offsetHeight||70;
   TUT_EL.style.left=(r.left+r.width/2)+'px';TUT_EL.style.top=(r.top-eh-6)+'px';TUT_EL.style.transform='translateX(-50%)';}
 function hideTutArrow(){TUT_SLOT=null;if(TUT_IV){clearInterval(TUT_IV);TUT_IV=null;}if(TUT_EL)TUT_EL.remove();TUT_EL=null;}
+/*PRIDĖTA 2026-12-31: Shift+click ant daikto kuprinėje/ekipuotėje įdeda jo nuorodą į chat žinutę
+  (kaip World of Warcraft) – žr. chatLinkItem(). Registruojama PIRMA (capture fazėje, prieš kitus
+  'click' listenerius ant pInv), kad Shift+click nesukeltų įprasto veiksmo (užsidėjimo, pardavimo
+  ir pan.) – stopPropagation/preventDefault sustabdo tolimesnį apdorojimą TIK kai Shift laikomas
+  IR langelyje tikrai yra daiktas.*/
+pInv.addEventListener('click',e=>{if(!e.shiftKey||!P)return;const c=e.target&&e.target.closest&&e.target.closest('[data-inv],[data-eq]');if(!c)return;const it=c.dataset.inv!==undefined?P.inv[+c.dataset.inv]:P.eq[c.dataset.eq];if(!it)return;e.preventDefault();e.stopPropagation();chatLinkItem(it);},true);
 pInv.addEventListener('click',e=>{const c=e.target&&e.target.closest&&e.target.closest('[data-mb]');if(!c||!P)return;e.stopPropagation();e.preventDefault();mbClick(+c.dataset.mb,e);},true);
 function mbClick(j,e){if(!P)return;hideTip();const B=MBAG(),it=B[j];if(!it)return;
   if(INVM&&!inTown(P.x,P.y)){if(INVM==='drop'){B.splice(j,1);ground.push({id:ITEMID++,item:{kind:'mat',mat:it.mat,amount:it.n},x:P.x+(rnd()-.5)*.6,y:P.y+.5,t:0,apT:time+3});log(tr('Išmesta: ','Dropped: ')+itemName(it)+' ×'+it.n,'#cdbb95');sfx('pickup');refreshInv();save();}
@@ -8948,6 +8979,12 @@ $i('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Ente
 $i('chatIn').addEventListener('focus',()=>{if(document.body.classList.contains('mchat')){setTimeout(()=>{mvv();chatBottom();},250);setTimeout(()=>{mvv();chatBottom();},700);}});
 $i('chatIn').addEventListener('blur',()=>{if(document.body.classList.contains('mchat'))return;$i('chatIn').classList.add('hidden');$i('chat').classList.remove('typing');});
 $i('chatTouch').addEventListener('click',e=>{e.stopPropagation();document.body.classList.contains('mchat')?mChatClose():mChatOpen();});
+/*PRIDĖTA 2026-12-31: daiktų nuorodų (itlink) tooltip'as chat'e – užvedus pele parodomas pilnas
+  daikto tooltip'as (itemTip), kaip ir kuprinėje; registruojama PIRMA/capture fazėje, kad paspaudimas
+  ant nuorodos NEATIDARYTŲ chat input'o (žr. kitą listenerį žemiau).*/
+$i('chatMsgs').addEventListener('mousemove',e=>{const c=e.target.closest('[data-itlink]');if(!c){hideTip();return;}let it;try{it=JSON.parse(decodeURIComponent(c.dataset.itlink));}catch(err){hideTip();return;}if(!it||typeof it!=='object'){hideTip();return;}try{showTip(itemTip(it),e);}catch(err){hideTip();}});
+$i('chatMsgs').addEventListener('mouseleave',()=>hideTip());
+$i('chatMsgs').addEventListener('click',e=>{const c=e.target.closest('[data-itlink]');if(!c)return;e.stopPropagation();e.preventDefault();let it;try{it=JSON.parse(decodeURIComponent(c.dataset.itlink));}catch(err){return;}if(!it)return;const r=c.getBoundingClientRect();try{showTip(itemTip(it),{clientX:r.left,clientY:r.bottom});}catch(err){return;}clearTimeout(window._chatTipT);window._chatTipT=setTimeout(hideTip,4000);},true);
 $i('chatMsgs').addEventListener('click',e=>{if(document.body.classList.contains('mchat'))return;e.stopPropagation();if(TOUCH)mChatOpen();else{openChatInput();$i('chat').classList.add('typing');}});
 {const cb=$i('chatMsgs');const mark=()=>{window.CHAT_UT=Date.now();};for(const ev of['touchstart','touchmove','wheel','mousedown'])cb.addEventListener(ev,mark,{passive:true});
   cb.addEventListener('scroll',()=>{if(!cb.clientHeight)return;const atB=cb.scrollHeight-cb.scrollTop-cb.clientHeight<40;if(atB){chatStick=true;return;}if(Date.now()-(window.CHAT_UT||0)<1500)chatStick=false;else if(chatStick)cb.scrollTop=cb.scrollHeight;},{passive:true});
@@ -9380,7 +9417,7 @@ setInterval(netBgBeat,15000);document.addEventListener('visibilitychange',()=>{t
 function netLeave(){if(PARTY.ok||PARTY.inv||PARTY.joining)partyEnd();if(!NET.on||!NET.id)return;try{fetch(NET.db+'/p/'+NET.id+'.json',{method:'DELETE',keepalive:true});}catch(e){}NET.last='';}
 function netGotChat(k,m){if(!m||typeof m!=='object'||NET.seen.has(k))return;if(NET.seen.size>3000)NET.seen.clear();NET.seen.add(k);if(m.i===NET.id)return;if(isBanned(m.i,m.n))return;if(typeof m.t==='number'&&Date.now()-m.t>15*60*1000)return;
   const name=netClean(String(m.n||'?').slice(0,16));if(m.ch==='death'){const dt=deathText(name,m.m);if(dt)chatPush('death',name,dt);return;}if(m.ch==='first'){if(Date.now()-(m.t||0)<120000)firstShow(name,m.m);else{const ft=firstText(name,m.m);if(ft)chatPush('first',name,ft);}return;}
-  const ch=m.ch==='trade'?'trade':'say',txt=netClean(m.m);if(!txt)return;chatPush(ch,name,txt);
+  const ch=m.ch==='trade'?'trade':'say',txt=netClean(m.m),litems=decodeLinkItems(m.it);if(!txt)return;chatPush(ch,name,txt,undefined,litems);
   const o=NET.others[m.i];if(o&&ch==='say')o.say={txt,t:0};}
 const DEATH_T={
   m:[['{n} buvo suvalgytas. Kaltininkas – {m}.','{n} got eaten. The culprit: {m}.'],['{m} parodė {n}, kas čia šeimininkas.','{m} showed {n} who is boss around here.'],['{n} bandė pasikalbėti su {m}. Nepavyko.','{n} tried to reason with {m}. It did not work.'],['{n} paslydo ir nukrito tiesiai {m} į nagus.','{n} tripped and fell right into the claws of {m}.'],['{m} paguldė {n}. Senis Vaidila tik pakraipė galvą.','{m} took down {n}. Old Vaidila just shook his head.'],['{n} sužinojo, kad {m} kanda skaudžiau, nei atrodo.','{n} learned that {m} bites harder than it looks.'],['{n} pamiršo išgerti eliksyrą. {m} nepamiršo pulti.','{n} forgot to drink a potion. {m} did not forget to attack.'],['{n} sakė „aš tik pažiūrėsiu“… {m} nesutiko.','{n} said “I’m just looking”… {m} disagreed.']],
@@ -9403,9 +9440,15 @@ function bossFirst(type){if(!P)return;const code=type+'|'+P.lvl;setTimeout(()=>f
   if(!NET.on)return;try{fetch(NET.db+'/c.json',{method:'POST',body:JSON.stringify({i:NET.id,n:String(P.name).slice(0,16),m:code.slice(0,140),ch:'first',t:{'.sv':'timestamp'}})}).catch(()=>{});}catch(e){}}
 function netDeath(code){if(!P)return;code=code+'|'+(Date.now()%1000);const txt=deathText(P.name,code);if(txt)chatPush('death',P.name,txt);
   if(!NET.on)return;try{fetch(NET.db+'/c.json',{method:'POST',body:JSON.stringify({i:NET.id,n:String(P.name).slice(0,16),m:code.slice(0,140),ch:'death',t:{'.sv':'timestamp'}})}).catch(()=>{});}catch(e){}}
-function netChat(ch,body){if(!NET.on)return false;const now=Date.now();if(now-NET.chatT<1500){log(tr('Palaukite akimirką prieš rašydami vėl.','Wait a moment before writing again.'),'#8f7a55');return true;}NET.chatT=now;
-  const txt=netClean(body);try{fetch(NET.db+'/c.json',{method:'POST',body:JSON.stringify({i:NET.id,n:String(P.name).slice(0,16),m:txt,ch:ch==='trade'?'trade':'say',t:{'.sv':'timestamp'}})}).catch(()=>{});}catch(e){}
-  chatPush(ch,P.name,txt);if(ch==='say')P.say={txt,t:0};return true;}
+function netChat(ch,body,items){if(!NET.on)return false;const now=Date.now();if(now-NET.chatT<1500){log(tr('Palaukite akimirką prieš rašydami vėl.','Wait a moment before writing again.'),'#8f7a55');return true;}NET.chatT=now;
+  const txt=netClean(body);
+  /*PRIDĖTA 2026-12-31: daiktų nuorodos chat'e – jei žinutėje yra Shift+click'u įdėtų daiktų,
+    jų (apkarpyti, be 'id') duomenys siunčiami papildomu 'it' lauku šalia įprasto teksto 'm',
+    kad kiti žaidėjai galėtų pamatyti pilną daikto kortelę. Jei užkoduota per didelė (>3000 B)
+    – tiesiog neprisegama, žinutė vis tiek nueina kaip paprastas tekstas su „[Vardas]“.*/
+  let itPayload;if(items&&items.length){try{itPayload=items.slice(0,5).map(it=>{const c=JSON.parse(JSON.stringify(it));delete c.id;return c;});if(JSON.stringify(itPayload).length>3000)itPayload=undefined;}catch(e){itPayload=undefined;}}
+  try{fetch(NET.db+'/c.json',{method:'POST',body:JSON.stringify(Object.assign({i:NET.id,n:String(P.name).slice(0,16),m:txt,ch:ch==='trade'?'trade':'say',t:{'.sv':'timestamp'}},itPayload?{it:itPayload}:{}))}).catch(()=>{});}catch(e){}
+  chatPush(ch,P.name,txt,undefined,items);if(ch==='say')P.say={txt,t:0};return true;}
 function netTick(dt){if(!NET.on)return;const now=Date.now();
   // kiti žaidėjai
   const tree=NET.tree||{};let cnt=1;for(const id in tree){if(id===NET.id)continue;const d=tree[id];if(!d||typeof d!=='object'||typeof d.t!=='number'||now+(NET.skew||0)-d.t>150000||typeof d.x!=='number'||isBanned(id,d.n)){delete NET.others[id];continue;}cnt++;
