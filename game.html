@@ -5871,7 +5871,12 @@ function render(){FRAME++,MON3_B=0;
     for(let k=0;k<12;k++){if(placed.some(r=>x<r.x+r.w&&x+w>r.x&&y<r.y+16&&y+16>r.y))y-=17;else break;}
     placed.push({x,y,w});const tp=TOUCH?10:0,hov=mouse.sx>=x-tp&&mouse.sx<=x+w+tp&&mouse.sy>=y-tp&&mouse.sy<=y+16+tp;if(hov)hover={item:g};
     ctx.fillStyle=hov?'rgba(60,45,20,.9)':'rgba(0,0,0,.6)';ctx.fillRect(x,y,w,16);ctx.fillStyle=groundColor(g);ctx.textAlign='left';ctx.fillText(txt,x+5,y+12);}
-  if(!hover&&P){let best=null,bd=1e9;for(const m of monsters.concat(pvpList())){if(m.dead)continue;const[cx,cy]=toScreen(m.x,m.y);const s=mSize(m);const d=Math.hypot(mouse.sx-cx,mouse.sy-(cy-18*s));if(d<(22*s+6)*(TOUCH?1.6:1)&&d<bd){bd=d;best=m;}}
+  /*PRIDĖTA 2027-01-02: Robinė_hudė prašė padidinti padaro "selectbox'ą" (pele/pirštu pataikymo
+    plotą) – ypač žaidžiant lankininku dažnai nepataikydavai tiksliai į padarą judėdamas pro šalį,
+    ir personažas imdavo bėgti link to taško vietoj to, kad taikytų į padarą. Riba pakelta nuo
+    (22*s+6) iki (30*s+10) pelei, o lietimui (TOUCH) daugiklis nuo 1.6 iki 1.8 – padaras dabar
+    "pagaunamas" pastebimai didesniu spinduliu aplink save.*/
+  if(!hover&&P){let best=null,bd=1e9;for(const m of monsters.concat(pvpList())){if(m.dead)continue;const[cx,cy]=toScreen(m.x,m.y);const s=mSize(m);const d=Math.hypot(mouse.sx-cx,mouse.sy-(cy-18*s));if(d<(30*s+10)*(TOUCH?1.8:1)&&d<bd){bd=d;best=m;}}
     if(!best){const curD2=inDun()?dunAt(P.x,P.y):null;for(const c of CHESTS){if(c.open||(c.dun&&!c.ready)||(curD2?c.dun!==curD2:!!c.dun))continue;const[cx,cy]=toScreen(c.x,c.y);if(Math.hypot(mouse.sx-cx,mouse.sy-(cy-10))<(TOUCH?34:20)){hover={chest:c};break;}}}
     if(!best&&!(hover&&hover.chest)&&NET.on){const ar=netArea();for(const id in NET.others){const o=NET.others[id];if(o.a!==ar)continue;const[cx,cy]=toScreen(o.rx,o.ry);if(Math.hypot(mouse.sx-cx,mouse.sy-(cy-30))<(TOUCH?36:22)){hover={rp:id};break;}}}
     if(hover&&(hover.chest||hover.rp)){}else if(best)hover={mon:best};else{for(const n of NPCS){if(!npcVis(n))continue;const[cx,cy]=toScreen(n.x,n.y);if(Math.hypot(mouse.sx-cx,mouse.sy-(cy-28))<(TOUCH?40:26))hover={npc:n};}
