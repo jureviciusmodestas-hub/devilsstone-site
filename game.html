@@ -2813,7 +2813,19 @@ function update(dt){
   for(let mi=0;mi<monsters.length;mi++){const m=monsters[mi];
     if(_fol&&mi<BASE_N&&m.netT&&_pt-m.netT<1500){netMonStep(m,dt);continue;}
     let pAv=pAvail,_px=null;
-    if(_G&&mi<BASE_N&&!m.dead&&!m.arena){let g=null,gd=pAvail?dist(m.x,m.y,P.x,P.y):1e9;for(const q of _G){const d=dist(m.x,m.y,q.x,q.y);if(d<gd){gd=d;g=q;}}if(g){_px=[P.x,P.y,P.dead];P.x=g.x;P.y=g.y;P.dead=false;pAv=true;PARTY.proxy=true;PARTY.proxyId=g.id;}}
+    /*PRIDĖTA 2027-01-02: anksčiau kiekvieną kadrą iš naujo ieškodavome artimiausio grupės nario ir juo
+      "apsimesdavome" – kai du nariai stovėdavo panašiu atstumu, padaras kas kadrą persimesdavo tarp jų,
+      todėl vienas narys matydavo padarą "ignoruojantį" jį / stovintį vietoje, nors tuo metu jį mušė
+      (žr. pokalbį: "man rodo jog šaudai į sieną", "tu tiesiog stovi prie vilko"). Dabar, kai padaras
+      jau persekioja (m.state==='chase'), laikomės TO PATIES pasirinkto taikinio (m.pTgt), kol jis
+      tebėra grupėje/arti – naują artimiausią renkamės tik kai padaras dar neturi persekiojimo taikinio
+      (pvz. pirmą kartą suagresuoja, ar grįžęs iš 'return'/'idle'). Tai nepakeičia to, kad padaras
+      vis tiek vienu metu gali reaguoti tik į VIENĄ žaidėją (bendra architekūros riba), bet pašalina
+      nuolatinį be reikalo persimetimą tarp nario, kai jie stovi panašiu atstumu.*/
+    if(_G&&mi<BASE_N&&!m.dead&&!m.arena){let g=null,gd,useLeader=false;
+      if(m.state==='chase'&&m.pTgt){if(m.pTgt==='L'){if(pAvail)useLeader=true;}else{g=_G.find(q=>q.id===m.pTgt)||null;}}
+      if(!useLeader&&!g){g=null;gd=pAvail?dist(m.x,m.y,P.x,P.y):1e9;useLeader=pAvail;for(const q of _G){const d=dist(m.x,m.y,q.x,q.y);if(d<gd){gd=d;g=q;useLeader=false;}}m.pTgt=useLeader?'L':(g?g.id:null);}
+      if(g){_px=[P.x,P.y,P.dead];P.x=g.x;P.y=g.y;P.dead=false;pAv=true;PARTY.proxy=true;PARTY.proxyId=g.id;}}
     try{
     if(m.dummy){dummyTick(m,dt);continue;}
     if(m.dead){m.deadT+=dt;if(m.deadT>m.respawnT&&!(P&&!P.dead&&dist(P.x,P.y,m.sx,m.sy)<11)){Object.assign(m,{dead:false,x:m.sx,y:m.sy,state:'idle',aggroed:false,deadT:0,burnT:0,burnD:0,_bA:0,slowT:0});rollElite(m);}continue;}
@@ -9589,7 +9601,14 @@ function partyGotState(s){if(PARTY.leader||!PARTY.ok||!s||!Array.isArray(s.m))re
     const hp=+e[3];const nDg=clamp(e[7]|0,1,7)||1;if(((e[6]!==undefined&&!!e[6]!==m.elite)||nDg!==(m.dgLvl||1))&&!m.dead){if(e[6]!==undefined)m.elite=!!e[6];m.dgLvl=nDg;m.maxHp=Math.round(m.t.hp*(m.elite?3:1)*DG_HP_MUL[m.dgLvl]*(m.t.boss?BOSS_HP_MUL:1));}else m.dgLvl=nDg;
     if(hp<0){if(!m.dead){m.hp=0;killMonster(m);}continue;}
     if(m.dead){Object.assign(m,{dead:false,deadT:0,x:m.nx,y:m.ny,aggroed:false});m.elite=!!e[6];m.dgLvl=nDg;m.maxHp=Math.round(m.t.hp*(m.elite?3:1)*DG_HP_MUL[m.dgLvl]*(m.t.boss?BOSS_HP_MUL:1));}
-    if(dist(m.x,m.y,m.nx,m.ny)>6){m.x=m.nx;m.y=m.ny;}{if(m.netHp!=null&&hp<=m.netHp){let o=m.netHp-hp-(m._my||0);if(o<0){m._my=-o;o=0;}else m._my=0;if(o>=1&&P&&dist(m.x,m.y,P.x,P.y)<16){floatText(m.x+(Math.random()-.5)*.6,m.y,String(Math.round(o)),'#b8c8ff',13);m.flash=.1;}}else m._my=0;m.netHp=hp;}m.hp=Math.min(m.maxHp,hp);m.state=['idle','chase','return'][e[4]|0]||'idle';m.face=e[5]<0?-1:1;if(e[8])m.shieldT=e[8]/10;}
+    /*PATAISYTA 2027-01-02: riba nuo kurios padaro pozicija kitam grupės nariui tiesiog "peršokdavo"
+      (teleportuodavosi) vietoj sklandaus vijimosi buvo tik 6 vnt. – įprasto tinklo vėlinimo/paketo
+      praradimo metu padaras gana lengvai atsilikdavo daugiau nei 6 vnt. nuo tikros pozicijos, tad
+      matėsi nuolatiniai "trūkčiojimai"/teleportai, nors iš tikrųjų tai buvo tik susikaupęs atsilikimas,
+      o ne tikras padaro teleportas. Riba pakelta iki 16 vnt. – realūs teleportai (atgimimas po mirties,
+      grįžimas "namo" po 'return' ir pan.) vis tiek gerokai viršija šią ribą ir bus parodyti iš karto,
+      o įprastas vėlinimas dabar tiesiog sklandžiai pavejamas (žr. netMonStep spartesnį vijimąsi žemiau).*/
+    if(dist(m.x,m.y,m.nx,m.ny)>16){m.x=m.nx;m.y=m.ny;}{if(m.netHp!=null&&hp<=m.netHp){let o=m.netHp-hp-(m._my||0);if(o<0){m._my=-o;o=0;}else m._my=0;if(o>=1&&P&&dist(m.x,m.y,P.x,P.y)<16){floatText(m.x+(Math.random()-.5)*.6,m.y,String(Math.round(o)),'#b8c8ff',13);m.flash=.1;}}else m._my=0;m.netHp=hp;}m.hp=Math.min(m.maxHp,hp);m.state=['idle','chase','return'][e[4]|0]||'idle';m.face=e[5]<0?-1:1;if(e[8])m.shieldT=e[8]/10;}
   if(Array.isArray(s.e))for(const ev of s.e){if(!Array.isArray(ev))continue;const q=ev[0]|0;if(PARTY.lastEv<0){PARTY.lastEv=Math.max(PARTY.lastEv,q);continue;}if(q<=PARTY.lastEv)continue;PARTY.lastEv=q;
     if(ev[2]&&ev[2]!==NET.id)continue;const m=monsters[ev[1]|0];if(m&&!m.dead&&P&&!P.dead&&dist(m.x,m.y,P.x,P.y)<4.5){m.atk=.3;m.face=((P.x-P.y)-(m.x-m.y))>=0?1:-1;playerHit(m);}}
   if(PARTY.lastEv<0)PARTY.lastEv=0;
@@ -9598,7 +9617,7 @@ function partyGotState(s){if(PARTY.leader||!PARTY.ok||!s||!Array.isArray(s.m))re
     bZone(m,z[2]/10,z[3]/10,z[4]/10,warn,clamp((z[6]|0)/1000,0,1),{col:typeof z[7]==='string'?z[7].slice(0,9):'',slow:+z[8]||0,dot:+z[9]||0,knock:+z[10]||0,remote:1});}
   if(PARTY.lastZ<0)PARTY.lastZ=0;}
 function netMonStep(m,dt){if(m.dead){return;}m.flash=Math.max(0,m.flash-dt);m.atk=Math.max(0,m.atk-dt);m.anim+=dt;if(m.shieldT>0)m.shieldT-=dt;const d=dist(m.x,m.y,m.nx,m.ny);m.moving=d>.05;
-  if(d>.01){const st=Math.min(d,Math.max(m.t.spd*1.3,d*4)*dt);m.x+=(m.nx-m.x)/d*st;m.y+=(m.ny-m.y)/d*st;}}
+  if(d>.01){const st=Math.min(d,Math.max(m.t.spd*1.3,d*6)*dt);m.x+=(m.nx-m.x)/d*st;m.y+=(m.ny-m.y)/d*st;}}
 function partyTick(dt){if(!NET.on||!P){if(PARTY.ok||PARTY.joining)partyEnd();return;}const now=pNow();
   // gauti kvietimai
   if(!PARTY.ok&&!PARTY.joining&&!PARTY.inv)for(const id in NET.others){const o=NET.others[id];if(o.pi!==NET.id)continue;if(now-(PARTY.seenInv[id]||0)<30000)continue;PARTY.seenInv[id]=now;
