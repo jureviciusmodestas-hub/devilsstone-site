@@ -7851,8 +7851,13 @@ function checkSetCollect(dt){setT+=dt;if(setT<1.3)return;setT=0;if(!P.setDone)P.
     banner('🛡️ '+tr('Rinkinys surinktas!','Set collected!'),tr(`Surinkai visas ${t+1} lygio rinkinio dalis! +20% patirties, +${fmtG(g)} aukso.`,`You collected a full tier ${t+1} set! +20% experience, +${fmtG(g)} gold.`),'#ffd86a');
     log('🛡️ '+tr('Rinkinys surinktas: ','Set collected: ')+(t+1)+' '+tr('lygio','tier'),'#ffd86a');sfx('quest');refreshAch();save();break;}}
 function setsHTML(){if(!P.setDone)P.setDone={};let h=`<div class="rhead">🛡️ ${tr('Rinkinių kolekcija','Set collection')}</div><div class="sub2" style="margin:2px 0 6px">${tr('Surink visas vieno lygio rinkinio dalis (šalmas, šarvai, kelnės, pirštinės, batai) – gauk +20% patirties ir aukso. Kiekvienas rinkinys – tik vieną kartą.','Collect all pieces of one tier set (helm, armor, pants, gloves, boots) – get +20% experience and gold. Each set only once.')}</div><table class="rt">`;
-  for(let t=0;t<TIERS.length;t++){const done=!!P.setDone[t],icons=ARMOR_SLOTS.map(s=>`<span style="opacity:${done||hasPiece(t,s)?1:.25};filter:${done||hasPiece(t,s)?'none':'grayscale(1)'}">${SET_SLOT_ICO[s]}</span>`).join(' ');
-    h+=`<tr><td>${tr('Lygis','Tier')} ${t+1}</td><td>${icons}</td><td style="text-align:right">${done?'<b style="color:#4ad65a">✓ '+tr('Surinkta','Done')+'</b>':'<span style="opacity:.6">'+tr('Dar ne','Not yet')+'</span>'}</td></tr>`;}
+  for(let t=0;t<TIERS.length;t++){const done=!!P.setDone[t],tier=TIERS[t],anyPiece=done||ARMOR_SLOTS.some(s=>hasPiece(t,s)),icons=ARMOR_SLOTS.map(s=>`<span style="opacity:${done||hasPiece(t,s)?1:.25};filter:${done||hasPiece(t,s)?'none':'grayscale(1)'}">${SET_SLOT_ICO[s]}</span>`).join(' ');
+    /*PRIDĖTA 2027-01-02: žaidėjas (mindux9) prašė, kad matytųsi koks konkrečiai setas yra renkamas –
+      jei turi bent 1 to rinkinio dalį, rodome rinkinio pavadinimą (pvz. "Bronzos"), o ne tik bendrą
+      "Lygis N". Kol neturi nė vienos dalies, pavadinimas lieka paslėptas (rodomas tik lygis), kad
+      nebūtų iš anksto atskleista, kokie setai laukia toliau.*/
+    const label=anyPiece?`${tx(tier.set)} <span style="opacity:.6">(${tr('lygis','tier')} ${t+1})</span>`:`${tr('Lygis','Tier')} ${t+1}`;
+    h+=`<tr><td${anyPiece?` style="color:${tier.col}"`:''}>${label}</td><td>${icons}</td><td style="text-align:right">${done?'<b style="color:#4ad65a">✓ '+tr('Surinkta','Done')+'</b>':'<span style="opacity:.6">'+tr('Dar ne','Not yet')+'</span>'}</td></tr>`;}
   return h+'</table>';}
 function refreshAch(){const el=$i('panelAch');if(!P||el.classList.contains('hidden'))return;const st=P.stats||{kills:{}};if(!P.ach)P.ach={};const a=arenaOf();
   const got=ACH.filter(x=>P.ach[x[0]]).length;const best=st.best?`${tx(MT[st.best].name)} (${tr('lygis','level')} ${MT[st.best].lvl})`:'—';
